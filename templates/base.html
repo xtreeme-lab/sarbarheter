@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv" data-root="{{ r }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titel %}{{ sida_titel }} | Sårbarheter.se{% endblock %}</title>
+<meta name="description" content="{{ sida_beskrivning }}">
+<link rel="canonical" href="{{ site_url }}{{ kanonisk }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sårbarheter.se">
+<meta property="og:title" content="{{ sida_titel }}">
+<meta property="og:description" content="{{ sida_beskrivning }}">
+<meta property="og:url" content="{{ site_url }}{{ kanonisk }}">
+<meta name="generated" content="{{ genererad_iso }}">
+<meta name="theme-color" content="#0a0f1e">
+{% if demo %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<link rel="icon" href="{{ r }}static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ r }}static/style.css?v={{ bygg_id }}">
+</head>
+<body>
+<a class="hoppa" href="#huvud">Hoppa till innehållet</a>
+<div class="wrap">
+
+  <header class="topp">
+    <a class="logo" href="{{ r or './' }}">Sårbarheter<span>.se</span></a>
+    <nav aria-label="Huvudmeny">
+      <a href="{{ r or './' }}">Start</a>
+      <a href="{{ r or './' }}#mitt">Mitt företag</a>
+      <a href="{{ r }}om/">Om</a>
+      <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE ↗</a>
+    </nav>
+  </header>
+
+  {% if demo %}
+  <div class="banner">Demoläge: alla uppgifter på den här sidan är påhittade och ska inte publiceras.</div>
+  {% endif %}
+
+  <main id="huvud">
+  {% block innehall %}{% endblock %}
+  </main>
+
+  <footer class="sidfot">
+    <div class="foot-grid">
+      <div>
+        <b>Sårbarheter.se</b>
+        <p>En svensk översikt över sårbarheter som angripare redan utnyttjar. Informationen är en sammanställning
+           av öppna data och ersätter inte egen bedömning eller tillverkarens anvisningar.</p>
+      </div>
+      <div>
+        <b>Källor</b>
+        <p>
+          <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA Known Exploited Vulnerabilities</a> ·
+          <a href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">NVD</a> ·
+          <a href="https://www.first.org/epss/" target="_blank" rel="noopener noreferrer">FIRST EPSS</a> ·
+          <a href="https://www.cve.org/" target="_blank" rel="noopener noreferrer">CVE Program</a>
+        </p>
+        <p class="liten">This product uses data from the NVD API but is not endorsed or certified by the NVD.
+           EPSS-data tillhandahålls av FIRST. Sårbarheter.se är inte kopplad till eller godkänd av CISA, NIST, FIRST eller CERT-SE.</p>
+      </div>
+      <div>
+        <b>Mer</b>
+        <p><a href="{{ r }}om/">Om tjänsten</a> · <a href="{{ r }}integritet/">Integritet och cookies</a> ·
+           <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a>
+           {% if kontakt %} · <a href="mailto:{{ kontakt }}">Kontakt</a>{% endif %}</p>
+        <p class="liten">© {{ ar }} Sårbarheter.se</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Detaljkort">
+  <div class="innehall"><button class="stang" type="button" aria-label="Stäng">×</button><div id="zoom-kort"></div></div>
+</div>
+
+<script src="{{ r }}static/app.js?v={{ bygg_id }}" defer></script>
+</body>
+</html>

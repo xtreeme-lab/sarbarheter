@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import kort, badges, certruta with context %}
+{% block innehall %}
+  <nav class="brod" aria-label="Brödsmula"><a href="{{ r or './' }}">Start</a> › {{ i.cve }}</nav>
+  <article class="cve-sida {{ i.niva_klass }}">
+    <div class="hero-top"><span class="eyebrow">Sårbarhet</span> {{ badges(i) }}</div>
+    <h1>{{ i.cve }}</h1>
+    <h2 class="cve-under">{{ i.vendor }} – {{ i.product }}</h2>
+    <div class="hero-namn">{{ i.name }}</div>
+    {% if i.desc %}<p>{{ i.desc }}</p>{% endif %}
+    <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
+
+    <section class="rek-block">
+      <h2>Vad ska jag göra?</h2>
+      <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
+      <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar. CISA:s åtgärd (engelska): {{ i.action }}</p>
+    </section>
+
+    {{ kort(i) }}
+
+    <div class="meta">
+      <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
+      <div><small>Tillagd i CISA:s lista</small>{{ i.date }}</div>
+      {% if i.due %}<div><small>CISA:s tidsfrist (amerikanska myndigheter)</small>{{ i.due }}</div>{% endif %}
+    </div>
+    <div class="links">{% for namn, url in i.lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% endfor %}</div>
+  </article>
+  {{ certruta() }}
+{% endblock %}

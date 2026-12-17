@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "macros.html" import minikort, badges, certruta with context %}
+{% block titel %}Sårbarheter.se – aktivt utnyttjade sårbarheter i klartext{% endblock %}
+
+{% block innehall %}
+  <section class="intro">
+    <h1>Sårbarheter som angripare utnyttjar <em>just nu</em></h1>
+    <p>Välj vilka system ert företag använder, så ser ni bara det som berör er, med tydlig risknivå och vad ni bör göra.</p>
+    <div class="status" id="status">
+      <span class="dot {{ 'warn' if demo else '' }}"></span>
+      <span>Uppdaterad {{ genererad }} · {{ antal_katalog }} sårbarheter i CISA:s lista<span id="kontroll"></span></span>
+    </div>
+  </section>
+
+  <div id="banners">
+  {% if saknar_cvss > 0 %}
+    <div class="banner info">{{ saknar_cvss }} av sårbarheterna saknar CVSS-betyg ännu. NVD hinner inte alltid betygsätta nya poster direkt, och betygen fylls på automatiskt.</div>
+  {% endif %}
+  </div>
+
+  {% if hero %}
+  <section class="hero {{ hero.niva_klass }}" id="hero" data-sig="{{ hero.sig }}" aria-labelledby="hero-rubrik">
+    <div class="hero-top">
+      <span class="eyebrow">Senast publicerade sårbarhet</span>
+      {{ badges(hero) }}
+    </div>
+    <a class="cve-big" href="{{ r }}cve/{{ hero.cve }}/">{{ hero.cve }}</a>
+    <h2 id="hero-rubrik">{{ hero.vendor }} – {{ hero.product }}</h2>
+    <div class="hero-namn">{{ hero.name }}</div>
+    {% if hero.desc %}<p>{{ hero.desc }}</p>{% endif %}
+    <div class="skal"><b>Varför {{ hero.niva_text|lower }}:</b> {{ hero.niva_skal|join(' · ') }}</div>
+    {{ minikort(hero) }}
+    <div class="links"><a href="{{ r }}cve/{{ hero.cve }}/">Se rekommendation och detaljer →</a></div>
+  </section>
+  {% endif %}
+
+  <section class="mitt" id="mitt">
+    <details id="mitt-details">
+      <summary><b>Mitt företag</b> – välj vilka system ni använder <span id="mitt-antal" class="mitt-antal"></span></summary>
+      <p class="mitt-intro">Kryssa i det ni använder. Vi visar då bara det som berör er och markerar det med <span class="badge b-beror" style="display:inline-block">BERÖR DIG</span>.
+        Valen sparas bara i din webbläsare och skickas ingenstans.</p>
+      <div class="mitt-grupper">
+      {% for grupp, rader in grupper %}
+        <fieldset>
+          <legend>{{ grupp }}</legend>
+          {% for sid, snamn, _rx in rader %}
+          <label class="val"><input type="checkbox" value="{{ sid }}"> <span>{{ snamn }}</span></label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      </div>
+      <div class="mitt-knappar">
+        <button type="button" class="knapp" id="mitt-rensa">Rensa val</button>
+        <button type="button" class="knapp" id="mitt-dela">Kopiera länk med mina val</button>
+        <span id="mitt-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="mitt-sammanfattning" class="mitt-sammanfattning"></div>
+    </details>
+  </section>
+
+  <div id="stats">
+    <section class="stats">
+      <div class="stat"><div class="n">{{ stats.totalt }}</div><div class="l">Nya senaste 30 dagarna</div></div>
+      <div class="stat crit"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga</div></div>
+      <div class="stat"><div class="n">{{ stats.ransom }}</div><div class="l">Används av ransomware</div></div>
+      <div class="stat new"><div class="n">{{ stats.nya }}</div><div class="l">Nya senaste 7 dagarna</div></div>
+    </section>
+  </div>
+
+  <div id="charts">
+    <section class="charts">
+      <div class="box">
+        <h2 class="box-rubrik">Risknivå · senaste 30 dagarna</h2>
+        <div class="stack">
+          {% for namn, antal, klass in fordelning %}{% if antal %}<div class="{{ klass }}" style="flex:{{ antal }}" title="{{ namn }}: {{ antal }}"></div>{% endif %}{% endfor %}
+        </div>
+        <div class="legend">
+          {% for namn, antal, klass in fordelning %}<span><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</span>{% endfor %}
+        </div>
+      </div>
+      <div class="box">
+        <h2 class="box-rubrik">Vanligaste tillverkare · 30 dagar</h2>
+        {% for namn, antal in topp %}
+        <div class="bar-row"><span title="{{ namn }}">{{ namn }}</span>
+          <div class="bar"><div style="width:{{ (antal / max_topp * 100)|round|int }}%"></div></div><b>{{ antal }}</b></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="toolbar" id="toolbar" aria-label="Filter">
+    <input id="sok" type="search" placeholder="Sök CVE, tillverkare, produkt …" aria-label="Sök">
+    <div class="chips" role="group" aria-label="Nivå">
+      <button type="button" class="chip on" data-filter="alla">Alla</button>
+      <button type="button" class="chip" data-filter="mina">Berör mig</button>
+      <button type="button" class="chip" data-filter="1">Kritisk</button>
+      <button type="button" class="chip" data-filter="2">Hög</button>
+    </div>
+    <details class="fler">
+      <summary class="chip">Fler val</summary>
+      <div class="fler-panel">
+        <div class="rad"><span class="lbl">Tillagd i CISA:s lista</span>
+          <button type="button" class="chip" data-age="7">7 dagar</button>
+          <button type="button" class="chip on" data-age="30">30 dagar</button>
+          <button type="button" class="chip" data-age="90">90 dagar</button>
+        </div>
+        <div class="rad"><span class="lbl">Visa bara</span>
+          <button type="button" class="chip" data-filter="3">Medel</button>
+          <button type="button" class="chip" data-filter="4">Lägre</button>
+          <button type="button" class="chip" data-filter="ransom">Ransomware</button>
+          <button type="button" class="chip" data-filter="ny">Nya (7 d)</button>
+        </div>
+        <div class="rad"><span class="lbl">CVE-år</span>
+          <select id="ar" aria-label="Filtrera på CVE-år">
+            <option value="">Alla år</option>
+            {% for ar_ in ar_lista %}<option value="{{ ar_ }}">CVE-{{ ar_ }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="rad"><span class="lbl">Sortera efter</span>
+          <button type="button" class="chip on" data-sort="pub">Nyast CVE</button>
+          <button type="button" class="chip" data-sort="datum">Senast i CISA:s lista</button>
+          <button type="button" class="chip" data-sort="niva">Risknivå</button>
+          <button type="button" class="chip" data-sort="cvss">CVSS</button>
+          <button type="button" class="chip" data-sort="epss">EPSS</button>
+        </div>
+      </div>
+    </details>
+    <span class="count" id="antal" role="status"></span>
+  </section>
+
+  <div id="lista">
+  {% for i in lista %}
+    <article class="card {{ i.niva_klass }}" id="c-{{ i.cve }}" data-sig="{{ i.sig }}"
+      data-niva="{{ i.niva }}" data-ransom="{{ 1 if i.ransom else 0 }}" data-ny="{{ 1 if i.ny else 0 }}"
+      data-age="{{ i.dagar_sedan if i.dagar_sedan is not none else 9999 }}" data-year="{{ i.cve_ar }}"
+      data-pub="{{ i.pub_sort }}" data-kev="{{ i.date }}"
+      data-cvss="{{ i.score if i.score is not none else -1 }}" data-epss="{{ i.epss if i.epss is not none else -1 }}"
+      data-tags="{{ i.taggar|join(' ') }}"
+      data-search="{{ (i.cve ~ ' ' ~ i.vendor ~ ' ' ~ i.product ~ ' ' ~ i.name ~ ' ' ~ i.taggar_namn|join(' '))|lower }}">
+      <div class="card-head">
+        <div>
+          <a class="cve" href="{{ r }}cve/{{ i.cve }}/">{{ i.cve }}</a>
+          <div><span class="vendor">{{ i.vendor }}</span> <span class="product">· {{ i.product }}</span></div>
+        </div>
+        <div class="badges">{{ badges(i) }}</div>
+      </div>
+      <div class="title">{{ i.name }}</div>
+      {% if i.desc %}<div class="desc">{{ i.desc }}</div>{% endif %}
+      <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
+      {{ minikort(i) }}
+      <details class="rek">
+        <summary>Vad ska jag göra?</summary>
+        <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
+        <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar. CISA:s åtgärd (engelska): {{ i.action }}</p>
+      </details>
+      <div class="meta">
+        <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
+        <div><small>Tillagd i CISA:s lista</small>{{ i.date }}{% if i.dagar_sedan is not none %} <span class="dim">({{ i.dagar_sedan }} d sedan)</span>{% endif %}</div>
+        {% if i.due %}<div><small>CISA:s tidsfrist (gäller amerikanska myndigheter)</small>
+          {% if i.dagar_kvar is not none and i.dagar_kvar < 0 %}<span class="badge b-over">PASSERAD {{ i.due }}</span>
+          {% else %}<span class="badge b-due">{{ i.due }}{% if i.dagar_kvar is not none %} · {{ i.dagar_kvar }} d kvar{% endif %}</span>{% endif %}
+        </div>{% endif %}
+      </div>
+      <div class="links">{% for namn, url in i.lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% endfor %}</div>
+    </article>
+  {% endfor %}
+  </div>
+
+  <p class="tomt" id="tomt" hidden>Inga sårbarheter matchar dina val. Prova att välja ett längre tidsintervall under <b>Fler val</b>.</p>
+
+  {{ certruta() }}
+
+  <section class="forklaring">
+    <h2>Så läser du nivåerna</h2>
+    <p>Alla sårbarheter här utnyttjas redan i verkligheten, annars skulle de inte finnas med. <b>Risknivån</b> visar hur bråttom det är i förhållande till de andra.
+      Den räknas ut så här: varje post får 1 poäng, <b>+2</b> om den används av ransomware, <b>+2</b> om EPSS är minst 50 % (<b>+1</b> vid minst 10 %),
+      och <b>+2</b> om CVSS är minst 9,0 (<b>+1</b> vid minst 7,0). Kritisk är 5 poäng eller mer, Hög 3–4, Medel 2 och Lägre 1.
+      Saknas CVSS-betyget räknas det inte med.</p>
+    <p><b>CVSS</b> (från NVD) är den tekniska allvarlighetsgraden 0–10. <b>EPSS</b> (från FIRST) är sannolikheten att sårbarheten utnyttjas inom 30 dagar.
+      <a href="{{ r }}om/">Läs mer under Om.</a></p>
+  </section>
+{% endblock %}

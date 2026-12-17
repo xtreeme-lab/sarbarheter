@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Bygger hela webbplatsen Sårbarheter.se som statiska filer i mappen site/.
+
+    python generate.py            hämtar riktiga data (CISA, NVD, FIRST) och bygger sidan
+    python generate.py --demo     bygger med påhittad exempeldata, helt utan internet
+
+Förhandsgranska:  cd site  och sedan  python -m http.server 8000  ->  http://localhost:8000
+
+Miljövariabler (alla valfria):
+    NVD_API_KEY      gratisnyckel från nvd.nist.gov, gör hämtningen av CVSS mycket snabbare
+    SITE_URL         sidans adress, används i sitemap och som kanonisk adress
+    SITE_DOMAIN      domänen i punycode om en CNAME-fil ska skrivas (GitHub Pages)
+    CONTACT_EMAIL    visas på Om-sidan om den är satt
+    NVD_TIDSBUDGET   max sekunder som får gå åt till NVD per körning (standard 600)
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import time
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import requests
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
+
+import catalog
+import cvss
+
+HERE = Path(__file__).resolve().parent
+
+KEV_URLS = [
+    "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "https://raw.githubusercontent.com/cisagov/kev-data/refs/heads/develop/known_exploited_vulnerabilities.json",
+]
+NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
+EPSS_API = "https://api.first.org/data/v1/epss"
+HEADERS = {"User-Agent": "sarbarheter.se/1.0 (+https://xn--srbarheter-15a.se)"}
+
+NVD_API_KEY = os.environ.get("NVD_API_KEY", "").strip() or None
+SITE_URL = os.environ.get("SITE_URL", "https://xn--srbarheter-15a.se").rstrip("/")
+SITE_DOMAIN = os.environ.get("SITE_DOMAIN", "").strip()
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "").strip()
+NVD_TIDSBUDGET = int(os.environ.get("NVD_TIDSBUDGET", "600"))
+NVD_PAUS = 0.7 if NVD_API_KEY else 6.5      # NVD tillåter 50 anrop/30 s med nyckel, 5 utan
+
+DAGAR_BAKAT = 90      # sårbarheter som lades till i CISA:s lista senaste 90 dagarna
+MAX_VISADE = 150      # högst så här många kort
+MIN_VISADE = 30       # minst så här många även om det varit lugnt
+STAT_DAGAR = 30       # statistik och diagram räknas på senaste 30 dagarna
+NYA_DAGAR = 7         # "NY"-märket
+
+TZ = ZoneInfo("Europe/Stockholm")
+
+
+def logga(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+# ------------------------------------------------------------------ Hämtning
+def hamta_kev():
+    fel = []
+    for url in KEV_URLS:
+        try:
+            r = requests.get(url, timeout=30, headers=HEADERS)
+            r.raise_for_status()
+            data = r.json().get("vulnerabilities", [])
+            if data:
+                return data, url.split("/")[2]
+            fel.append(f"{url.split('/')[2]}: tom lista")
+        except Exception as e:  # noqa: BLE001
+            fel.append(f"{url.split('/')[2]}: {e}")
+    raise SystemExit("Kunde inte hämta CISA:s lista, avbryter så att den publicerade sidan lämnas orörd.\n  " + "\n  ".join(fel))
+
+
+def hamta_epss(cves, datum=None):
+    """Returnerar {cve: {"epss", "perc", "datum"}}. Fel ger tomt resultat, inte avbrott."""
+    ut = {}
+    for i in range(0, len(cves), 100):
+        bit = cves[i:i + 100]
+        params = {"cve": ",".join(bit)}
+        if datum:
+            params["date"] = datum
+        try:
+            r = requests.get(EPSS_API, params=params, timeout=30, headers=HEADERS)
+            r.raise_for_status()
+            for rad in r.json().get("data", []):
+                ut[rad["cve"]] = {"epss": float(rad["epss"]), "perc": float(rad.get("percentile") or 0),
+                                  "datum": rad.get("date", "")}
+        except Exception as e:  # noqa: BLE001
+            logga(f"EPSS: hämtning misslyckades ({e}), fortsätter utan")
+            break
+    return ut
+
+
+def _behover_nvd(post, nu):
+    if not post:
+        return True
+    alder = nu - post.get("ts", 0)
+    # Saknas betyg försöker vi igen efter en timme, annars uppdaterar vi var tredje dag.
+    return alder > 3600 if post.get("score") is None else alder > 3 * 86400
+
+
+def hamta_nvd(cves, cache):
+    """Fyller cachen med CVSS, vektor, CWE och publiceringsdatum från NVD (långsamt, med paus)."""
+    nu = time.time()
+    att_hamta = [c for c in cves if _behover_nvd(cache.get(c), nu)]
+    if not att_hamta:
+        logga("NVD: allt finns redan i cachen")
+        return
+    logga(f"NVD: {len(att_hamta)} poster att hämta ({'med' if NVD_API_KEY else 'utan'} API-nyckel)")
+    hdr = dict(HEADERS)
+    if NVD_API_KEY:
+        hdr["apiKey"] = NVD_API_KEY
+    start, klara, fel_i_rad = time.time(), 0, 0
+    for cve in att_hamta:
+        if time.time() - start > NVD_TIDSBUDGET:
+            logga(f"NVD: tidsbudgeten på {NVD_TIDSBUDGET} s är slut, resten tas vid nästa körning")
+            break
+        try:
+            r = requests.get(NVD_API, params={"cveId": cve}, headers=hdr, timeout=30)
+        except Exception as e:  # noqa: BLE001
+            fel_i_rad += 1
+            logga(f"NVD: {cve}: {e}")
+            if fel_i_rad >= 3:
+                break
+            continue
+        if r.status_code in (403, 429):
+            logga(f"NVD: stoppade anropen (HTTP {r.status_code}), försöker igen vid nästa körning")
+            break
+        if r.status_code != 200:
+            logga(f"NVD: {cve}: HTTP {r.status_code}")
+            continue
+        fel_i_rad = 0
+        post = {"ts": time.time()}
+        post.update(cvss.tolka_nvd(r.json()))
+        cache[cve] = post
+        klara += 1
+        time.sleep(NVD_PAUS)
+    logga(f"NVD: hämtade {klara} poster")
+
+
+# ------------------------------------------------------------------ Beräkningar
+def dagar_mellan(datum, idag):
+    try:
+        return (idag - datetime.strptime(datum, "%Y-%m-%d").date()).days
+    except (ValueError, TypeError):
+        return None
+
+
+NIVAER = {1: ("KRITISK", "p-crit"), 2: ("HÖG", "p-high"), 3: ("MEDEL", "p-med"), 4: ("LÄGRE", "p-low")}
+
+
+def riskniva(ransom, epss, score):
+    """Offentlig, förklarbar risknivå. Alla poster är redan aktivt utnyttjade (1 poäng).
+    Ransomware +2, EPSS >=50 % +2 (>=10 % +1), CVSS >=9,0 +2 (>=7,0 +1).
+    Kritisk >=5, Hög 3-4, Medel 2, Lägre 1."""
+    poang, skal = 1, []
+    if ransom:
+        poang += 2
+        skal.append("används i ransomware-kampanjer")
+    if epss is not None:
+        if epss >= 0.5:
+            poang += 2
+            skal.append(f"mycket hög EPSS ({epss * 100:.0f} %)")
+        elif epss >= 0.1:
+            poang += 1
+            skal.append(f"förhöjd EPSS ({epss * 100:.0f} %)")
+    if score is not None:
+        if score >= 9.0:
+            poang += 2
+            skal.append(f"CVSS {score:.1f} (kritisk)")
+        elif score >= 7.0:
+            poang += 1
+            skal.append(f"CVSS {score:.1f} (hög)")
+    else:
+        skal.append("CVSS-betyg saknas ännu")
+    niva = 1 if poang >= 5 else 2 if poang >= 3 else 3 if poang >= 2 else 4
+    text, klass = NIVAER[niva]
+    return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": poang, "niva_skal": skal}
+
+
+def lankar(v):
+    cve = v.get("cveID", "")
+    ut = [
+        ("NVD", f"https://nvd.nist.gov/vuln/detail/{cve}"),
+        ("CVE.org", f"https://www.cve.org/CVERecord?id={cve}"),
+        ("CISA KEV", f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cve}"),
+    ]
+    extra = []
+    for url in re.findall(r"https?://[^\s;,<>\"']+", v.get("notes", "") or ""):
+        url = url.rstrip(".)")
+        if url.startswith(("https://nvd.nist.gov", "https://www.cve.org")) or "cisa.gov" in url:
+            continue
+        if url not in [u for _, u in extra]:
+            extra.append(("", url))
+    for k, (_, url) in enumerate(extra[:3]):
+        ut.append(("Tillverkare" if k == 0 else f"Källa {k + 1}", url))
+    return ut
+
+
+def rekommendation(v, item):
+    """Allmänna råd på svenska. Automatiskt genererade, följ alltid tillverkarens egna anvisningar."""
+    prod = f"{v.get('vendorProject', '')} {v.get('product', '')}".strip()
+    steg = [f"Kontrollera om ni använder {prod}. Sårbarheten utnyttjas redan av angripare, så det är bråttom."]
+    action = (v.get("requiredAction") or "").lower()
+    steg.append("Installera tillverkarens uppdatering eller följ tillverkarens anvisningar (se länken under Källor).")
+    if "discontinue" in action:
+        steg.append("Finns ingen åtgärd från tillverkaren: sluta använda produkten eller stäng av den från internet.")
+    steg.append("Kan ni inte uppdatera direkt: ta bort åtkomsten från internet, begränsa vilka som kan nå systemet "
+                "(till exempel via VPN eller IP-begränsning) och titta efter ovanliga inloggningar i loggarna.")
+    if item["ransom"]:
+        steg.append("Sårbarheten har använts i ransomware-kampanjer. Kontrollera att ni har säkerhetskopior som "
+                    "inte nås från det vanliga nätet.")
+    steg.append("Misstänker ni att någon redan utnyttjat sårbarheten: kontakta er IT-leverantör och följ era rutiner "
+                "för incidenter. CERT-SE har råd och information.")
+    return steg
+
+
+def bygg_item(v, nvd, epss, bas, idag):
+    cve = v["cveID"]
+    c = nvd.get(cve) or {}
+    e = epss.get(cve)
+    score = c.get("score")
+    e_val = e["epss"] if e else None
+    ransom = v.get("knownRansomwareCampaignUse") == "Known"
+    mar = re.match(r"CVE-(\d{4})-", cve)
+    cve_ar = int(mar.group(1)) if mar else 0
+    pub = c.get("published", "") or ""
+    d_sedan = dagar_mellan(v.get("dateAdded", ""), idag)
+    d_kvar = None
+    if v.get("dueDate"):
+        d = dagar_mellan(v["dueDate"], idag)
+        d_kvar = -d if d is not None else None
+    axes = cvss.axes_fran_vektor(c["vector"]) if c.get("vector") else []
+    sev_en, sev_farg = cvss.sev_en_farg(score)
+    b = bas.get(cve)
+    delta = round((e_val - b) * 100, 2) if e_val is not None and b is not None else None
+    ver = c.get("ver", "")
+    vendor, product, namn = v.get("vendorProject", ""), v.get("product", ""), v.get("vulnerabilityName", "")
+    taggar = catalog.matcha(vendor, product, namn)
+    namnmap = dict(catalog.KATALOG)
+
+    p = {  # bara vanliga värden, så att posten kan skrivas till data.json och få en signatur
+        "cve": cve, "vendor": vendor, "product": product, "name": namn,
+        "desc": v.get("shortDescription", ""), "action": v.get("requiredAction", ""),
+        "date": v.get("dateAdded", ""), "due": v.get("dueDate", ""),
+        "dagar_sedan": d_sedan, "dagar_kvar": d_kvar,
+        "ny": d_sedan is not None and d_sedan <= NYA_DAGAR,
+        "ransom": ransom, "pub": pub,
+        "pub_sort": pub or (f"{cve_ar}-01-01" if cve_ar else ""),
+        "cve_ar": cve_ar, "cve_gammal": bool(cve_ar) and cve_ar < idag.year - 1,
+        "score": score, "score_txt": f"{score:.1f}" if score is not None else "–", "cvss_ver": ver,
+        "vector": c.get("vector", ""), "expl": c.get("expl"), "impact": c.get("impact"),
+        "vsrc": cvss.vektorkalla(c.get("src", ""), c.get("typ", "")),
+        "cwe": [cvss.cwe_info(w) for w in c.get("cwe", [])],
+        "sev_en": sev_en, "sev_farg": sev_farg,
+        "chips": [{"k": cvss.KORTNAMN.get(nm, nm), "v": tx, "c": "hi" if f >= 0.7 else "mid" if f >= 0.35 else "lo"}
+                  for nm, tx, f in axes],
+        "radar_not": ("Axlarna visar CVSS-specifikationens vikter för varje värde, 100 % = mest gynnsamt för en angripare. "
+                      + ("För CVSS 4.0 är värdena ungefärliga. " if ver == "4.0" else "")
+                      + ("Scope saknar vikt och visas som 0 eller 100 %. " if ver.startswith("3") else "")
+                      + "Formen är en visualisering, inte ett mått på risk."),
+        "epss": e_val, "epss_pct2": round(e_val * 100, 2) if e_val is not None else None,
+        "epss_perc": round(e["perc"] * 100) if e else None, "epss_datum": e["datum"] if e else "",
+        "epss_delta": delta,
+        "taggar": taggar, "taggar_namn": [namnmap[t] for t in taggar if t in namnmap],
+        "lankar": lankar(v),
+    }
+    p.update(riskniva(ransom, e_val, score))
+    p["rek"] = rekommendation(v, p)
+    p["sig"] = hashlib.md5(json.dumps(p, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    p["radar"] = Markup(cvss.radar_svg(axes)) if axes else ""   # efter signaturen, den är redan beroende av vektorn
+    return p
+
+
+def urval_av_kev(kev, idag):
+    sorterade = sorted(enumerate(kev), key=lambda t: (t[1].get("dateAdded", ""), t[0]), reverse=True)
+    lista = [v for _, v in sorterade if (dagar_mellan(v.get("dateAdded", ""), idag) or 0) <= DAGAR_BAKAT][:MAX_VISADE]
+    if len(lista) < MIN_VISADE:
+        lista = [v for _, v in sorterade[:MIN_VISADE]]
+    return lista
+
+
+# ------------------------------------------------------------------ Skriv sidan
+def json_vardering(i):
+    return {k: val for k, val in i.items() if k not in ("radar",)}
+
+
+def bygg_sajt(items, ctx, ut, demo):
+    env = Environment(loader=FileSystemLoader(str(HERE / "templates")),
+                      autoescape=select_autoescape(["html", "xml"]), trim_blocks=True, lstrip_blocks=True)
+
+    def skriv(sokvag, mall, root, **extra):
+        html = env.get_template(mall).render(r=root, **ctx, **extra)
+        fil = ut / sokvag
+        fil.parent.mkdir(parents=True, exist_ok=True)
+        fil.write_text(html, encoding="utf-8")
+
+    idag_txt = ctx["genererad_dag"]
+    urval = [i for i in items if i["dagar_sedan"] is not None and i["dagar_sedan"] <= STAT_DAGAR] or items
+    niva = Counter(i["niva"] for i in urval)
+    stats = {"totalt": len(urval), "kritisk_hog": niva[1] + niva[2], "kritisk": niva[1], "hog": niva[2],
+             "ransom": sum(1 for i in urval if i["ransom"]), "nya": sum(1 for i in urval if i["ny"])}
+    topp = Counter(i["vendor"] for i in urval).most_common(6)
+    fordelning = [("Kritisk", niva[1], "p-crit"), ("Hög", niva[2], "p-high"),
+                  ("Medel", niva[3], "p-med"), ("Lägre", niva[4], "p-low")]
+    ar_lista = sorted({i["cve_ar"] for i in items if i["cve_ar"]}, reverse=True)
+
+    skriv("index.html", "index.html", "", lista=items, hero=items[0] if items else None, stats=stats,
+          topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning, ar_lista=ar_lista,
+          grupper=catalog.GRUPPER, sida_titel="Aktivt utnyttjade sårbarheter i klartext",
+          sida_beskrivning="Svensk översikt över sårbarheter som angripare utnyttjar just nu. Välj vilka system ni "
+                           "använder och se bara det som berör er. Med CVSS, EPSS och länkar till CERT-SE.",
+          kanonisk="/")
+    for i in items:
+        skriv(f"cve/{i['cve']}/index.html", "cve.html", "../../", i=i,
+              sida_titel=f"{i['cve']} – {i['vendor']} {i['product']}",
+              sida_beskrivning=f"{i['cve']}: {i['name']}. Risknivå {i['niva_text'].lower()}, "
+                               f"CVSS {i['score_txt']}, EPSS {i['epss_pct2'] if i['epss_pct2'] is not None else '–'} %.",
+              kanonisk=f"/cve/{i['cve']}/")
+    skriv("om/index.html", "om.html", "../", sida_titel="Om Sårbarheter.se",
+          sida_beskrivning="Vad Sårbarheter.se är, var uppgifterna kommer ifrån och hur risknivåerna räknas ut.",
+          kanonisk="/om/")
+    skriv("integritet/index.html", "integritet.html", "../", sida_titel="Integritet och cookies",
+          sida_beskrivning="Hur Sårbarheter.se hanterar personuppgifter och cookies.", kanonisk="/integritet/")
+    skriv("404.html", "404.html", "/", sida_titel="Sidan finns inte", sida_beskrivning="Sidan hittades inte.", kanonisk="/")
+
+    # Statiska filer
+    shutil.copytree(HERE / "static", ut / "static", dirs_exist_ok=True)
+
+    # data.json – samma uppgifter i maskinläsbar form (grund för en framtida app eller API)
+    (ut / "data.json").write_text(json.dumps({
+        "genererad": ctx["genererad_iso"], "antal": len(items), "demo": demo,
+        "kalla": ctx["kalla"], "sarbarheter": [json_vardering(i) for i in items],
+    }, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+
+    # sitemap och robots
+    if not demo:
+        urls = ["/", "/om/", "/integritet/"] + [f"/cve/{i['cve']}/" for i in items]
+        rader = [f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{idag_txt}</lastmod></url>" for u in urls]
+        (ut / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                        + "\n".join(rader) + "\n</urlset>\n", encoding="utf-8")
+        (ut / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    else:
+        (ut / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    (ut / ".nojekyll").write_text("", encoding="utf-8")
+    if SITE_DOMAIN and not demo:
+        (ut / "CNAME").write_text(SITE_DOMAIN + "\n", encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--demo", action="store_true", help="använd påhittad exempeldata (inget nätverk)")
+    ap.add_argument("--ut", default=str(HERE / "site"), help="mapp att skriva sidan till (standard: site)")
+    ap.add_argument("--cache", default=str(HERE / "cache"), help="mapp för NVD-cache (standard: cache)")
+    ap.add_argument("--utan-nvd", action="store_true", help="hoppa över NVD (snabbt test, inga CVSS-betyg)")
+    args = ap.parse_args()
+
+    nu_dt = datetime.now(TZ)
+    idag = nu_dt.date()
+    ut, cache_dir = Path(args.ut), Path(args.cache)
+
+    if args.demo:
+        import demo
+        kev, nvd, epss, bas = demo.data(idag)
+        kalla = "demo"
+        urval = urval_av_kev(kev, idag)
+    else:
+        kev, kalla = hamta_kev()
+        urval = urval_av_kev(kev, idag)
+        cves = [v["cveID"] for v in urval]
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_fil = cache_dir / "nvd.json"
+        nvd = {}
+        if cache_fil.exists():
+            try:
+                nvd = json.loads(cache_fil.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                logga("NVD: cachen var trasig och nollställs")
+        if not args.utan_nvd:
+            try:
+                hamta_nvd(cves, nvd)
+            finally:
+                cache_fil.write_text(json.dumps(nvd, ensure_ascii=False), encoding="utf-8")
+        epss = hamta_epss(cves)
+        gammal = hamta_epss(cves, (idag - timedelta(days=7)).isoformat())
+        bas = {c: d["epss"] for c, d in gammal.items()}
+
+    items = [bygg_item(v, nvd, epss, bas, idag) for v in urval]
+    items.sort(key=lambda i: (i["pub_sort"], i["date"], -i["niva"], i["epss"] or 0), reverse=True)
+
+    if ut.exists():
+        shutil.rmtree(ut)
+    ut.mkdir(parents=True)
+    ctx = {
+        "kalla": kalla, "demo": args.demo, "site_url": SITE_URL, "kontakt": CONTACT_EMAIL,
+        "genererad": nu_dt.strftime("%Y-%m-%d %H:%M"), "genererad_dag": idag.isoformat(),
+        "genererad_iso": nu_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "bygg_id": nu_dt.strftime("%Y%m%d%H%M"), "ar": idag.year,
+        "antal_katalog": len(kev), "saknar_cvss": sum(1 for i in items if i["score"] is None),
+    }
+    bygg_sajt(items, ctx, ut, args.demo)
+    logga(f"Klart: {len(items)} sårbarheter, {ctx['saknar_cvss']} saknar CVSS ännu, skrivet till {ut}")
+
+
+if __name__ == "__main__":
+    main()

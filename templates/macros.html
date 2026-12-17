@@ -1,0 +1,77 @@
+{# Gemensamma delar. Importeras med "with context" så att r (sökvägen till rotmappen) finns tillgänglig. #}
+
+{% macro kort(i) %}
+<div class="kort">
+  <div class="kort-grid">
+    <div>
+      <div class="k-eyebrow">Base score · CVSS {{ i.cvss_ver or '–' }}</div>
+      <div class="k-score" style="color:{{ i.sev_farg }}">{{ i.score_txt }}</div>
+      <div class="k-pill" style="color:{{ i.sev_farg }}"><i></i>{{ i.sev_en }}</div>
+      <div class="k-sub">{% if i.expl is not none %}Exploitability {{ i.expl }}{% endif %}{% if i.expl is not none and i.impact is not none %} · {% endif %}{% if i.impact is not none %}Impact {{ i.impact }}{% endif %}</div>
+      <div class="k-line"></div>
+      <div class="k-eyebrow">EPSS <span class="k-norm">risk att sårbarheten utnyttjas inom 30 dagar</span></div>
+      <div class="k-epss">{{ ("%.2f"|format(i.epss_pct2) ~ "%") if i.epss_pct2 is not none else "–" }}{% if i.epss_delta %}<span class="k-delta {{ 'up' if i.epss_delta > 0 else 'down' }}" title="Förändring jämfört med för 7 dagar sedan">{{ '▲' if i.epss_delta > 0 else '▼' }} {{ '%+.2f'|format(i.epss_delta) }} pp (7 d)</span>{% endif %}</div>
+      <div class="k-track"><div style="width:{{ [i.epss_pct2 or 0, 100]|min }}%"></div></div>
+      <div class="k-sub" style="margin:0;font-size:15px">{% if i.epss_perc is not none %}Högre än {{ i.epss_perc }} % av alla CVE:er{% if i.epss_datum %} · mätt {{ i.epss_datum }}{% endif %}{% else %}Percentil saknas{% endif %}</div>
+    </div>
+    <div>
+      <div class="k-right">
+        <div class="k-cve">{{ i.cve }}</div>
+        {% if i.cwe %}<div class="k-meta">{% for w in i.cwe %}{% if w.url %}<a href="{{ w.url }}" target="_blank" rel="noopener noreferrer">{{ w.kod }}{% if w.namn %}: {{ w.namn }}{% endif %}</a>{% else %}{{ w.kod }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+        <div class="k-meta">{{ i.vendor }} {{ i.product }}</div>
+        <div class="k-meta">Publicerad {{ i.pub or ('~' ~ i.cve_ar) }}</div>
+      </div>
+      <div class="k-radar">{% if i.radar %}{{ i.radar }}{% else %}<div class="k-wait">Väntar på CVSS-vektor från NVD …</div>{% endif %}</div>
+      {% if i.radar %}<div class="k-note">{{ i.radar_not }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="k-foot">
+    <div>
+      <div>Källor: CVE.org · NVD · FIRST EPSS</div>
+      <div>Vektorkälla: {{ i.vsrc }}</div>
+      <div class="k-vec">{{ i.vector or '–' }}</div>
+    </div>
+    <div class="k-foot-r"><div></div><div>{{ genererad }}</div></div>
+  </div>
+</div>
+{% endmacro %}
+
+{# Liten, läsbar version. Är en vanlig länk till sårbarhetens egen sida; med JavaScript öppnas den stora versionen i en ruta. #}
+{% macro minikort(i) %}
+<a class="mini-kort" href="{{ r }}cve/{{ i.cve }}/" data-cve="{{ i.cve }}" aria-label="Visa detaljer för {{ i.cve }}">
+  <div class="mk-left">
+    <div class="mk-eyebrow">CVSS {{ i.cvss_ver or '–' }}</div>
+    <div class="mk-score" style="color:{{ i.sev_farg }}">{{ i.score_txt }}</div>
+    <div class="mk-pill" style="color:{{ i.sev_farg }}"><i></i>{{ i.sev_en }}</div>
+    <div class="mk-line"></div>
+    <div class="mk-eyebrow">EPSS · 30 dagar</div>
+    <div class="mk-epss">{{ ("%.2f"|format(i.epss_pct2) ~ "%") if i.epss_pct2 is not none else "–" }}{% if i.epss_delta %}<span class="mk-delta {{ 'up' if i.epss_delta > 0 else 'down' }}" title="Förändring jämfört med för 7 dagar sedan">{{ '▲' if i.epss_delta > 0 else '▼' }}{{ '%+.2f'|format(i.epss_delta) }}</span>{% endif %}</div>
+    <div class="mk-track"><div style="width:{{ [i.epss_pct2 or 0, 100]|min }}%"></div></div>
+    <div class="mk-sub">{% if i.epss_perc is not none %}Högre än {{ i.epss_perc }} % av alla CVE{% endif %}</div>
+  </div>
+  <div class="mk-right">
+    {% if i.chips %}
+    <div class="mk-chips">{% for ch in i.chips %}<span class="mk-chip {{ ch.c }}"><b>{{ ch.k }}</b> {{ ch.v }}</span>{% endfor %}</div>
+    <div class="mk-leg"><span class="mk-chip hi">röd</span> gynnar angripare · <span class="mk-chip lo">grå</span> begränsar</div>
+    {% else %}<div class="mk-wait">Väntar på CVSS-vektor …</div>{% endif %}
+  </div>
+  <span class="mk-zoom">🔍 Förstora</span>
+</a>
+{% endmacro %}
+
+{% macro badges(i) %}
+{% if i.ny %}<span class="badge b-new">NY</span>{% endif %}
+{% if i.ransom %}<span class="badge b-ransom">RANSOMWARE</span>{% endif %}
+{% if i.cve_gammal %}<span class="badge b-old" title="Gammal sårbarhet som nyligen lades till i CISA:s lista">GAMMAL CVE {{ i.cve_ar }}</span>{% endif %}
+<span class="badge b-beror" title="Berör något av de system du valt under Mitt företag">BERÖR DIG</span>
+<span class="badge {{ i.niva_klass }}" title="{{ i.niva_skal|join(' · ') }}">{{ i.niva_text }}</span>
+{% endmacro %}
+
+{% macro certruta() %}
+<aside class="cert">
+  <h3>Behöver du hjälp eller råd?</h3>
+  <p>CERT-SE är Sveriges nationella CSIRT och ger råd, varningar och information om it-säkerhet.
+     Där finns även vägledning om hur man rapporterar en it-incident.</p>
+  <p><a class="knapp" href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">Gå till cert.se ↗</a></p>
+</aside>
+{% endmacro %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import certruta with context %}
+{% block innehall %}
+<article class="text">
+  <h1>Om Sårbarheter.se</h1>
+  <p>Sårbarheter.se samlar sårbarheter som <b>redan utnyttjas av angripare</b> och gör dem begripliga på svenska.
+     Målet är att ett litet företag snabbt ska kunna se vad som berör just dem och vad de bör göra.</p>
+  <h2>Var kommer uppgifterna ifrån?</h2>
+  <ul>
+    <li><b>CISA Known Exploited Vulnerabilities</b> – listan över sårbarheter som bekräftats utnyttjade.</li>
+    <li><b>NVD (NIST)</b> – CVSS-betyg, vektor, CWE och publiceringsdatum.</li>
+    <li><b>FIRST EPSS</b> – sannolikhet att sårbarheten utnyttjas inom 30 dagar.</li>
+  </ul>
+  <p>Sidan byggs om automatiskt flera gånger i timmen. Tidpunkten för senaste uppdatering står på startsidan.</p>
+  <h2>Så räknas risknivån</h2>
+  <p>Varje post får 1 poäng (alla är utnyttjade). Ransomware ger +2. EPSS på minst 50 % ger +2 (minst 10 % ger +1).
+     CVSS på minst 9,0 ger +2 (minst 7,0 ger +1). Kritisk är 5 poäng eller mer, Hög 3–4, Medel 2 och Lägre 1.</p>
+  <h2>Mitt företag</h2>
+  <p>Funktionen matchar tillverkare och produkter mot de system du väljer. Matchningen är en förenklad hjälp och kan missa eller ta med fel poster.
+     Kontrollera alltid mot era egna system.</p>
+  <h2>Viktigt</h2>
+  <p>Tjänsten är en sammanställning av öppna data och ersätter inte professionell rådgivning. Uppgifterna kan vara försenade eller felaktiga.
+     This product uses data from the NVD API but is not endorsed or certified by the NVD.</p>
+  {% if kontakt %}<p>Kontakt: <a href="mailto:{{ kontakt }}">{{ kontakt }}</a></p>{% endif %}
+</article>
+{{ certruta() }}
+{% endblock %}
