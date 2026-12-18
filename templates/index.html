@@ -21,22 +21,17 @@
     <p>Sårbarheter som enligt CISA redan utnyttjas av angripare, och nya kritiska sårbarheter som ännu inte bekräftats utnyttjade. Se vad som berör just ert företag och vad ni bör göra.</p>
     <div class="status" id="status">
       <span class="dot {{ 'warn' if demo else '' }}"></span>
-      <span>Uppdaterad {{ genererad }} · {{ antal_katalog }} sårbarheter i CISA:s lista<span id="kontroll"></span></span>
+      <span>Uppdaterad {{ genererad }} · {{ antal_katalog }} sårbarheter i CISA:s lista{% if saknar_cvss > 0 %} · <span title="NVD hinner inte alltid betygsätta nya poster direkt. Betygen fylls på automatiskt.">{{ saknar_cvss }} saknar CVSS ännu</span>{% endif %}<span id="kontroll"></span></span>
     </div>
   </section>
 
-  <div id="banners">
-  {% if saknar_cvss > 0 %}
-    <div class="banner info">{{ saknar_cvss }} av sårbarheterna saknar CVSS-betyg ännu. NVD hinner inte alltid betygsätta nya poster direkt, och betygen fylls på automatiskt.</div>
-  {% endif %}
-  </div>
+  <div id="banners"></div>
 
   <section class="laget" aria-label="Läget idag">
     <h2 class="box-rubrik">Läget idag</h2>
     <div class="stats" id="stats">
       <button type="button" class="stat new" data-filter="idag" title="Visa bara dessa"><div class="n">{{ stats.idag }}</div><div class="l">Nya utnyttjade sedan igår</div></button>
-      <button type="button" class="stat crit" data-filter="krithog" title="Visa bara dessa"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga · 30 d</div></button>
-      <button type="button" class="stat" data-filter="ransom" title="Visa bara dessa"><div class="n">{{ stats.ransom }}</div><div class="l">Används av ransomware · 30 d</div></button>
+      <button type="button" class="stat crit" data-filter="krithog" title="Visa bara dessa"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga, senaste 30 dagarna</div></button>
       <button type="button" class="stat" data-filter="nykrit" title="Visa nya kritiska, även de som inte syns i listan"><div class="n">{{ stats.nykrit }}</div><div class="l">Nya kritiska sedan igår</div></button>
       <button type="button" class="stat beror-ruta" id="t-beror" data-filter="mina" title="Visa bara dessa" hidden><div class="n" id="t-beror-n">0</div><div class="l">Berör er</div></button>
     </div>
@@ -96,14 +91,16 @@
     <div class="chips" role="group" aria-label="Nivå">
       <button type="button" class="chip on" data-filter="alla">Alla</button>
       <button type="button" class="chip" data-filter="mina">Berör er</button>
-      <button type="button" class="chip" data-filter="1">Kritisk</button>
-      <button type="button" class="chip" data-filter="2">Hög</button>
-      <button type="button" class="chip" data-filter="utn">Utnyttjas</button>
-      <button type="button" class="chip" data-filter="ejutn">Ej bekräftat utnyttjade</button>
     </div>
     <details class="fler">
       <summary class="chip">Fler val</summary>
       <div class="fler-panel">
+        <div class="rad"><span class="lbl">Nivå och status</span>
+          <button type="button" class="chip" data-filter="1">Kritisk</button>
+          <button type="button" class="chip" data-filter="2">Hög</button>
+          <button type="button" class="chip" data-filter="utn">Utnyttjas</button>
+          <button type="button" class="chip" data-filter="ejutn">Ej bekräftat utnyttjade</button>
+        </div>
         <div class="rad"><span class="lbl">Tillagd eller publicerad</span>
           <button type="button" class="chip" data-age="7">7 dagar</button>
           <button type="button" class="chip on" data-age="30">30 dagar</button>
@@ -134,6 +131,8 @@
     <button type="button" class="chip" id="fall-alla" aria-pressed="false">Fäll ut alla</button>
     <span class="count" id="antal" role="status"></span>
   </section>
+
+  <div class="aktiva" id="aktiva" hidden aria-live="polite"></div>
 
   <div id="lista">
   {% for i in lista %}

@@ -437,3 +437,24 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .mitt-not{font-size:13px;color:var(--muted)}
 
 .text .ingress{font-size:17px;color:var(--text)}
+
+/* Städad topp: kompakt status, tre räknare, aktiva filter */
+.aktiva{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}
+.aktiv-chip{font:inherit;font-size:13px;background:var(--panel2,#16203a);border:1px solid var(--accent);color:var(--text);padding:5px 11px;border-radius:999px;cursor:pointer}
+.aktiv-chip:hover{background:var(--panel)}
+.aktiva[hidden]{display:none}
+.aktiv-rensa{font:inherit;font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:5px 6px}
+.laget .stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.status span[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+@media(max-width:600px){
+  .laget .stats{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:8px}
+  .laget .stat{min-width:0;width:auto}
+  .laget .stats:has(#t-beror[hidden]) .stat:nth-child(3){grid-column:1/-1}
+  .laget .stat .l{font-size:11px;letter-spacing:.3px}
+  .intro{margin-bottom:12px}
+  .laget{margin-bottom:14px}
+}
+@media(max-width:600px){
+  .laget .stat .l{max-width:none}
+  .status>span:last-child{white-space:normal;overflow:visible;text-overflow:clip}
+}

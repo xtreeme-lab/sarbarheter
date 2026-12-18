@@ -63,7 +63,7 @@
 {% if i.ny %}<span class="badge b-new">NY</span>{% endif %}
 {% if i.ransom %}<span class="badge b-ransom">RANSOMWARE</span>{% endif %}
 {% if i.kev %}<span class="badge b-utn" title="CISA har bekräftat att sårbarheten utnyttjas av angripare">UTNYTTJAS</span>{% else %}<span class="badge b-ejutn" title="Ny kritisk sårbarhet. Ingen källa har ännu bekräftat att den utnyttjas.">EJ BEKRÄFTAT UTNYTTJAD</span>{% endif %}
-{% if i.kev and i.cve_gammal %}<span class="badge b-old" title="Gammal sårbarhet som nyligen lades till i CISA:s lista">GAMMAL CVE {{ i.cve_ar }}</span>{% endif %}
+{% if i.kev and i.cve_gammal %}<span class="badge b-old" title="Gammal sårbarhet (från {{ i.cve_ar }}) som nyligen lades till i CISA:s lista">CVE {{ i.cve_ar }}</span>{% endif %}
 <span class="badge b-beror" title="Berör något av de system ni valt under Ert företag">BERÖR ER</span>
 {% if med_niva %}<span class="badge {{ i.niva_klass }}" title="{{ i.niva_skal|join(' · ') }}">{{ i.niva_text }}</span>{% endif %}
 {% endmacro %}

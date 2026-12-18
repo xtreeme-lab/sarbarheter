@@ -172,6 +172,7 @@
     }
     var tb = $("#t-beror"); if (tb) { tb.hidden = !harVal; var tn = $("#t-beror-n"); if (tn) tn.textContent = mina; }
     var antal = $("#antal"); if (antal) antal.textContent = synliga + " visas";
+    aktivaFilter();
     var tomt = $("#tomt"); if (tomt) tomt.hidden = synliga > 0;
     var ma = $("#mitt-antal"); if (ma) ma.textContent = harVal ? "· " + Object.keys(val).length + " valda, " + mina + " berör er" : "";
     arkivUppdatera();
@@ -244,6 +245,31 @@
     u.appendChild(el("li", pl(epss, "har", "har") + " fått tydligt högre EPSS senaste veckan (minst 10 procentenheter)"));
     sam.appendChild(u);
     sam.appendChild(el("p", "Välj filtret \"Berör er\" för att se alla.", "mitt-not"));
+  }
+
+  /* Rad med valda filter, var och en med × för att ta bort, och en knapp som rensar allt */
+  var NIVA_TXT = { mina: "Berör er", "1": "Kritisk", "2": "Hög", "3": "Medel", "4": "Lägre", utn: "Utnyttjas", ejutn: "Ej bekräftat utnyttjade",
+                   ransom: "Ransomware", ny: "Nya (7 d)", idag: "Nya utnyttjade sedan igår", krithog: "Kritiska eller höga", nykrit: "Nya kritiska sedan igår" };
+  var SORT_TXT = { pub: "Nyast CVE", datum: "Senast i CISA:s lista", niva: "Risknivå", cvss: "CVSS", epss: "EPSS" };
+  function aktivaFilter() {
+    var rad = $("#aktiva"); if (!rad) return;
+    while (rad.firstChild) rad.removeChild(rad.firstChild);
+    var lista = [];
+    if (ui.niva !== "alla") lista.push(["Visar: " + (NIVA_TXT[ui.niva] || ui.niva), function () { ui.niva = "alla"; }]);
+    if (ui.q) lista.push(["Sökning: " + ui.q, function () { ui.q = ""; }]);
+    if (ui.ar) lista.push(["CVE-år: " + ui.ar, function () { ui.ar = ""; }]);
+    if (ui.age !== 30) lista.push(["Period: " + ui.age + " dagar", function () { ui.age = 30; }]);
+    if (ui.sort !== "utn") lista.push(["Sorterat efter: " + (SORT_TXT[ui.sort] || ui.sort), function () { ui.sort = "utn"; }]);
+    rad.hidden = lista.length === 0;
+    if (!lista.length) return;
+    lista.forEach(function (f) {
+      var b = el("button", f[0] + " ×", "aktiv-chip"); b.type = "button"; b.setAttribute("aria-label", "Ta bort filter: " + f[0]);
+      b.addEventListener("click", function () { f[1](); synkaKnappar(); sparaUi(); tillampa(); });
+      rad.appendChild(b);
+    });
+    var r = el("button", "Rensa filter", "aktiv-rensa"); r.type = "button";
+    r.addEventListener("click", function () { ui.niva = "alla"; ui.q = ""; ui.ar = ""; ui.age = 30; ui.sort = "utn"; synkaKnappar(); sparaUi(); tillampa(); });
+    rad.appendChild(r);
   }
 
   function synkaKnappar() {
