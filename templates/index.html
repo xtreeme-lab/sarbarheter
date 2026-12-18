@@ -155,7 +155,7 @@
           </span>
           <span class="r-cvss" style="color:{{ i.sev_farg }}" title="CVSS-betyg">{{ i.score_txt }}</span>
           <span class="r-epss" title="EPSS: sannolikhet att utnyttjas inom 30 dagar">{{ (("%.1f" if i.epss_pct2 < 10 else "%.0f")|format(i.epss_pct2) ~ " %") if i.epss_pct2 is not none else "–" }}<small>EPSS</small></span>
-          <span class="r-dat">{{ i.pub_sort[8:10]|int }} {{ manad[i.pub_sort[5:7]|int] }}</span>
+          <span class="r-dat" data-pub="{{ i.pub_sort[8:10]|int }} {{ manad[i.pub_sort[5:7]|int] }}"{% if i.kev and i.date %} data-kev="{{ i.date[8:10]|int }} {{ manad[i.date[5:7]|int] }}"{% endif %}>{{ i.pub_sort[8:10]|int }} {{ manad[i.pub_sort[5:7]|int] }}</span>
           <span class="r-chev" aria-hidden="true"></span>
         </summary>
         <div class="post-body">

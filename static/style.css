@@ -423,3 +423,5 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 
 .card.kapad{display:none}
 .visa-fler{display:block;margin:10px 0 18px}
+
+.dag .dag-not{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:12px}

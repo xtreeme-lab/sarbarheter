@@ -122,6 +122,13 @@
       if (nyckel[1] === -1) r = -r;
       return -r || (+a.dataset.niva) - (+b.dataset.niva);
     });
+    /* Datumet på kortet ska vara det som sorteringen går på: för utnyttjade i gruppen "Utnyttjas just nu" är det dagen då de lades till i CISA:s lista, annars publiceringsdagen */
+    kort.forEach(function (c) {
+      var s = c.querySelector(".r-dat"); if (!s) return;
+      var kevDat = ui.sort === "utn" && c.dataset.utn === "1" && s.dataset.kev;
+      s.textContent = kevDat ? s.dataset.kev : s.dataset.pub;
+      s.title = kevDat ? "Tillagd i CISA:s lista" : "CVE publicerad";
+    });
     $$("#lista .dag").forEach(function (h) { h.remove(); });
     sorterade.forEach(function (c) { lista.appendChild(c); c.classList.remove("senast"); });
     var datumnyckel = ui.sort === "pub" ? "pub" : ui.sort === "datum" ? "kev" : null;
@@ -137,7 +144,10 @@
         if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { d2.open = true; c.dataset.sett = "1"; } }
         var gk = c.dataset.utn === "1" ? "utn" : "ej";
         var g2 = gk === "utn" ? "Utnyttjas just nu" : "Nya kritiska, ej bekräftat utnyttjade";
-        if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2; lista.insertBefore(h2, c); sistaGrupp = g2; }
+        if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2;
+          var nt = document.createElement("span"); nt.className = "dag-not";
+          nt.textContent = gk === "utn" ? " · högst risknivå först, därefter senast tillagda i CISA:s lista (datum = tillagd)" : " · nyast först (datum = publicerad)";
+          h2.appendChild(nt); lista.insertBefore(h2, c); sistaGrupp = g2; }
         antalGrupp[gk] = (antalGrupp[gk] || 0) + 1;
         if (antalGrupp[gk] === KAP) tionde[gk] = c;
         if (!filtrerar && antalGrupp[gk] > KAP && !expanderad[gk]) c.classList.add("kapad");
