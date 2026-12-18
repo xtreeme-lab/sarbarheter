@@ -28,7 +28,7 @@
   <div id="banners"></div>
 
   <section class="laget" aria-label="Läget idag">
-    <h2 class="box-rubrik">Läget idag</h2>
+    <h2 class="box-rubrik">Läget idag <a class="laget-lank" href="{{ r }}statistik/">Se statistik →</a></h2>
     <div class="stats" id="stats">
       <button type="button" class="stat new" data-filter="idag" title="Visa bara dessa"><div class="n">{{ stats.idag }}</div><div class="l">Nya utnyttjade sedan igår</div></button>
       <button type="button" class="stat crit" data-filter="krithog" title="Visa bara dessa"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga, senaste 30 dagarna</div></button>
@@ -188,11 +188,10 @@
 
   {{ certruta() }}
 
-  <nav class="gavidare" aria-label="Mer på sajten">
-    <a href="{{ r }}nya-kritiska/"><b>Alla nya kritiska</b><span>{{ stats.arkiv }} de senaste 14 dagarna, med sök</span></a>
-    <a href="{{ r }}statistik/"><b>Statistik</b><span>{{ stats.kritisk }} kritiska och {{ stats.hog }} höga utnyttjade, senaste 30 dagarna</span></a>
-    <a href="{{ r }}kunskap/risknivaer/"><b>Så läser du nivåerna</b><span>Hur Kritisk, Hög, Medel och Lägre räknas</span></a>
-  </nav>
+  <div class="lista-slut">
+    <a class="knapp lista-slut-lank" href="{{ r }}nya-kritiska/">Se alla {{ stats.arkiv }} nya kritiska sårbarheter →</a>
+    <p class="liten">Hur räknas nivåerna? <a href="{{ r }}kunskap/risknivaer/">Så räknas risknivån</a></p>
+  </div>
 
   {% if vb.pa %}
   <section class="veckobrev" id="veckobrev" data-api="{{ vb.api }}">

@@ -531,3 +531,9 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .stat-lista{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0 18px}
 .stat-lista li{color:var(--muted)}
 .stat-lista b{font-size:24px;color:var(--text);margin-right:4px}
+
+/* Länk till alla nya kritiska direkt efter listan, och statistiklänk vid Läget idag */
+.lista-slut{margin:14px 0 22px}
+.lista-slut-lank{display:inline-block;text-decoration:none}
+.lista-slut .liten{margin:10px 0 0}
+.laget-lank{float:right;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent);text-decoration:none}
