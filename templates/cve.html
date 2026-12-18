@@ -13,6 +13,7 @@
     <section class="rek-block">
       <h2>Vad ska jag göra?</h2>
       <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
+            {% if i.rek_lankar %}<p class="rek-lankar">Mer information: {% for namn, url in i.rek_lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
       <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar.{% if i.action %} CISA:s åtgärd (engelska): {{ i.action }}{% endif %}</p>
     </section>
 

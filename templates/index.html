@@ -153,6 +153,7 @@
           <details class="rek"{{ ' open' if loop.first else '' }}>
             <summary>Vad ska jag göra?</summary>
             <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
+            {% if i.rek_lankar %}<p class="rek-lankar">Mer information: {% for namn, url in i.rek_lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
             <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar.{% if i.action %} CISA:s åtgärd (engelska): {{ i.action }}{% endif %}</p>
           </details>
           <div class="meta">

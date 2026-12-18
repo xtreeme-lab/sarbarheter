@@ -179,11 +179,12 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
                 besk = next((d.get("value", "") for d in cve.get("descriptions", []) if d.get("lang") == "en"), "")
                 lev, prod = _cpe_vendor_produkt(cve)
                 forsta = re.split(r"(?<=[.!?])\s", besk.strip(), maxsplit=1)[0] if besk else cid
+                refs = _referenser(cve)
                 funna[cid] = {
                     "cveID": cid, "vendorProject": lev or "Okänd leverantör", "product": ("" if prod == lev else prod) or "–",
                     "vulnerabilityName": forsta[:140], "shortDescription": besk[:500],
                     "dateAdded": post["published"], "dueDate": "", "requiredAction": "",
-                    "knownRansomwareCampaignUse": "", "notes": "", "_kev": False}
+                    "knownRansomwareCampaignUse": "", "notes": " ; ".join(refs), "_kev": False}
                 posts[cid] = post
             index += data.get("resultsPerPage", 0)
             if index >= data.get("totalResults", 0):
@@ -325,6 +326,64 @@ def riskniva(ransom, epss, score, kev=True):
     return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": poang, "niva_skal": skal}
 
 
+# Sidor som inte är tillverkarens egna: hoppas över när vi letar efter tillverkarens meddelande
+_EJ_TILLVERKARE = ("nvd.nist.gov", "cve.org", "mitre.org", "cisa.gov", "exploit-db.com", "packetstormsecurity", "openwall.com",
+                   "ycombinator.com", "vuldb.com", "securityfocus.com", "twitter.com", "x.com", "reddit.com", "youtube.com")
+
+
+def _referenser(cve, max_antal=3):
+    """Länkar till tillverkarens meddelande ur NVD:s referenser: först de märkta Vendor Advisory/Patch/Mitigation, därefter övriga."""
+    markta, ovriga = [], []
+    for r in cve.get("references", []):
+        url = (r.get("url") or "").strip()
+        if not url.startswith("https://") and not url.startswith("http://"):
+            continue
+        if any(d in url.lower().split("/")[2] for d in _EJ_TILLVERKARE):
+            continue
+        tags = r.get("tags") or []
+        (markta if any(t in tags for t in ("Vendor Advisory", "Patch", "Mitigation")) else ovriga).append(url)
+    ut = []
+    for u in markta + ovriga:
+        if u not in ut:
+            ut.append(u)
+    return ut[:max_antal]
+
+
+# Tillverkarnas egna sidor för säkerhetsmeddelanden (för vanliga system i katalogen)
+SAKERHETSSIDOR = {
+    "windows": ("Microsoft Security Update Guide", "https://msrc.microsoft.com/update-guide/"),
+    "exchange": ("Microsoft Security Update Guide", "https://msrc.microsoft.com/update-guide/"),
+    "m365": ("Microsoft Security Update Guide", "https://msrc.microsoft.com/update-guide/"),
+    "sharepoint": ("Microsoft Security Update Guide", "https://msrc.microsoft.com/update-guide/"),
+    "msedge": ("Microsoft Security Update Guide", "https://msrc.microsoft.com/update-guide/"),
+    "fortinet": ("Fortinet PSIRT", "https://www.fortiguard.com/psirt"),
+    "cisco": ("Cisco Security Advisories", "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"),
+    "anyconnect": ("Cisco Security Advisories", "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"),
+    "paloalto": ("Palo Alto Networks Security Advisories", "https://security.paloaltonetworks.com/"),
+    "apple": ("Apple Security Releases", "https://support.apple.com/en-us/100100"),
+    "chrome": ("Chrome Releases", "https://chromereleases.googleblog.com/"),
+    "firefox": ("Mozilla Security Advisories", "https://www.mozilla.org/en-US/security/advisories/"),
+    "adobe": ("Adobe Security Bulletins", "https://helpx.adobe.com/security.html"),
+    "wordpress": ("WordPress säkerhetsnyheter", "https://wordpress.org/news/category/security/"),
+    "nodejs": ("Node.js säkerhetsmeddelanden", "https://nodejs.org/en/blog/vulnerability"),
+}
+
+
+def hjalplankar(v, taggar, lank):
+    """Länkar som visas under 'Vad ska jag göra?': tillverkarens meddelande, tillverkarens säkerhetssida och CERT-SE."""
+    ut = []
+    for namn, url in lank:
+        if namn in ("Tillverkare", "Källa", "Referens") or namn.startswith("Källa "):
+            ut.append(("Tillverkarens meddelande" if namn == "Tillverkare" else "Läs mer hos tillverkaren", url))
+    for t in taggar:
+        if t in SAKERHETSSIDOR and SAKERHETSSIDOR[t] not in ut:
+            n, u = SAKERHETSSIDOR[t]
+            if u not in [x[1] for x in ut]:
+                ut.append((n, u))
+    ut.append(("CERT-SE", "https://www.cert.se/"))
+    return ut[:5]
+
+
 def lankar(v):
     cve = v.get("cveID", "")
     ut = [
@@ -341,7 +400,10 @@ def lankar(v):
         if url not in [u for _, u in extra]:
             extra.append(("", url))
     for k, (_, url) in enumerate(extra[:3]):
-        ut.append(("Tillverkare" if k == 0 else f"Källa {k + 1}", url))
+        if v.get("_kev", True):
+            ut.append(("Tillverkare" if k == 0 else f"Källa {k + 1}", url))
+        else:
+            ut.append(("Källa" if k == 0 else f"Källa {k + 1}", url))
     return ut
 
 
@@ -422,6 +484,7 @@ def bygg_item(v, nvd, epss, bas, idag):
     }
     p.update(riskniva(ransom, e_val, score, kev))
     p["rek"] = rekommendation(v, p)
+    p["rek_lankar"] = hjalplankar(v, taggar, p["lankar"])
     p["sig"] = hashlib.md5(json.dumps(p, sort_keys=True, default=str).encode()).hexdigest()[:12]
     p["radar"] = Markup(cvss.radar_svg(axes)) if axes else ""   # efter signaturen, den är redan beroende av vektorn
     return p
