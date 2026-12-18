@@ -179,12 +179,12 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
                 besk = next((d.get("value", "") for d in cve.get("descriptions", []) if d.get("lang") == "en"), "")
                 lev, prod = _cpe_vendor_produkt(cve)
                 forsta = re.split(r"(?<=[.!?])\s", besk.strip(), maxsplit=1)[0] if besk else cid
-                refs = _referenser(cve)
+                refs = _referenser(cve)   # [(url, typ)]
                 funna[cid] = {
                     "cveID": cid, "vendorProject": lev or "Okänd leverantör", "product": ("" if prod == lev else prod) or "–",
                     "vulnerabilityName": forsta[:140], "shortDescription": besk[:500],
                     "dateAdded": post["published"], "dueDate": "", "requiredAction": "",
-                    "knownRansomwareCampaignUse": "", "notes": " ; ".join(refs), "_kev": False}
+                    "knownRansomwareCampaignUse": "", "notes": " ; ".join(u for u, _ in refs), "_ref_typ": dict(refs), "_kev": False}
                 posts[cid] = post
             index += data.get("resultsPerPage", 0)
             if index >= data.get("totalResults", 0):
@@ -331,22 +331,37 @@ _EJ_TILLVERKARE = ("nvd.nist.gov", "cve.org", "mitre.org", "cisa.gov", "exploit-
                    "ycombinator.com", "vuldb.com", "securityfocus.com", "twitter.com", "x.com", "reddit.com", "youtube.com")
 
 
+def _bra_lank(url):
+    """Sant om länken kan vara ett säkerhetsmeddelande: inte en kontaktsida, rådata eller någon myndighets/forum-sida."""
+    u = (url or "").strip()
+    if not u.startswith(("https://", "http://")):
+        return False
+    delar = u.split("/")
+    host = delar[2].lower() if len(delar) > 2 else ""
+    sokvag = "/" + "/".join(delar[3:]).lower()
+    if any(d in host for d in _EJ_TILLVERKARE) or "cisa" in host:
+        return False
+    if "cisagov" in sokvag or "/csaf" in sokvag:                       # CISA:s egna rådata på GitHub
+        return False
+    if re.search(r"/(contact|contact-us|kontakt|about|support-contact)(/|\.|$)", sokvag):
+        return False
+    if re.search(r"\.(json|xml|zip|csv|txt|pdf)$", sokvag.split("?")[0]) and "advisor" not in sokvag:
+        return False
+    return True
+
+
 def _referenser(cve, max_antal=3):
-    """Länkar till tillverkarens meddelande ur NVD:s referenser: först de märkta Vendor Advisory/Patch/Mitigation, därefter övriga."""
-    markta, ovriga = [], []
+    """Bra länkar ur NVD:s referenser som [(url, typ)]: typ 'adv' (Vendor Advisory), 'patch' (Patch/Mitigation) eller 'annan'.
+    De märkta kommer först. Omärkta kan vara vad som helst, så de får ingen tillverkarstämpel (se hjalplankar)."""
+    ordning = {"adv": 0, "patch": 1, "annan": 2}
+    funna = {}
     for r in cve.get("references", []):
         url = (r.get("url") or "").strip()
-        if not url.startswith("https://") and not url.startswith("http://"):
-            continue
-        if any(d in url.lower().split("/")[2] for d in _EJ_TILLVERKARE):
+        if not _bra_lank(url) or url in funna:
             continue
         tags = r.get("tags") or []
-        (markta if any(t in tags for t in ("Vendor Advisory", "Patch", "Mitigation")) else ovriga).append(url)
-    ut = []
-    for u in markta + ovriga:
-        if u not in ut:
-            ut.append(u)
-    return ut[:max_antal]
+        funna[url] = "adv" if "Vendor Advisory" in tags else "patch" if ("Patch" in tags or "Mitigation" in tags) else "annan"
+    return sorted(funna.items(), key=lambda kv: ordning[kv[1]])[:max_antal]
 
 
 # Tillverkarnas egna sidor för säkerhetsmeddelanden (för vanliga system i katalogen)
@@ -370,13 +385,21 @@ SAKERHETSSIDOR = {
 
 
 def hjalplankar(v, taggar, lank):
-    """Länkar som visas under 'Vad ska jag göra?': tillverkarens meddelande, tillverkarens säkerhetssida och CERT-SE."""
+    """Länkar under 'Vad ska jag göra?'. Bara sådant vi kan stå för: märkt tillverkarmeddelande, rättelse, länk på tillverkarens
+    egen domän, tillverkarens säkerhetssida för vanliga system, och CERT-SE."""
     ut = []
+    lev = re.sub(r"[^a-z0-9]", "", (v.get("vendorProject") or "").lower())
     for namn, url in lank:
-        if namn in ("Tillverkare", "Källa", "Referens") or namn.startswith("Källa "):
-            ut.append(("Tillverkarens meddelande" if namn == "Tillverkare" else "Läs mer hos tillverkaren", url))
+        if namn in ("Tillverkare", "Tillverkarens meddelande"):
+            ut.append(("Tillverkarens meddelande", url))
+        elif namn == "Rättelse":
+            ut.append(("Rättelse (patch)", url))
+        elif namn.startswith("Källa") and len(lev) >= 3:
+            host = url.split("/")[2].lower().removeprefix("www.")
+            if lev in re.sub(r"[^a-z0-9]", "", host):
+                ut.append((host, url))
     for t in taggar:
-        if t in SAKERHETSSIDOR and SAKERHETSSIDOR[t] not in ut:
+        if t in SAKERHETSSIDOR:
             n, u = SAKERHETSSIDOR[t]
             if u not in [x[1] for x in ut]:
                 ut.append((n, u))
@@ -395,15 +418,17 @@ def lankar(v):
     extra = []
     for url in re.findall(r"https?://[^\s;,<>\"']+", v.get("notes", "") or ""):
         url = url.rstrip(".)")
-        if url.startswith(("https://nvd.nist.gov", "https://www.cve.org")) or "cisa.gov" in url:
+        if url.startswith(("https://nvd.nist.gov", "https://www.cve.org")) or not _bra_lank(url):
             continue
         if url not in [u for _, u in extra]:
             extra.append(("", url))
+    typ = v.get("_ref_typ") or {}
     for k, (_, url) in enumerate(extra[:3]):
         if v.get("_kev", True):
             ut.append(("Tillverkare" if k == 0 else f"Källa {k + 1}", url))
         else:
-            ut.append(("Källa" if k == 0 else f"Källa {k + 1}", url))
+            t = typ.get(url, "annan")
+            ut.append(("Tillverkarens meddelande" if t == "adv" else "Rättelse" if t == "patch" else f"Källa {k + 1}" if k else "Källa", url))
     return ut
 
 
