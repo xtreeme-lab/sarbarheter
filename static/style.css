@@ -386,7 +386,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 #vb-status{margin:8px 0 0;font-weight:600}
 
 /* Arkiv över alla nya kritiska */
-.arkiv{margin:18px 0;border:1px solid var(--line,#2a3350);border-radius:12px;padding:12px 16px}
+.arkiv{margin:0;border:0;padding:0}
 .arkiv summary{cursor:pointer}
 .ark-rad{display:grid;grid-template-columns:3.2rem 1fr auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line,#2a3350);color:inherit;text-decoration:none}
 .ark-rad:hover{background:rgba(255,255,255,.04)}
@@ -459,22 +459,24 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .status>span:last-child{white-space:normal;overflow:visible;text-overflow:clip}
 }
 
-.forklaring summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-.forklaring summary::-webkit-details-marker{display:none}
-.forklaring summary h2{margin:0;font-size:16px}
-.forklaring summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s;flex:none}
-.forklaring details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
-.forklaring details[open] summary{margin-bottom:12px}
+/* Gemensam stil för hopfällbara sektioner: Statistik och diagram, Fler nya kritiska, Så läser du nivåerna */
+.diagram>summary,.arkiv>summary,.forklaring summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:20px 0 0;color:var(--text);font-size:15px}
+.diagram>summary::-webkit-details-marker,.arkiv>summary::-webkit-details-marker,.forklaring summary::-webkit-details-marker{display:none}
+.diagram>summary::after,.arkiv>summary::after,.forklaring summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin:-3px 4px 0 0}
+.diagram[open]>summary::after,.arkiv[open]>summary::after,.forklaring details[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.diagram[open]>summary,.arkiv[open]>summary,.forklaring details[open] summary{margin-bottom:12px}
+.forklaring summary h2{margin:0;font-size:15px;font-weight:600}
+.arkiv>summary .liten{display:block;color:var(--muted);font-weight:400}
 
 /* Sidfot: hopfällbar info på mobil, alltid synlig på dator */
 .fot-info{display:contents}
 .fot-info>summary{display:none}
 @media(max-width:700px){
   .fot-info{display:block;grid-column:1/-1}
-  .fot-info>summary{display:block;list-style:none;cursor:pointer;color:var(--accent);font-size:14px;padding:6px 0}
+  .fot-info>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;color:var(--text);font-size:14px;padding:10px 4px}
   .fot-info>summary::-webkit-details-marker{display:none}
-  .fot-info>summary::after{content:" ▾"}
-  .fot-info[open]>summary::after{content:" ▴"}
+  .fot-info>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 6px 0 0}
+  .fot-info[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
   .fot-info>div{margin-bottom:12px}
 }
 /* Mobil: mindre på första skärmen */
@@ -486,3 +488,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .blixt-fran,.blixt-dat{display:none}
   .card{margin-bottom:8px}
 }
+.arkiv>summary{display:block;position:relative;padding-right:40px}
+.arkiv>summary::after{position:absolute;right:16px;top:50%;margin:-6px 0 0}
+.arkiv[open]>summary::after{margin-top:-2px}
+.arkiv>summary b{display:block}
