@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import kort, badges, certruta with context %}
+{% from "macros.html" import kort, badges, certruta, bugg with context %}
 {% block innehall %}
   <nav class="brod" aria-label="Brödsmula"><a href="{{ r or './' }}">Start</a> › {{ i.cve }}</nav>
   <article class="cve-sida {{ i.niva_klass }}">
     <div class="hero-top"><span class="eyebrow">Sårbarhet</span> {{ badges(i) }}</div>
-    <h1>{{ i.cve }}</h1>
+    <h1>{{ bugg("1.1em") }} {{ i.cve }}</h1>
     <h2 class="cve-under">{% if i.vendor == "Okänd leverantör" %}Leverantör ej angiven ännu{% else %}{{ i.vendor }}{% if i.product and i.product != "–" %} – {{ i.product }}{% endif %}{% endif %}</h2>
     <div class="hero-namn">{{ i.name }}</div>
     {% if i.desc %}<p>{{ i.desc }}</p>{% endif %}

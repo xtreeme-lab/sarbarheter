@@ -400,3 +400,5 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .rek-lankar a{color:var(--accent,#4cc2ff)}
 
 @media (max-width:700px){.nav-floden{display:none}}
+
+.cve-sida h1 .bugg{vertical-align:-0.08em;margin-right:.15em;color:var(--accent,#4cc2ff)}
