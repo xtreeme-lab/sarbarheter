@@ -53,6 +53,9 @@
     if (t.some(function (x) { return x && val[x]; })) return true;
     var lev = el.getAttribute("data-lev"); return !!(lev && val["v:" + lev]);
   }
+  /* På mobil ska ingen sårbarhet vara uppfälld från start (tar för stor plats); på dator är den senaste uppfälld */
+  var MOBIL = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
+  if (MOBIL) $$("#lista details[open]").forEach(function (d) { d.open = false; });
   var ui = { niva: "alla", age: 30, ar: "", sort: "pub", q: "" };
   function laddaUi() { try { var u = JSON.parse(hamta("sb_ui") || "{}"); for (var k in u) if (k in ui) ui[k] = u[k]; } catch (e) {} }
 
@@ -101,7 +104,7 @@
     sorterade.forEach(function (c) {
       if (c.hidden) return;
       if (datumnyckel) {
-        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = true; c.dataset.sett = "1"; } }
+        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { if (!MOBIL) dd.open = true; c.dataset.sett = "1"; } }
         var g = grupp(c.dataset[datumnyckel]);
         if (g !== sistaGrupp) { var h = document.createElement("h3"); h.className = "dag"; h.textContent = g; lista.insertBefore(h, c); sistaGrupp = g; }
       }
