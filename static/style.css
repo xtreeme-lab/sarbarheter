@@ -458,3 +458,10 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .laget .stat .l{max-width:none}
   .status>span:last-child{white-space:normal;overflow:visible;text-overflow:clip}
 }
+
+.forklaring summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.forklaring summary::-webkit-details-marker{display:none}
+.forklaring summary h2{margin:0;font-size:16px}
+.forklaring summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s;flex:none}
+.forklaring details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.forklaring details[open] summary{margin-bottom:12px}

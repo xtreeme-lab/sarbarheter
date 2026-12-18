@@ -236,7 +236,8 @@
   {% endif %}
 
   <section class="forklaring">
-    <h2>Så läser du nivåerna</h2>
+   <details>
+    <summary><h2>Så läser du nivåerna</h2></summary>
     <p>Alla sårbarheter märkta <b>Utnyttjas</b> används redan i verkligheten, annars skulle de inte finnas i CISA:s lista. <b>Risknivån</b> visar hur bråttom det är i förhållande till de andra.
       Den räknas ut så här: varje post får 1 poäng, <b>+2</b> om den används av ransomware, <b>+2</b> om EPSS är minst 50 % (<b>+1</b> vid minst 10 %),
       och <b>+2</b> om CVSS är minst 9,0 (<b>+1</b> vid minst 7,0). Kritisk är 5 poäng eller mer, Hög 3–4, Medel 2 och Lägre 1.
@@ -244,6 +245,7 @@
     <p><b>Ej bekräftat utnyttjade:</b> nya kritiska sårbarheter (CVSS 9,0 eller högre, publicerade senaste två veckorna) som CISA inte lagt i sin lista. De får aldrig nivån Kritisk,
       men Hög om CVSS är minst 9,0 eller EPSS minst 50 %. Läggs de senare till i CISA:s lista blir de "Utnyttjas" och räknas om.</p>
     <p><b>CVSS</b> (från NVD) är den tekniska allvarlighetsgraden 0–10. <b>EPSS</b> (från FIRST) är sannolikheten att sårbarheten utnyttjas inom 30 dagar.
-      <a href="{{ r }}om/">Läs mer under Om.</a></p>
+      <a href="{{ r }}kunskap/">Läs mer under Kunskap</a> eller <a href="{{ r }}om/">Om</a>.</p>
+   </details>
   </section>
 {% endblock %}
