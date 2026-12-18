@@ -57,6 +57,7 @@ MIN_VISADE = 30       # minst så här många även om det varit lugnt
 STAT_DAGAR = 30       # statistik och diagram räknas på senaste 30 dagarna
 NYA_DAGAR = 7         # "NY"-märket
 ICKE_KEV_DAGAR = 14   # nya kritiska sårbarheter som inte (ännu) är bekräftat utnyttjade: publicerade senaste 14 dagarna
+NYASTE_OVRIGA = 40   # plus så många av de nyaste övriga kritiska
 MAX_ICKE_KEV = 60     # högst så här många sådana kort
 
 TZ = ZoneInfo("Europe/Stockholm")
@@ -209,7 +210,11 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
     # Sådana som berör vanliga system i företag först, därefter nyast
     lista.sort(key=lambda v: (bool(catalog.matcha(v["vendorProject"], v["product"], v["vulnerabilityName"])),
                               v["dateAdded"]), reverse=True)
-    lista = lista[:MAX_ICKE_KEV]
+    # Alla som matchar vanliga system (högst MAX_ICKE_KEV) plus de allra nyaste övriga,
+    # så att en ny kritisk sårbarhet inte försvinner bara för att kön är lång
+    traff = [v for v in lista if catalog.matcha(v["vendorProject"], v["product"], v["vulnerabilityName"])][:MAX_ICKE_KEV]
+    ovriga = sorted((v for v in lista if v not in traff), key=lambda v: v["dateAdded"], reverse=True)
+    lista = traff + ovriga[:NYASTE_OVRIGA]
     logga(f"NVD nya: läste {antal_poster} nya poster, {len(funna)} kritiska (CVSS 9,0+) som inte är bekräftat utnyttjade, visar {len(lista)}")
     return lista, {v["cveID"]: posts[v["cveID"]] for v in lista}
 

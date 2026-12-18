@@ -55,6 +55,7 @@ GRUPPER = [
         ("cms", "Joomla, Drupal och andra CMS", r"\bjoomla\b|\bdrupal\b|\btypo3\b"),
         ("atlassian", "Atlassian (Confluence, Jira)", r"atlassian|confluence|\bjira\b"),
         ("php", "PHP", r"\bphp\b"),
+        ("nodejs", "Node.js", r"node\.?js|\bnode\b"),
     ]),
     ("Klienter och telefoner", [
         ("apple", "Apple (iPhone, iPad, Mac)", r"\bapple\b|\bmacos\b|\bipados\b|\biphone\b|\bsafari\b|\bwebkit\b"),
