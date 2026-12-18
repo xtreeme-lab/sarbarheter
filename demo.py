@@ -75,3 +75,14 @@ def nya(idag):
                     "expl": None, "impact": None, "src": "nvd@nist.gov", "typ": "Primary"}
         epss[cve] = {"epss": e, "perc": min(0.999, e * 2 + 0.5), "datum": idag.isoformat()}
     return poster, nvd, epss
+
+
+def arkiv(idag):
+    """Påhittad förteckning över alla nya kritiska (bara för --demo)."""
+    ut = []
+    lev = [("Exempelbolaget", "Webbshop"), ("Acme", "Kamera X1"), ("Fiktiv AB", "Router R5"), ("Php", "Php"), ("", "")]
+    for n in range(1, 61):
+        l, p = lev[n % len(lev)]
+        ut.append({"c": f"CVE-2026-92{n:03d}", "l": l, "p": p, "n": f"Påhittad kritisk sårbarhet nummer {n} i {l or 'okänd'} {p}",
+                   "s": 9.0 + (n % 10) / 10, "d": (idag - timedelta(days=n // 5)).isoformat(), "t": ["php"] if l == "Php" else []})
+    return ut

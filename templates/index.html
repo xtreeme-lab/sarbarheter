@@ -23,10 +23,10 @@
   <section class="laget" aria-label="Läget idag">
     <h2 class="box-rubrik">Läget idag</h2>
     <div class="stats" id="stats">
-      <button type="button" class="stat new" data-filter="idag" title="Visa bara dessa"><div class="n">{{ stats.idag }}</div><div class="l">Nya sedan igår</div></button>
+      <button type="button" class="stat new" data-filter="idag" title="Visa bara dessa"><div class="n">{{ stats.idag }}</div><div class="l">Nya utnyttjade sedan igår</div></button>
       <button type="button" class="stat crit" data-filter="krithog" title="Visa bara dessa"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga · 30 d</div></button>
       <button type="button" class="stat" data-filter="ransom" title="Visa bara dessa"><div class="n">{{ stats.ransom }}</div><div class="l">Används av ransomware · 30 d</div></button>
-      <button type="button" class="stat" data-filter="ejutn" title="Visa bara dessa"><div class="n">{{ stats.ejutn }}</div><div class="l">Nya kritiska, ej bekräftade</div></button>
+      <button type="button" class="stat" data-filter="nykrit" title="Visa nya kritiska, även de som inte syns i listan"><div class="n">{{ stats.nykrit }}</div><div class="l">Nya kritiska sedan igår</div></button>
       <button type="button" class="stat beror-ruta" id="t-beror" data-filter="mina" title="Visa bara dessa" hidden><div class="n" id="t-beror-n">0</div><div class="l">Berör er</div></button>
     </div>
   </section>
@@ -195,6 +195,14 @@
       </div>
     </section>
   </details>
+
+  {% if stats.arkiv %}<details class="arkiv" id="arkiv">
+    <summary><b>Fler nya kritiska</b> <span id="arkiv-antal" class="liten">· {{ stats.arkiv }} st de senaste 14 dagarna, öppna för att söka och bläddra</span></summary>
+    <p class="liten">Alla kritiska sårbarheter (CVSS 9,0 eller högre) från NVD de senaste två veckorna som inte är bekräftat utnyttjade. Listan ovan visar ett urval, resten finns här och går att söka i.
+       Länkarna går till NVD.</p>
+    <div id="arkiv-rader"></div>
+    <button type="button" class="knapp" id="arkiv-mer" hidden>Visa fler</button>
+  </details>{% endif %}
 
   {% if vb.pa %}
   <section class="veckobrev" id="veckobrev" data-api="{{ vb.api }}">

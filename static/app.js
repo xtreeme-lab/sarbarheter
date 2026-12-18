@@ -77,6 +77,7 @@
       else if (f === "krithog") ok = c.dataset.utn === "1" && +c.dataset.niva <= 2;
       else if (f === "utn") ok = c.dataset.utn === "1";
       else if (f === "ejutn") ok = c.dataset.utn === "0";
+      else if (f === "nykrit") ok = c.dataset.utn === "0" && +c.dataset.age <= 1;
       else if (f === "ransom") ok = c.dataset.ransom === "1";
       else if (f === "ny") ok = c.dataset.ny === "1";
       else if (f !== "alla") ok = c.dataset.niva === f;
@@ -110,6 +111,7 @@
     var antal = $("#antal"); if (antal) antal.textContent = synliga + " visas";
     var tomt = $("#tomt"); if (tomt) tomt.hidden = synliga > 0;
     var ma = $("#mitt-antal"); if (ma) ma.textContent = harVal ? "· " + Object.keys(val).length + " valda, " + mina + " berör er" : "";
+    arkivUppdatera();
     var sam = $("#mitt-sammanfattning");
     if (sam) sam.textContent = harVal ? (mina ? mina + " av sårbarheterna i listan berör era system. Välj filtret \"Berör mig\" för att bara se dem." : "Inga av sårbarheterna i listan berör era valda system just nu.") : "";
   }
@@ -121,6 +123,52 @@
     var ar = $("#ar"); if (ar) ar.value = ui.ar;
     var s = $("#sok"); if (s) s.value = ui.q;
   }
+
+  /* ---------- Arkiv: alla nya kritiska, sökbara men inte alla på en gång ---------- */
+  var ARK = null, arkLaddar = false, arkVisa = 50, ARK_SIDA = 50;
+  var MAN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  function arkDatum(d) { var p = (d || "").split("-"); return p.length < 3 ? "" : (+p[2]) + " " + MAN[+p[1] - 1]; }
+  function arkivUppdatera() {
+    var sek = $("#arkiv"); if (!sek) return;
+    var behov = !!ui.q || ui.niva === "nykrit" || ui.niva === "mina" || ui.niva === "ejutn";
+    if (!ARK) {
+      if ((behov || sek.open) && !arkLaddar) {
+        arkLaddar = true;
+        fetch(ROOT + "kritiska.json").then(function (r) { return r.json(); }).then(function (j) { ARK = j; arkivUppdatera(); }).catch(function () { arkLaddar = false; });
+      }
+      return;
+    }
+    var idagD = new Date(); idagD.setHours(0, 0, 0, 0);
+    var igar = new Date(idagD - 86400000), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var igarTxt = igar.getFullYear() + "-" + pad(igar.getMonth() + 1) + "-" + pad(igar.getDate());
+    var q = ui.q || "", harVal = Object.keys(val).length > 0;
+    var traffar = ARK.filter(function (a) {
+      if (document.getElementById("c-" + a.c)) return false;                    // syns redan i listan ovan
+      if (ui.niva === "nykrit" && a.d < igarTxt) return false;
+      if (ui.niva === "mina") { if (!harVal) return false; var lev = (a.l || "").toLowerCase(); if (!(a.t.some(function (t) { return val[t]; }) || (lev && val["v:" + lev]))) return false; }
+      if (q && (a.c + " " + a.l + " " + a.p + " " + a.n).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("#arkiv-antal").textContent = "· " + traffar.length + (q || ui.niva === "nykrit" || ui.niva === "mina" ? " fler träffar utöver listan ovan" : " som inte syns i listan ovan") + " (av " + ARK.length + " nya kritiska, 14 dagar)";
+    if ((q || ui.niva === "nykrit") && traffar.length && !sek.dataset.manuell) sek.open = true;
+    var rader = $("#arkiv-rader"); rader.textContent = "";
+    traffar.slice(0, arkVisa).forEach(function (a) {
+      var l = document.createElement("a"); l.className = "ark-rad"; l.target = "_blank"; l.rel = "noopener noreferrer";
+      l.href = "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(a.c);
+      function sp(k, t) { var s = document.createElement("span"); s.className = k; s.textContent = t; l.appendChild(s); }
+      sp("ark-s", a.s != null ? Number(a.s).toFixed(1) : "–");
+      var b = document.createElement("b"); b.textContent = ((a.l + " " + a.p).trim() || a.c); l.appendChild(b);
+      sp("ark-d", arkDatum(a.d)); sp("ark-c", a.c); sp("ark-t", a.n);
+      rader.appendChild(l);
+    });
+    var mer = $("#arkiv-mer"); if (mer) mer.hidden = traffar.length <= arkVisa;
+  }
+  (function () {
+    var sek = $("#arkiv"), mer = $("#arkiv-mer"); if (!sek) return;
+    sek.addEventListener("toggle", function () { sek.dataset.manuell = "1"; arkivUppdatera(); });
+    mer.addEventListener("click", function () { arkVisa += ARK_SIDA; arkivUppdatera(); });
+    var s = $("#sok"); if (s) s.addEventListener("input", function () { arkVisa = ARK_SIDA; delete sek.dataset.manuell; });
+  })();
   function sparaUi() { lagra("sb_ui", JSON.stringify(ui)); }
 
   function boxar() { return $$(".mitt input[type=checkbox]"); }

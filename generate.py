@@ -216,7 +216,14 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
     ovriga = sorted((v for v in lista if v not in traff), key=lambda v: v["dateAdded"], reverse=True)
     lista = traff + ovriga[:NYASTE_OVRIGA]
     logga(f"NVD nya: läste {antal_poster} nya poster, {len(funna)} kritiska (CVSS 9,0+) som inte är bekräftat utnyttjade, visar {len(lista)}")
-    return lista, {v["cveID"]: posts[v["cveID"]] for v in lista}
+    # Kompakt förteckning över ALLA, så att inget går förlorat: sökbar på sajten utan att fylla sidan
+    arkiv = []
+    for v in sorted(funna.values(), key=lambda v: (v["dateAdded"], posts[v["cveID"]].get("score") or 0), reverse=True):
+        arkiv.append({"c": v["cveID"], "l": "" if v["vendorProject"] == "Okänd leverantör" else v["vendorProject"],
+                      "p": "" if v["product"] == "–" else v["product"], "n": v["vulnerabilityName"][:110],
+                      "s": posts[v["cveID"]].get("score"), "d": v["dateAdded"][:10],
+                      "t": catalog.matcha(v["vendorProject"], v["product"], v["vulnerabilityName"])})
+    return lista, {v["cveID"]: posts[v["cveID"]] for v in lista}, arkiv
 
 
 def _behover_nvd(post, nu):
@@ -452,12 +459,15 @@ def bygg_sajt(items, ctx, ut, demo):
         fil.write_text(html, encoding="utf-8")
 
     idag_txt = ctx["genererad_dag"]
+    idag_dt = datetime.strptime(idag_txt, "%Y-%m-%d").date()
     urval = [i for i in items if i["kev"] and i["dagar_sedan"] is not None and i["dagar_sedan"] <= STAT_DAGAR] or items
     niva = Counter(i["niva"] for i in urval)
     stats = {"totalt": len(urval), "kritisk_hog": niva[1] + niva[2], "kritisk": niva[1], "hog": niva[2],
              "ransom": sum(1 for i in urval if i["ransom"]), "nya": sum(1 for i in urval if i["ny"]),
              "idag": sum(1 for i in items if i["kev"] and i["dagar_sedan"] is not None and i["dagar_sedan"] <= 1),
-             "ejutn": sum(1 for i in items if not i["kev"])}
+             "ejutn": sum(1 for i in items if not i["kev"]),
+             "arkiv": len(ctx.get("arkiv", [])),
+             "nykrit": sum(1 for a in ctx.get("arkiv", []) if a["d"] >= (idag_dt - timedelta(days=1)).isoformat())}
     topp = Counter(i["vendor"] for i in urval).most_common(6)
     fordelning = [("Kritisk", niva[1], "p-crit"), ("Hög", niva[2], "p-high"),
                   ("Medel", niva[3], "p-med"), ("Lägre", niva[4], "p-low")]
@@ -502,6 +512,8 @@ def bygg_sajt(items, ctx, ut, demo):
         "kalla": ctx["kalla"], "sarbarheter": [json_vardering(i) for i in items],
     }, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
+    (ut / "kritiska.json").write_text(json.dumps(ctx.get("arkiv", []), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
     # sitemap och robots
     if not demo:
         urls = ["/", "/om/", "/integritet/"] + [f"/cve/{i['cve']}/" for i in items]
@@ -532,6 +544,7 @@ def main():
     if args.demo:
         import demo
         kev, nvd, epss, bas = demo.data(idag)
+        arkiv = demo.arkiv(idag)
         kalla = "demo"
         urval = urval_av_kev(kev, idag)
         nya, nya_nvd, nya_epss = demo.nya(idag)
@@ -555,7 +568,7 @@ def main():
                 hamta_nvd(cves, nvd)
             finally:
                 cache_fil.write_text(json.dumps(nvd, ensure_ascii=False), encoding="utf-8")
-        nya = []
+        nya, arkiv = [], []
         if not args.utan_nvd:
             lev_fil = cache_dir / "leverantorer.json"
             lev_cache = {}
@@ -563,7 +576,7 @@ def main():
                 lev_cache = json.loads(lev_fil.read_text(encoding="utf-8")) if lev_fil.exists() else {}
             except (ValueError, OSError):
                 lev_cache = {}
-            nya, nya_nvd = hamta_nvd_nya(idag, {v["cveID"] for v in kev}, lev_cache)
+            nya, nya_nvd, arkiv = hamta_nvd_nya(idag, {v["cveID"] for v in kev}, lev_cache)
             try:
                 lev_fil.write_text(json.dumps(lev_cache, ensure_ascii=False), encoding="utf-8")
             except OSError:
@@ -586,7 +599,7 @@ def main():
         "genererad": nu_dt.strftime("%Y-%m-%d %H:%M"), "genererad_dag": idag.isoformat(),
         "genererad_iso": nu_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "bygg_id": nu_dt.strftime("%Y%m%d%H%M"), "ar": idag.year,
-        "antal_katalog": len(kev), "saknar_cvss": sum(1 for i in items if i["score"] is None),
+        "arkiv": arkiv, "antal_katalog": len(kev), "saknar_cvss": sum(1 for i in items if i["score"] is None),
     }
     bygg_sajt(items, ctx, ut, args.demo)
     logga(f"Klart: {len(items)} sårbarheter, {ctx['saknar_cvss']} saknar CVSS ännu, skrivet till {ut}")
