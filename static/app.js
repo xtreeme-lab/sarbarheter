@@ -80,6 +80,7 @@
     return dagar <= 0 ? "Idag" : dagar === 1 ? "Igår" : dagar <= 7 ? "Senaste veckan" : dagar <= 31 ? "Senaste månaden" : "Äldre";
   }
 
+  var forstaVisningKlar = false;   // det första kortet fälls bara upp automatiskt vid första visningen, inte varje gång listan ändras
   function tillampa() {
     var harVal = Object.keys(val).length > 0;
     document.body.classList.toggle("har-val", harVal);
@@ -141,7 +142,7 @@
     sorterade.forEach(function (c) {
       if (c.hidden) return;
       if (utnSort) {
-        if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { d2.open = !MOBIL; c.dataset.sett = "1"; } }
+        if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { if (!forstaVisningKlar) d2.open = !MOBIL; c.dataset.sett = "1"; } }
         var gk = c.dataset.utn === "1" ? "utn" : "ej";
         var g2 = gk === "utn" ? "Utnyttjas just nu" : "Nya kritiska, ej bekräftat utnyttjade";
         if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2;
@@ -153,7 +154,7 @@
         if (!filtrerar && antalGrupp[gk] > KAP && !expanderad[gk]) c.classList.add("kapad");
       }
       if (datumnyckel) {
-        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = !MOBIL; c.dataset.sett = "1"; } }
+        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { if (!forstaVisningKlar) dd.open = !MOBIL; c.dataset.sett = "1"; } }
         var g = grupp(c.dataset[datumnyckel]);
         if (g !== sistaGrupp) { var h = document.createElement("h3"); h.className = "dag"; h.textContent = g; lista.insertBefore(h, c); sistaGrupp = g; }
       }
@@ -394,7 +395,7 @@
   ritaValda();
   if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details");  }
   if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; rensaMittHash(); }
-  synkaKnappar(); tillampa();
+  synkaKnappar(); tillampa(); forstaVisningKlar = true;
 
   /* ---------- Live-uppdatering av startsidan ---------- */
   var lista = $("#lista");
