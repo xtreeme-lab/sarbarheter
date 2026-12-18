@@ -402,3 +402,9 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 @media (max-width:700px){.nav-floden{display:none}}
 
 .cve-sida h1 .bugg{vertical-align:-0.08em;margin-right:.15em;color:var(--accent,#4cc2ff)}
+
+.logo{display:inline-flex;align-items:center;gap:8px}
+.logo-ikon{flex:none}
+.logo-text span{color:var(--accent,#4cc2ff)}
+.logo .logo-text{color:var(--text)}
+.logo .logo-text span{color:var(--accent)}
