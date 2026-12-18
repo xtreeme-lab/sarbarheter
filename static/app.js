@@ -66,8 +66,8 @@
   function laddaUi() {
     try {
       var u = JSON.parse(hamta("sb_ui") || "{}");
-      /* v2: standardsorteringen blev "utnyttjade först". Äldre sparade sorteringsval (den gamla standarden) kasseras en gång. */
-      if (u.v !== 2) delete u.sort;
+      /* v3: standardsorteringen är åter "nyast CVE". Tidigare sparade sorteringsval kasseras en gång. */
+      if (u.v !== 3) delete u.sort;
       for (var k in u) if (k in ui) ui[k] = u[k];
     } catch (e) {}
   }
@@ -200,7 +200,7 @@
     mer.addEventListener("click", function () { arkVisa += ARK_SIDA; arkivUppdatera(); });
     var s = $("#sok"); if (s) s.addEventListener("input", function () { arkVisa = ARK_SIDA; delete sek.dataset.manuell; });
   })();
-  function sparaUi() { lagra("sb_ui", JSON.stringify(Object.assign({ v: 2 }, ui))); }
+  function sparaUi() { lagra("sb_ui", JSON.stringify(Object.assign({ v: 3 }, ui))); }
 
   function boxar() { return $$(".mitt input[type=checkbox]"); }
   function ritaValda() {
