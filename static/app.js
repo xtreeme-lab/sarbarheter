@@ -62,7 +62,7 @@
     if (!MOBIL || !d.matches || !d.matches("#lista details.post") || !d.open) return;
     $$("#lista details.post[open]").forEach(function (o) { if (o !== d) o.open = false; });
   }, true);
-  var ui = { niva: "alla", age: 30, ar: "", sort: "utn", q: "" };
+  var ui = { niva: "alla", age: 30, ar: "", sort: "pub", q: "" };
   function laddaUi() {
     try {
       var u = JSON.parse(hamta("sb_ui") || "{}");

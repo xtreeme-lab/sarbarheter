@@ -802,8 +802,7 @@ def main():
         bas = {c: d["epss"] for c, d in gammal.items()}
 
     items = [bygg_item(v, nvd, epss, bas, idag) for v in urval]
-    # bekräftat utnyttjade först (nyast tillagda i CISA:s lista), därefter övriga nyast först
-    items.sort(key=lambda i: (1 if i["kev"] else 0, i["date"] if i["kev"] else i["pub_sort"], i["pub_sort"], -i["niva"], i["epss"] or 0), reverse=True)
+    items.sort(key=lambda i: (i["pub_sort"], i["date"], -i["niva"], i["epss"] or 0), reverse=True)
 
     if ut.exists():
         shutil.rmtree(ut)
