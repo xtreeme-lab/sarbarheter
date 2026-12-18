@@ -289,8 +289,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .r-epss{font-size:15px;font-weight:700;text-align:right;min-width:52px;display:flex;flex-direction:column;line-height:1.1}
 .r-epss small{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.6px}
 .r-dat{font-size:13px;color:var(--muted);min-width:44px;text-align:right;white-space:nowrap}
-.r-chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;justify-self:center}
-.post[open]>summary .r-chev{transform:rotate(-135deg)}
+.r-chev{width:12px;height:12px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M1.5 3.8 6 8.2l4.5-4.4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E") center/12px 12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M1.5 3.8 6 8.2l4.5-4.4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E") center/12px 12px no-repeat;transform:rotate(0deg);transition:transform .15s;will-change:transform;justify-self:center}
+.post[open]>summary .r-chev{transform:rotate(180deg)}
 .post-body{padding:2px 18px 16px;border-top:1px solid var(--line);margin:0 0 0}
 .post-body .desc{margin-top:12px}
 
@@ -332,7 +332,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .mitt-rubrik{font-size:16px;font-weight:700}
 .mitt-sammandrag{grid-column:1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mitt-ruta>summary .r-chev{grid-column:2;grid-row:1 / span 2}
-.mitt-ruta[open]>summary .r-chev{transform:rotate(-135deg)}
+.mitt-ruta[open]>summary .r-chev{transform:rotate(180deg)}
 .mitt-innehall{padding:0 18px 16px;border-top:1px solid var(--line)}
 .mitt-ruta:not([open])>summary .mitt-sammandrag{color:#bbf7d0}
 @media(min-width:701px){.mitt-sammandrag{font-size:14px}}
@@ -457,8 +457,8 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 /* Gemensam stil för hopfällbara sektioner: Statistik och diagram, Fler nya kritiska, Så läser du nivåerna */
 .diagram>summary,.arkiv>summary,.forklaring summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:20px 0 0;color:var(--text);font-size:15px}
 .diagram>summary::-webkit-details-marker,.arkiv>summary::-webkit-details-marker,.forklaring summary::-webkit-details-marker{display:none}
-.diagram>summary::after,.arkiv>summary::after,.forklaring summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin:-3px 4px 0 0}
-.diagram[open]>summary::after,.arkiv[open]>summary::after,.forklaring details[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.diagram>summary::after,.arkiv>summary::after,.forklaring summary::after{content:"";width:12px;height:12px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M1.5 3.8 6 8.2l4.5-4.4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E") center/12px 12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M1.5 3.8 6 8.2l4.5-4.4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E") center/12px 12px no-repeat;transform:rotate(0deg);transition:transform .15s;will-change:transform;flex:none;margin:0 4px 0 0}
+.diagram[open]>summary::after,.arkiv[open]>summary::after,.forklaring details[open] summary::after{transform:rotate(180deg)}
 .diagram[open]>summary,.arkiv[open]>summary,.forklaring details[open] summary{margin-bottom:12px}
 .forklaring summary h2{margin:0;font-size:15px;font-weight:600}
 .arkiv>summary .liten{display:block;color:var(--muted);font-weight:400}
@@ -470,8 +470,8 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .fot-info{display:block;grid-column:1/-1}
   .fot-info>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;color:var(--text);font-size:14px;padding:10px 4px}
   .fot-info>summary::-webkit-details-marker{display:none}
-  .fot-info>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 6px 0 0}
-  .fot-info[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+  .fot-info>summary::after{content:"";width:12px;height:12px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M1.5 3.8 6 8.2l4.5-4.4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E") center/12px 12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M1.5 3.8 6 8.2l4.5-4.4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27/%3E%3C/svg%3E") center/12px 12px no-repeat;transform:rotate(0deg);transition:transform .15s;will-change:transform;margin:0 6px 0 0}
+  .fot-info[open]>summary::after{transform:rotate(180deg)}
   .fot-info>div{margin-bottom:12px}
 }
 /* Mobil: mindre på första skärmen */
