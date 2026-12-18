@@ -499,6 +499,51 @@ def urval_av_kev(kev, idag):
 
 
 # ------------------------------------------------------------------ Skriv sidan
+def _rss(items, titel, beskrivning, sjalv, nu_dt):
+    """RSS 2.0: en rad per sårbarhet, länk till vår egen sida."""
+    from email.utils import format_datetime
+    from xml.sax.saxutils import escape
+    rader = []
+    for i in items[:100]:
+        dag = (i.get("date") or i.get("pub_sort") or "")[:10]
+        try:
+            pub = format_datetime(datetime.strptime(dag, "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc))
+        except ValueError:
+            pub = format_datetime(nu_dt.astimezone(timezone.utc))
+        namn = f"{i['vendor']} {i['product']}".strip(" –") or i["cve"]
+        marke = "UTNYTTJAS" if i["kev"] else "Ej bekräftat utnyttjad"
+        lank = f"{SITE_URL}/cve/{i['cve']}/"
+        besk = (f"{marke} · {i['niva_text']} · CVSS {i['score_txt']}"
+                + (f" · EPSS {i['epss_pct2']} %" if i.get("epss_pct2") is not None else "")
+                + (" · används av ransomware" if i["ransom"] else "")
+                + f"\n\n{i.get('desc') or i.get('name') or ''}")
+        rader.append(f"  <item>\n    <title>{escape('[' + marke + '] ' + namn + ' – ' + i['cve'])}</title>\n    <link>{escape(lank)}</link>\n"
+                     f"    <guid isPermaLink=\"true\">{escape(lank)}</guid>\n    <pubDate>{pub}</pubDate>\n"
+                     f"    <description>{escape(besk)}</description>\n  </item>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+            f"  <title>{escape(titel)}</title>\n  <link>{SITE_URL}/</link>\n  <description>{escape(beskrivning)}</description>\n"
+            f"  <language>sv</language>\n  <lastBuildDate>{format_datetime(nu_dt.astimezone(timezone.utc))}</lastBuildDate>\n"
+            f'  <atom:link href="{SITE_URL}/{sjalv}" rel="self" type="application/rss+xml"/>\n' + "\n".join(rader) + "\n</channel>\n</rss>\n")
+
+
+def _csv(items):
+    """CSV för Excel (semikolon, UTF-8 med BOM). Maskinläsbart finns i data.json."""
+    import csv
+    import io
+    ut = io.StringIO()
+    w = csv.writer(ut, delimiter=";", lineterminator="\r\n")
+    w.writerow(["CVE", "Tillverkare", "Produkt", "Namn", "Utnyttjas (CISA)", "Risknivå", "CVSS", "EPSS %", "Ransomware",
+                "Publicerad", "Tillagd i CISA", "Åtgärda senast", "Länk"])
+    def ren(x):  # skydd mot formelinjektion i Excel: text som börjar med = + - @ får ett inledande '
+        x = str(x)
+        return "'" + x if x[:1] in ("=", "+", "@") or (x[:1] == "-" and len(x) > 1 and not x[1:2].isdigit()) else x
+    for i in items:
+        w.writerow([ren(c) for c in [i["cve"], i["vendor"], i["product"], i.get("name", ""), "ja" if i["kev"] else "nej", i["niva_text"],
+                    i["score_txt"], i.get("epss_pct2") if i.get("epss_pct2") is not None else "", "ja" if i["ransom"] else "nej",
+                    (i.get("pub") or "")[:10], i["date"] if i["kev"] else "", i.get("due", ""), f"{SITE_URL}/cve/{i['cve']}/"]])
+    return "\ufeff" + ut.getvalue()
+
+
 def json_vardering(i):
     return {k: val for k, val in i.items() if k not in ("radar",)}
 
@@ -575,6 +620,13 @@ def bygg_sajt(items, ctx, ut, demo):
         "kalla": ctx["kalla"], "sarbarheter": [json_vardering(i) for i in items],
     }, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
+    nu_dt = datetime.strptime(ctx["genererad_iso"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    nyast = sorted(items, key=lambda i: (i["pub_sort"], i["date"]), reverse=True)
+    (ut / "feed.xml").write_text(_rss(nyast, "Sårbarheter.se – allvarliga sårbarheter",
+                                      "Bekräftat utnyttjade och nya kritiska sårbarheter, på svenska.", "feed.xml", nu_dt), encoding="utf-8")
+    (ut / "feed-utnyttjade.xml").write_text(_rss([i for i in nyast if i["kev"]], "Sårbarheter.se – bekräftat utnyttjade",
+                                                 "Sårbarheter som CISA bekräftat att angripare utnyttjar.", "feed-utnyttjade.xml", nu_dt), encoding="utf-8")
+    (ut / "sarbarheter.csv").write_text(_csv(nyast), encoding="utf-8")
     (ut / "kritiska.json").write_text(json.dumps(ctx.get("arkiv", []), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # sitemap och robots

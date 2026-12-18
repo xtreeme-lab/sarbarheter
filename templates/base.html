@@ -12,6 +12,7 @@
 <meta property="og:description" content="{{ sida_beskrivning }}">
 <meta property="og:url" content="{{ site_url }}{{ kanonisk }}">
 <meta name="generated" content="{{ genererad_iso }}">
+<link rel="alternate" type="application/rss+xml" title="Sårbarheter.se – alla" href="{{ r }}feed.xml">
 <meta name="theme-color" content="#0a0f1e">
 {% if demo or noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="icon" href="{{ r }}static/favicon.svg" type="image/svg+xml">
@@ -60,6 +61,7 @@
       <div>
         <b>Mer</b>
         <p><a href="{{ r }}om/">Om tjänsten</a> · <a href="{{ r }}integritet/">Integritet och cookies</a> ·
+           <a href="{{ r }}om/#floden">Flöden (RSS, CSV, JSON)</a> ·
            {% if vb.pa %}<a href="{{ r }}#veckobrev">Veckobrev</a> ·{% endif %}
            <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a>
            {% if kontakt %} · <a href="mailto:{{ kontakt }}">Kontakt</a>{% endif %}</p>
