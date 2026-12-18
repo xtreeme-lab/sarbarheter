@@ -460,8 +460,8 @@ def bygg_sajt(items, ctx, ut, demo):
                "lev": [n for n, _ in levraknare.most_common(400)]}
     skriv("index.html", "index.html", "", lista=items, hero=items[0] if items else None, stats=stats,
           topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning, ar_lista=ar_lista,
-          grupper=catalog.GRUPPER, sysdata=sysdata, sida_titel="Aktivt utnyttjade sårbarheter i klartext",
-          sida_beskrivning="Svensk översikt över sårbarheter som angripare utnyttjar just nu. Välj vilka system ni "
+          grupper=catalog.GRUPPER, sysdata=sysdata, sida_titel="De allvarligaste sårbarheterna just nu, i klartext",
+          sida_beskrivning="Svensk översikt över bekräftat utnyttjade och nya kritiska sårbarheter. Välj vilka system ni "
                            "använder och se bara det som berör er. Med CVSS, EPSS och länkar till CERT-SE.",
           kanonisk="/")
     for i in items:
