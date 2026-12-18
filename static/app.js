@@ -396,4 +396,11 @@
       }).catch(function () { status.textContent = "Kunde inte nå tjänsten. Försök igen om en stund."; knapp.disabled = false; });
     });
   })();
+
+  /* "Fler val": stäng när man klickar utanför eller trycker Escape */
+  (function () {
+    var fler = $("details.fler"); if (!fler) return;
+    document.addEventListener("click", function (e) { if (fler.open && !fler.contains(e.target)) fler.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && fler.open) { fler.open = false; var s = fler.querySelector("summary"); if (s) s.focus(); } });
+  })();
 })();
