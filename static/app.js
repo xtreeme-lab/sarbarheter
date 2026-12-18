@@ -267,15 +267,19 @@
   /* länken "Ert företag" i menyn fäller ut rutan */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href$="#mitt"]');
-    if (a) { var mr = $("#mitt-ruta"); if (mr) { mr.open = true; } }
+    if (a) { var mr = $("#mitt-ruta"); if (mr) { mr.open = true; } rensaMittHash(); }
   });
+  /* "#mitt" i adressen ska bara öppna rutan en gång, annars öppnas den igen vid varje omladdning */
+  function rensaMittHash() {
+    setTimeout(function () { if (location.hash === "#mitt" && history.replaceState) history.replaceState(null, "", location.pathname + location.search); }, 50);
+  }
 
   /* ---------- Start ---------- */
   lasVal(); laddaUi();
   boxar().forEach(function (b) { b.checked = !!val[b.value]; });
   ritaValda();
   if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details");  }
-  if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; }
+  if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; rensaMittHash(); }
   synkaKnappar(); tillampa();
 
   /* ---------- Live-uppdatering av startsidan ---------- */
