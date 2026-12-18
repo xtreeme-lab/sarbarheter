@@ -465,3 +465,24 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .forklaring summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s;flex:none}
 .forklaring details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .forklaring details[open] summary{margin-bottom:12px}
+
+/* Sidfot: hopfällbar info på mobil, alltid synlig på dator */
+.fot-info{display:contents}
+.fot-info>summary{display:none}
+@media(max-width:700px){
+  .fot-info{display:block;grid-column:1/-1}
+  .fot-info>summary{display:block;list-style:none;cursor:pointer;color:var(--accent);font-size:14px;padding:6px 0}
+  .fot-info>summary::-webkit-details-marker{display:none}
+  .fot-info>summary::after{content:" ▾"}
+  .fot-info[open]>summary::after{content:" ▴"}
+  .fot-info>div{margin-bottom:12px}
+}
+/* Mobil: mindre på första skärmen */
+@media(max-width:600px){
+  .intro>p{display:none}
+  .intro h1{font-size:24px;margin-bottom:8px}
+  .laget{display:none}
+  .blixt-rad{padding:8px 12px}
+  .blixt-fran,.blixt-dat{display:none}
+  .card{margin-bottom:8px}
+}

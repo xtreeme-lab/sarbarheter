@@ -55,7 +55,7 @@
   }
   /* Den senaste sårbarheten är uppfälld från start. På mobil är "Vad ska jag göra?" hopfälld (tar annars för stor plats) */
   var MOBIL = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
-  if (MOBIL) $$("#lista details.rek[open]").forEach(function (d) { d.open = false; });
+  if (MOBIL) $$("#lista details.rek[open], #lista details.post[open], .fot-info[open]").forEach(function (d) { d.open = false; });
   /* Mobil: bara en sårbarhet uppfälld åt gången (öppnar man en ny fälls den förra ihop) */
   document.addEventListener("toggle", function (e) {
     var d = e.target;
@@ -141,7 +141,7 @@
     sorterade.forEach(function (c) {
       if (c.hidden) return;
       if (utnSort) {
-        if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { d2.open = true; c.dataset.sett = "1"; } }
+        if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { d2.open = !MOBIL; c.dataset.sett = "1"; } }
         var gk = c.dataset.utn === "1" ? "utn" : "ej";
         var g2 = gk === "utn" ? "Utnyttjas just nu" : "Nya kritiska, ej bekräftat utnyttjade";
         if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2;
@@ -153,7 +153,7 @@
         if (!filtrerar && antalGrupp[gk] > KAP && !expanderad[gk]) c.classList.add("kapad");
       }
       if (datumnyckel) {
-        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = true; c.dataset.sett = "1"; } }
+        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = !MOBIL; c.dataset.sett = "1"; } }
         var g = grupp(c.dataset[datumnyckel]);
         if (g !== sistaGrupp) { var h = document.createElement("h3"); h.className = "dag"; h.textContent = g; lista.insertBefore(h, c); sistaGrupp = g; }
       }
