@@ -12,7 +12,7 @@
       <div class="k-eyebrow">EPSS <span class="k-norm">risk att sårbarheten utnyttjas inom 30 dagar</span></div>
       <div class="k-epss">{{ ("%.2f"|format(i.epss_pct2) ~ "%") if i.epss_pct2 is not none else "–" }}{% if i.epss_delta %}<span class="k-delta {{ 'up' if i.epss_delta > 0 else 'down' }}" title="Förändring jämfört med för 7 dagar sedan">{{ '▲' if i.epss_delta > 0 else '▼' }} {{ '%+.2f'|format(i.epss_delta) }} pp (7 d)</span>{% endif %}</div>
       <div class="k-track"><div style="width:{{ [i.epss_pct2 or 0, 100]|min }}%"></div></div>
-      <div class="k-sub" style="margin:0;font-size:15px">{% if i.epss_perc is not none %}Högre än {{ i.epss_perc }} % av alla CVE:er{% if i.epss_datum %} · mätt {{ i.epss_datum }}{% endif %}{% else %}Percentil saknas{% endif %}</div>
+      <div class="k-sub" style="margin:0;font-size:15px">{% if i.epss_perc is not none %}Högre än {{ i.epss_perc_txt }} % av alla CVE:er{% if i.epss_datum %} · mätt {{ i.epss_datum }}{% endif %}{% else %}Percentil saknas{% endif %}</div>
     </div>
     <div>
       <div class="k-right">
@@ -47,7 +47,7 @@
     <div class="mk-eyebrow">EPSS · 30 dagar</div>
     <div class="mk-epss">{{ ("%.2f"|format(i.epss_pct2) ~ "%") if i.epss_pct2 is not none else "–" }}{% if i.epss_delta %}<span class="mk-delta {{ 'up' if i.epss_delta > 0 else 'down' }}" title="Förändring jämfört med för 7 dagar sedan">{{ '▲' if i.epss_delta > 0 else '▼' }}{{ '%+.2f'|format(i.epss_delta) }}</span>{% endif %}</div>
     <div class="mk-track"><div style="width:{{ [i.epss_pct2 or 0, 100]|min }}%"></div></div>
-    <div class="mk-sub">{% if i.epss_perc is not none %}Högre än {{ i.epss_perc }} % av alla CVE{% endif %}</div>
+    <div class="mk-sub">{% if i.epss_perc is not none %}Högre än {{ i.epss_perc_txt }} % av alla CVE{% endif %}</div>
   </div>
   <div class="mk-right">
     {% if i.chips %}

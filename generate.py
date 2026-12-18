@@ -498,9 +498,36 @@ def lankar(v):
     return ut
 
 
+def _perc_txt(perc):
+    """Percentil som text. Aldrig '100 %' för något som inte är exakt 100: 99,9 i stället för upprundat."""
+    p = perc * 100
+    if p >= 100:
+        return "100"
+    if p >= 99:
+        return f"{min(p, 99.9):.1f}".replace(".", ",")
+    return str(round(p))
+
+
+def rensa_produkt(vendor, product):
+    """Tar bort platshållare och upprepning av tillverkaren i produktnamnet, så att rubriker blir
+    "Grafana" och inte "Grafana Grafana", och "Barracuda Networks Email Security Gateway" i stället för
+    "Barracuda Networks Barracuda Email Security Gateway". Tom sträng om det inte finns något extra."""
+    vendor, product = (vendor or "").strip(), (product or "").strip()
+    if product in ("", "–", "-", "—"):
+        return ""
+    v, p = vendor.lower(), product.lower()
+    if p == v:
+        return ""
+    for prefix in (v, v.split()[0] if v.split() and len(v.split()[0]) >= 4 else ""):
+        if prefix and p.startswith(prefix + " "):
+            rest = product[len(prefix):].strip()
+            return rest if rest and rest.lower() != v else ""
+    return product
+
+
 def rekommendation(v, item):
     """Allmänna råd på svenska. Automatiskt genererade, följ alltid tillverkarens egna anvisningar."""
-    prod = f"{v.get('vendorProject', '')} {v.get('product', '')}".strip()
+    prod = f"{v.get('vendorProject', '')} {rensa_produkt(v.get('vendorProject', ''), v.get('product', ''))}".strip()
     if not v.get("_kev", True):
         return [f"Kontrollera om ni använder {prod}. Sårbarheten är ny och kritisk, men vi har inte sett bekräftelse på att den utnyttjas ännu.",
                 "Se tillverkarens meddelande (länkarna under Källor) och installera uppdateringen så snart den finns. "
@@ -545,6 +572,7 @@ def bygg_item(v, nvd, epss, bas, idag):
     ver = c.get("ver", "")
     vendor, product, namn = v.get("vendorProject", ""), v.get("product", ""), v.get("vulnerabilityName", "")
     taggar = catalog.matcha(vendor, product, namn)
+    product = rensa_produkt(vendor, product)   # bara för visning, matchningen ovan använder originalet
     namnmap = dict(catalog.KATALOG)
 
     p = {  # bara vanliga värden, så att posten kan skrivas till data.json och få en signatur
@@ -568,7 +596,7 @@ def bygg_item(v, nvd, epss, bas, idag):
                       + ("Scope saknar vikt och visas som 0 eller 100 %. " if ver.startswith("3") else "")
                       + "Formen är en visualisering, inte ett mått på risk."),
         "epss": e_val, "epss_pct2": round(e_val * 100, 2) if e_val is not None else None,
-        "epss_perc": round(e["perc"] * 100) if e else None, "epss_datum": e["datum"] if e else "",
+        "epss_perc": round(e["perc"] * 100) if e else None, "epss_perc_txt": _perc_txt(e["perc"]) if e else "", "epss_datum": e["datum"] if e else "",
         "epss_delta": delta,
         "taggar": taggar, "taggar_namn": [namnmap[t] for t in taggar if t in namnmap],
         "lankar": lankar(v),
