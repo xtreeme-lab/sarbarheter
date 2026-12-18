@@ -9,6 +9,7 @@
     <div class="hero-namn">{{ i.name }}</div>
     {% if i.desc %}<p>{{ i.desc }}</p>{% endif %}
     <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
+    {% if i.niva_hint %}<div class="skal-hint">{{ i.niva_hint }}</div>{% endif %}
 
     <section class="rek-block">
       <h2>Vad ska jag göra?</h2>

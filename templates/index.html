@@ -140,7 +140,7 @@
     <article class="card {{ i.niva_klass }}{{ ' senast' if loop.first else '' }}" id="c-{{ i.cve }}" data-sig="{{ i.sig }}"
       data-niva="{{ i.niva }}" data-ransom="{{ 1 if i.ransom else 0 }}" data-ny="{{ 1 if i.ny else 0 }}"
       data-utn="{{ 1 if i.kev else 0 }}" data-age="{{ i.dagar_sedan if i.dagar_sedan is not none else 9999 }}" data-year="{{ i.cve_ar }}"
-      data-pub="{{ i.pub_sort }}" data-kev="{{ i.date }}"
+      data-pub="{{ i.pub_sort }}" data-kev="{{ i.date }}" data-epsd="{{ i.epss_delta if i.epss_delta is not none else 0 }}"
       data-cvss="{{ i.score if i.score is not none else -1 }}" data-epss="{{ i.epss if i.epss is not none else -1 }}"
       data-tags="{{ i.taggar|join(' ') }}" data-lev="{{ i.vendor|lower }}"
       data-search="{{ (i.cve ~ ' ' ~ i.vendor ~ ' ' ~ i.product ~ ' ' ~ i.name ~ ' ' ~ i.taggar_namn|join(' '))|lower }}">
@@ -161,6 +161,7 @@
         <div class="post-body">
           {% if i.desc %}<div class="desc">{{ i.desc }}</div>{% endif %}
           <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
+          {% if i.niva_hint %}<div class="skal-hint">{{ i.niva_hint }}</div>{% endif %}
           {{ minikort(i) }}
           <details class="rek"{{ ' open' if loop.first else '' }}>
             <summary>Vad ska jag göra?</summary>

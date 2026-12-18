@@ -175,8 +175,75 @@
     var tomt = $("#tomt"); if (tomt) tomt.hidden = synliga > 0;
     var ma = $("#mitt-antal"); if (ma) ma.textContent = harVal ? "· " + Object.keys(val).length + " valda, " + mina + " berör er" : "";
     arkivUppdatera();
-    var sam = $("#mitt-sammanfattning");
-    if (sam) sam.textContent = harVal ? (mina ? mina + " av sårbarheterna i listan berör era system. Välj filtret \"Berör er\" för att bara se dem." : "Inga av sårbarheterna i listan berör era valda system just nu.") : "";
+    mittSammanfattning($("#mitt-sammanfattning"), harVal, kort, mina);
+  }
+
+  /* Sammanfattning för valda system: antal, "Gör detta först" (högst tre) och vad som hänt de senaste 30 dagarna.
+     Räknar bara på sårbarheterna som finns i listan (utnyttjade senaste 90 dagarna, nya kritiska senaste 14 dagarna). */
+  function dagarSedan(d) {
+    var p = (d || "").split("-"); if (p.length < 3) return 9999;
+    var t = new Date(); var idag = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((idag - new Date(+p[0], +p[1] - 1, +p[2])) / 86400000);
+  }
+  function pl(n, en, flera) { return n + " " + (n === 1 ? en : flera); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  function mittSammanfattning(sam, harVal, kort, mina) {
+    if (!sam) return;
+    while (sam.firstChild) sam.removeChild(sam.firstChild);
+    if (!harVal) return;
+    if (!mina) { sam.appendChild(el("p", "Inga av sårbarheterna i listan berör era valda system just nu.")); return; }
+    var mina_kort = kort.filter(function (c) { return beror(c); });
+    var utn = mina_kort.filter(function (c) { return c.dataset.utn === "1"; });
+    var ej = mina_kort.filter(function (c) { return c.dataset.utn === "0"; });
+    var krit = utn.filter(function (c) { return c.dataset.niva === "1"; }).length;
+    var p1 = el("p");
+    p1.appendChild(el("b", pl(mina, "sårbarhet", "sårbarheter")));
+    p1.appendChild(document.createTextNode(" i listan berör era system: "));
+    p1.appendChild(el("b", String(utn.length)));
+    p1.appendChild(document.createTextNode(" utnyttjas redan" + (utn.length ? " (" + krit + " av dem kritiska)" : "") + " och "));
+    p1.appendChild(el("b", String(ej.length)));
+    p1.appendChild(document.createTextNode(" är nya kritiska som ännu inte bekräftats utnyttjade."));
+    sam.appendChild(p1);
+
+    /* Gör detta först: utnyttjade med högst nivå och senast tillagda, därefter nya kritiska */
+    var forst = mina_kort.slice().sort(function (a, b) {
+      if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
+      if (a.dataset.utn === "1") {
+        if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
+        return a.dataset.kev < b.dataset.kev ? 1 : a.dataset.kev > b.dataset.kev ? -1 : 0;
+      }
+      return a.dataset.pub < b.dataset.pub ? 1 : a.dataset.pub > b.dataset.pub ? -1 : 0;
+    }).slice(0, 3);
+    sam.appendChild(el("h4", "Gör detta först", "mitt-rubrik"));
+    var ol = el("ol", "", "mitt-forst");
+    forst.forEach(function (c) {
+      var li = el("li");
+      var a = el("a", (c.querySelector(".r-titel") ? c.querySelector(".r-titel").textContent.replace(/\s+/g, " ").trim() : c.id.slice(2)));
+      a.href = "#" + c.id;
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        ui.niva = "mina"; synkaKnappar(); sparaUi(); tillampa();
+        var m = document.getElementById(c.id);
+        if (m) { var d = m.querySelector(".post"); if (d) d.open = true; m.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+      li.appendChild(a);
+      var niv = c.querySelector(".r-niva"); var tx = " · " + (niv ? niv.textContent.trim().toLowerCase() : "") + (c.dataset.utn === "1" ? ", utnyttjas redan" : ", ej bekräftat utnyttjad");
+      li.appendChild(el("span", tx, "mitt-forst-not"));
+      ol.appendChild(li);
+    });
+    sam.appendChild(ol);
+
+    /* Det som hänt de senaste 30 dagarna */
+    var nya = mina_kort.filter(function (c) { return dagarSedan(c.dataset.pub) <= 30; }).length;
+    var blev = utn.filter(function (c) { return dagarSedan(c.dataset.kev) <= 30; }).length;
+    var epss = mina_kort.filter(function (c) { return +c.dataset.epsd >= 10; }).length;
+    sam.appendChild(el("h4", "Det som hänt för era system, senaste 30 dagarna", "mitt-rubrik"));
+    var u = el("ul", "", "mitt-hant");
+    u.appendChild(el("li", pl(nya, "ny sårbarhet", "nya sårbarheter") + " publicerad" + (nya === 1 ? "" : "e")));
+    u.appendChild(el("li", pl(blev, "har", "har") + " lagts till i CISA:s lista över utnyttjade"));
+    u.appendChild(el("li", pl(epss, "har", "har") + " fått tydligt högre EPSS senaste veckan (minst 10 procentenheter)"));
+    sam.appendChild(u);
+    sam.appendChild(el("p", "Välj filtret \"Berör er\" för att se alla.", "mitt-not"));
   }
 
   function synkaKnappar() {

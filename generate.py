@@ -328,6 +328,32 @@ def dagar_mellan(datum, idag):
 NIVAER = {1: ("KRITISK", "p-crit"), 2: ("HÖG", "p-high"), 3: ("MEDEL", "p-med"), 4: ("LÄGRE", "p-low")}
 
 
+def _niva_forklaring(niva, kev, poang, ransom, epss, score):
+    """En mening som förklarar varför nivån inte är högre. Ändrar inte beräkningen, bara texten."""
+    if niva == 1:
+        return ""
+    if not kev:
+        if niva == 2:
+            return ("Hög och inte Kritisk eftersom ingen har bekräftat att sårbarheten utnyttjas. "
+                    "Nya sårbarheter får inte nivån Kritisk förrän utnyttjande är bekräftat, även om CVSS är högt.")
+        return ("Ingen har bekräftat att sårbarheten utnyttjas, och varken CVSS eller EPSS är tillräckligt hög för nivån Hög.")
+    saknas = []
+    if not ransom:
+        saknas.append("ingen känd ransomware-koppling")
+    if epss is None:
+        saknas.append("EPSS saknas")
+    elif epss < 0.1:
+        saknas.append(f"låg EPSS ({epss * 100:.1f} %)".replace(".", ","))
+    elif epss < 0.5:
+        saknas.append(f"EPSS under 50 % ({epss * 100:.0f} %)")
+    if score is None:
+        saknas.append("CVSS-betyg saknas ännu")
+    elif score < 9.0:
+        saknas.append(f"CVSS under 9,0 ({score:.1f})".replace(".", ","))
+    return ("Utnyttjas redan, men nivån är " + NIVAER[niva][0].lower() + " eftersom poängen är "
+            + str(poang) + " av de 5 som krävs för Kritisk" + (": " + ", ".join(saknas) if saknas else "") + ".")
+
+
 def riskniva(ransom, epss, score, kev=True):
     """Offentlig, förklarbar risknivå. Alla poster är redan aktivt utnyttjade (1 poäng).
     Ransomware +2, EPSS >=50 % +2 (>=10 % +1), CVSS >=9,0 +2 (>=7,0 +1).
@@ -343,7 +369,8 @@ def riskniva(ransom, epss, score, kev=True):
             skal.append(f"{'mycket hög' if epss >= 0.5 else 'förhöjd'} EPSS ({epss * 100:.0f} %)")
         niva = 2 if (score or 0) >= 9.0 or (epss or 0) >= 0.5 else 3 if (score or 0) >= 7.0 or (epss or 0) >= 0.1 else 4
         text, klass = NIVAER[niva]
-        return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": 0, "niva_skal": skal}
+        return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": 0, "niva_skal": skal,
+                "niva_hint": _niva_forklaring(niva, False, 0, ransom, epss, score)}
     poang, skal = 1, []
     if ransom:
         poang += 2
@@ -366,7 +393,8 @@ def riskniva(ransom, epss, score, kev=True):
         skal.append("CVSS-betyg saknas ännu")
     niva = 1 if poang >= 5 else 2 if poang >= 3 else 3 if poang >= 2 else 4
     text, klass = NIVAER[niva]
-    return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": poang, "niva_skal": skal}
+    return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": poang, "niva_skal": skal,
+            "niva_hint": _niva_forklaring(niva, True, poang, ransom, epss, score)}
 
 
 # Sidor som inte är tillverkarens egna: hoppas över när vi letar efter tillverkarens meddelande
