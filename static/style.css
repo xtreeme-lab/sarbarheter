@@ -420,3 +420,6 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .blixt-dat{color:var(--muted);font-size:13px;white-space:nowrap}
 @keyframes blixt{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.blixt-etikett.blinkar{animation:none}}
+
+.card.kapad{display:none}
+.visa-fler{display:block;margin:10px 0 18px}

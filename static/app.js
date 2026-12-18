@@ -62,12 +62,13 @@
     if (!MOBIL || !d.matches || !d.matches("#lista details.post") || !d.open) return;
     $$("#lista details.post[open]").forEach(function (o) { if (o !== d) o.open = false; });
   }, true);
-  var ui = { niva: "alla", age: 30, ar: "", sort: "pub", q: "" };
+  var expanderad = {};
+  var ui = { niva: "alla", age: 30, ar: "", sort: "utn", q: "" };
   function laddaUi() {
     try {
       var u = JSON.parse(hamta("sb_ui") || "{}");
       /* v3: standardsorteringen är åter "nyast CVE". Tidigare sparade sorteringsval kasseras en gång. */
-      if (u.v !== 3) delete u.sort;
+      if (u.v !== 4) delete u.sort;
       for (var k in u) if (k in ui) ui[k] = u[k];
     } catch (e) {}
   }
@@ -106,13 +107,15 @@
     var nyckel = { pub: ["pub", 1], datum: ["kev", 1], cvss: ["cvss", 0], epss: ["epss", 0], niva: ["niva", -1] }[ui.sort];
     var sorterade = kort.slice().sort(function (a, b) {
       if (ui.sort === "utn") {
-        /* bekräftat utnyttjade först (nyast tillagda i CISA:s lista först), därefter övriga nyast först */
+        /* två grupper. Utnyttjade: högst risknivå först, därefter senast tillagda i CISA:s lista. Nya kritiska: nyast först, därefter högst EPSS. */
         if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
-        var k = a.dataset.utn === "1" ? "kev" : "pub";
-        var xa = a.dataset[k], xb = b.dataset[k];
-        if (xa !== xb) return xa < xb ? 1 : -1;
+        if (a.dataset.utn === "1") {
+          if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
+          if (a.dataset.kev !== b.dataset.kev) return a.dataset.kev < b.dataset.kev ? 1 : -1;
+          return a.dataset.pub < b.dataset.pub ? 1 : a.dataset.pub > b.dataset.pub ? -1 : 0;
+        }
         if (a.dataset.pub !== b.dataset.pub) return a.dataset.pub < b.dataset.pub ? 1 : -1;
-        return (+a.dataset.niva) - (+b.dataset.niva);
+        return (+b.dataset.epss) - (+a.dataset.epss);
       }
       var x = a.dataset[nyckel[0]], y = b.dataset[nyckel[0]], r;
       if (nyckel[1] === 1) r = x < y ? -1 : x > y ? 1 : 0; else r = (+x) - (+y);
@@ -123,13 +126,21 @@
     sorterade.forEach(function (c) { lista.appendChild(c); c.classList.remove("senast"); });
     var datumnyckel = ui.sort === "pub" ? "pub" : ui.sort === "datum" ? "kev" : null;
     var utnSort = ui.sort === "utn";
+    var KAP = 10, antalGrupp = {}, tionde = {};
+    var filtrerar = !!(ui.q || ui.ar || ui.niva !== "alla");
+    $$("#lista .visa-fler").forEach(function (x) { x.remove(); });
+    kort.forEach(function (c) { c.classList.remove("kapad"); });
     var forsta = true, sistaGrupp = "";
     sorterade.forEach(function (c) {
       if (c.hidden) return;
       if (utnSort) {
         if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { d2.open = true; c.dataset.sett = "1"; } }
-        var g2 = c.dataset.utn === "1" ? "Bekräftat utnyttjade" : "Nya kritiska, ej bekräftat utnyttjade";
+        var gk = c.dataset.utn === "1" ? "utn" : "ej";
+        var g2 = gk === "utn" ? "Utnyttjas just nu" : "Nya kritiska, ej bekräftat utnyttjade";
         if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2; lista.insertBefore(h2, c); sistaGrupp = g2; }
+        antalGrupp[gk] = (antalGrupp[gk] || 0) + 1;
+        if (antalGrupp[gk] === KAP) tionde[gk] = c;
+        if (!filtrerar && antalGrupp[gk] > KAP && !expanderad[gk]) c.classList.add("kapad");
       }
       if (datumnyckel) {
         if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = true; c.dataset.sett = "1"; } }
@@ -138,6 +149,17 @@
       }
       forsta = false;
     });
+    if (utnSort && !filtrerar) {
+      [["utn", "utnyttjade"], ["ej", "nya kritiska"]].forEach(function (g) {
+        var n = (antalGrupp[g[0]] || 0) - KAP;
+        if (n > 0 && !expanderad[g[0]] && tionde[g[0]]) {
+          var bt = document.createElement("button"); bt.type = "button"; bt.className = "chip visa-fler";
+          bt.textContent = "Visa fler " + g[1] + " (" + n + " till)";
+          bt.addEventListener("click", function () { expanderad[g[0]] = true; tillampa(); });
+          lista.insertBefore(bt, tionde[g[0]].nextSibling);
+        }
+      });
+    }
     var tb = $("#t-beror"); if (tb) { tb.hidden = !harVal; var tn = $("#t-beror-n"); if (tn) tn.textContent = mina; }
     var antal = $("#antal"); if (antal) antal.textContent = synliga + " visas";
     var tomt = $("#tomt"); if (tomt) tomt.hidden = synliga > 0;
@@ -200,7 +222,7 @@
     mer.addEventListener("click", function () { arkVisa += ARK_SIDA; arkivUppdatera(); });
     var s = $("#sok"); if (s) s.addEventListener("input", function () { arkVisa = ARK_SIDA; delete sek.dataset.manuell; });
   })();
-  function sparaUi() { lagra("sb_ui", JSON.stringify(Object.assign({ v: 3 }, ui))); }
+  function sparaUi() { lagra("sb_ui", JSON.stringify(Object.assign({ v: 4 }, ui))); }
 
   function boxar() { return $$(".mitt input[type=checkbox]"); }
   function ritaValda() {
