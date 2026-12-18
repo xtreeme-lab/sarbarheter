@@ -342,3 +342,35 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .laget .stat .n{font-size:24px}
   .laget .stat .l{font-size:10.5px;letter-spacing:.4px}
 }
+
+/* ---- Kompakt topp på mobil: dagens sårbarhet ska synas direkt ---- */
+@media(max-width:700px){
+  .wrap{padding-top:12px}
+  header.topp{margin-bottom:10px;gap:6px}
+  .logo{font-size:20px}
+  header.topp nav{gap:12px;font-size:13px}
+  .intro{margin-bottom:10px}
+  .intro h1{font-size:21px;margin-bottom:6px}
+  .intro p{display:none}
+  .status{padding:5px 12px;font-size:12px;border-radius:10px;margin-bottom:0}
+  .status>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  #banners .banner{padding:6px 10px;font-size:12px;margin-bottom:8px}
+  .laget{margin:10px 0}
+  .laget .box-rubrik{display:none}
+  .laget .stats{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+  .laget .stat{flex:0 0 auto;min-width:118px;scroll-snap-align:start;padding:8px 12px}
+  .laget .stat .n{font-size:20px;line-height:1.1}
+  .laget .stat .l{font-size:10px;letter-spacing:.3px;max-width:104px}
+  .mitt{margin-bottom:10px}
+  .mitt-ruta>summary{padding:8px 14px}
+  .mitt-rubrik{font-size:15px}
+  .toolbar{position:static;gap:8px;margin-bottom:6px}
+  .toolbar input{min-width:0;flex:1 1 100%;padding:9px 12px}
+  .toolbar .chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .toolbar .chips .chip{flex:0 0 auto;white-space:nowrap}
+  .toolbar .chip{padding:7px 12px}
+  .toolbar .count{margin-left:auto}
+  .dag{margin:12px 0 4px}
+  .card.senast{margin-top:14px}
+}
+@media(max-width:700px){ .laget button.stat{width:auto} }
