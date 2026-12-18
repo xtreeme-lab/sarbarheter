@@ -492,3 +492,11 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .arkiv>summary::after{position:absolute;right:16px;top:50%;margin:-6px 0 0}
 .arkiv[open]>summary::after{margin-top:-2px}
 .arkiv>summary b{display:block}
+
+/* Mobil: lugnare kort och kortare sida */
+@media(max-width:600px){
+  .r-dat,.r-badges .b-new,.r-badges .b-old{display:none}
+  .r-cvss{font-size:20px}
+  .card.senast .r-cvss{font-size:22px}
+  aside.cert{display:none}
+}

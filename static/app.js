@@ -133,7 +133,7 @@
     sorterade.forEach(function (c) { lista.appendChild(c); c.classList.remove("senast"); });
     var datumnyckel = ui.sort === "pub" ? "pub" : ui.sort === "datum" ? "kev" : null;
     var utnSort = ui.sort === "utn";
-    var KAP = 5, antalGrupp = {}, tionde = {};
+    var KAP = MOBIL ? 3 : 5, antalGrupp = {}, tionde = {};
     var filtrerar = !!(ui.q || ui.ar || ui.niva !== "alla");
     $$("#lista .visa-fler").forEach(function (x) { x.remove(); });
     kort.forEach(function (c) { c.classList.remove("kapad"); });
