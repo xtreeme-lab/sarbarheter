@@ -289,7 +289,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .r-epss{font-size:15px;font-weight:700;text-align:right;min-width:52px;display:flex;flex-direction:column;line-height:1.1}
 .r-epss small{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.6px}
 .r-dat{font-size:13px;color:var(--muted);min-width:44px;text-align:right;white-space:nowrap}
-.r-chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;justify-self:center}
+.r-chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:none;justify-self:center}
 .post[open]>summary .r-chev{transform:rotate(-135deg)}
 .post-body{padding:2px 18px 16px;border-top:1px solid var(--line);margin:0 0 0}
 .post-body .desc{margin-top:12px}
@@ -457,7 +457,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 /* Gemensam stil för hopfällbara sektioner: Statistik och diagram, Fler nya kritiska, Så läser du nivåerna */
 .diagram>summary,.arkiv>summary,.forklaring summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:20px 0 0;color:var(--text);font-size:15px}
 .diagram>summary::-webkit-details-marker,.arkiv>summary::-webkit-details-marker,.forklaring summary::-webkit-details-marker{display:none}
-.diagram>summary::after,.arkiv>summary::after,.forklaring summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin:-3px 4px 0 0}
+.diagram>summary::after,.arkiv>summary::after,.forklaring summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:none;flex:none;margin:-3px 4px 0 0}
 .diagram[open]>summary::after,.arkiv[open]>summary::after,.forklaring details[open] summary::after{transform:rotate(-135deg);margin-top:3px}
 .diagram[open]>summary,.arkiv[open]>summary,.forklaring details[open] summary{margin-bottom:12px}
 .forklaring summary h2{margin:0;font-size:15px;font-weight:600}
