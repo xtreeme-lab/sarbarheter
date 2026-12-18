@@ -331,6 +331,11 @@ _EJ_TILLVERKARE = ("nvd.nist.gov", "cve.org", "mitre.org", "cisa.gov", "exploit-
                    "ycombinator.com", "vuldb.com", "securityfocus.com", "twitter.com", "x.com", "reddit.com", "youtube.com")
 
 
+def _ar_cisa_radgivning(url):
+    """CISA:s egna läsbara rådgivningssidor (inte kataloger, rådata eller GitHub)."""
+    return bool(re.match(r"https?://(www\.)?cisa\.gov/news-events/(ics-advisories|ics-medical-advisories|cybersecurity-advisories)/[^/?#]+/?$", (url or "").strip(), re.I))
+
+
 def _bra_lank(url):
     """Sant om länken kan vara ett säkerhetsmeddelande: inte en kontaktsida, rådata eller någon myndighets/forum-sida."""
     u = (url or "").strip()
@@ -339,6 +344,8 @@ def _bra_lank(url):
     delar = u.split("/")
     host = delar[2].lower() if len(delar) > 2 else ""
     sokvag = "/" + "/".join(delar[3:]).lower()
+    if _ar_cisa_radgivning(u):
+        return True
     if any(d in host for d in _EJ_TILLVERKARE) or "cisa" in host:
         return False
     if "cisagov" in sokvag or "/csaf" in sokvag:                       # CISA:s egna rådata på GitHub
@@ -353,14 +360,14 @@ def _bra_lank(url):
 def _referenser(cve, max_antal=3):
     """Bra länkar ur NVD:s referenser som [(url, typ)]: typ 'adv' (Vendor Advisory), 'patch' (Patch/Mitigation) eller 'annan'.
     De märkta kommer först. Omärkta kan vara vad som helst, så de får ingen tillverkarstämpel (se hjalplankar)."""
-    ordning = {"adv": 0, "patch": 1, "annan": 2}
+    ordning = {"adv": 0, "patch": 1, "cisa": 2, "annan": 3}
     funna = {}
     for r in cve.get("references", []):
         url = (r.get("url") or "").strip()
         if not _bra_lank(url) or url in funna:
             continue
         tags = r.get("tags") or []
-        funna[url] = "adv" if "Vendor Advisory" in tags else "patch" if ("Patch" in tags or "Mitigation" in tags) else "annan"
+        funna[url] = "cisa" if _ar_cisa_radgivning(url) else "adv" if "Vendor Advisory" in tags else "patch" if ("Patch" in tags or "Mitigation" in tags) else "annan"
     return sorted(funna.items(), key=lambda kv: ordning[kv[1]])[:max_antal]
 
 
@@ -392,11 +399,13 @@ def _info_fran(v):
 def hjalplankar(v, taggar, lank):
     """Länkar under 'Vad ska jag göra?'. Bara sådant vi kan stå för: märkt tillverkarmeddelande, rättelse, länk på tillverkarens
     egen domän, tillverkarens säkerhetssida för vanliga system, och CERT-SE."""
-    ut = []
+    ut, cisa = [], []
     lev = re.sub(r"[^a-z0-9]", "", (v.get("vendorProject") or "").lower())
     for namn, url in lank:
         if namn.startswith("Information från"):
             ut.append((namn, url))
+        elif namn.startswith("CISA:s rådgivning"):
+            cisa.append((namn, url))
         elif namn == "Rättelse":
             ut.append(("Rättelse (patch)", url))
         elif namn.startswith("Källa") and len(lev) >= 3:
@@ -408,6 +417,7 @@ def hjalplankar(v, taggar, lank):
             n, u = SAKERHETSSIDOR[t]
             if u not in [x[1] for x in ut]:
                 ut.append((n, u))
+    ut.extend(cisa[:1])
     ut.append(("CERT-SE", "https://www.cert.se/"))
     # Två länkar med samma rubrik som pekar olika: lägg till domänen så att man ser skillnaden
     antal = {}
@@ -429,6 +439,9 @@ def lankar(v):
     for url in re.findall(r"https?://[^\s;,<>\"']+", v.get("notes", "") or ""):
         url = url.rstrip(".)")
         if url.startswith(("https://nvd.nist.gov", "https://www.cve.org")) or not _bra_lank(url):
+            continue
+        if _ar_cisa_radgivning(url):
+            ut.append(("CISA:s rådgivning (engelska)", url))
             continue
         if url not in [u for _, u in extra]:
             extra.append(("", url))
