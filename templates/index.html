@@ -132,6 +132,7 @@
     <span class="count" id="antal" role="status"></span>
   </section>
 
+  <p class="liten ark-lank" id="ark-lank" hidden>Sök även bland alla nya kritiska: <a href="{{ r }}nya-kritiska/">öppna listan med alla {{ stats.arkiv }}</a></p>
   <div class="aktiva" id="aktiva" hidden aria-live="polite"></div>
 
   <div id="lista">
@@ -187,35 +188,11 @@
 
   {{ certruta() }}
 
-  <details class="diagram" id="charts">
-    <summary>Statistik och diagram · senaste 30 dagarna</summary>
-    <section class="charts">
-      <div class="box">
-        <h2 class="box-rubrik">Risknivå · utnyttjade sårbarheter</h2>
-        <div class="stack">
-          {% for namn, antal, klass in fordelning %}{% if antal %}<div class="{{ klass }}" style="flex:{{ antal }}" title="{{ namn }}: {{ antal }}"></div>{% endif %}{% endfor %}
-        </div>
-        <div class="legend">
-          {% for namn, antal, klass in fordelning %}<span><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</span>{% endfor %}
-        </div>
-      </div>
-      <div class="box">
-        <h2 class="box-rubrik">Vanligaste tillverkare</h2>
-        {% for namn, antal in topp %}
-        <div class="bar-row"><span title="{{ namn }}">{{ namn }}</span>
-          <div class="bar"><div style="width:{{ (antal / max_topp * 100)|round|int }}%"></div></div><b>{{ antal }}</b></div>
-        {% endfor %}
-      </div>
-    </section>
-  </details>
-
-  {% if stats.arkiv %}<details class="arkiv" id="arkiv">
-    <summary><b>Fler nya kritiska</b> <span id="arkiv-antal" class="liten">· {{ stats.arkiv }} st de senaste 14 dagarna, öppna för att söka och bläddra</span></summary>
-    <p class="liten">Alla kritiska sårbarheter (CVSS 9,0 eller högre) från NVD de senaste två veckorna som inte är bekräftat utnyttjade. Listan ovan visar ett urval, resten finns här och går att söka i.
-       Länkarna går till NVD.</p>
-    <div id="arkiv-rader"></div>
-    <button type="button" class="knapp" id="arkiv-mer" hidden>Visa fler</button>
-  </details>{% endif %}
+  <nav class="gavidare" aria-label="Mer på sajten">
+    <a href="{{ r }}nya-kritiska/"><b>Alla nya kritiska</b><span>{{ stats.arkiv }} de senaste 14 dagarna, med sök</span></a>
+    <a href="{{ r }}statistik/"><b>Statistik</b><span>{{ stats.kritisk }} kritiska och {{ stats.hog }} höga utnyttjade, senaste 30 dagarna</span></a>
+    <a href="{{ r }}kunskap/risknivaer/"><b>Så läser du nivåerna</b><span>Hur Kritisk, Hög, Medel och Lägre räknas</span></a>
+  </nav>
 
   {% if vb.pa %}
   <section class="veckobrev" id="veckobrev" data-api="{{ vb.api }}">
@@ -235,17 +212,4 @@
   </section>
   {% endif %}
 
-  <section class="forklaring">
-   <details>
-    <summary><h2>Så läser du nivåerna</h2></summary>
-    <p>Alla sårbarheter märkta <b>Utnyttjas</b> används redan i verkligheten, annars skulle de inte finnas i CISA:s lista. <b>Risknivån</b> visar hur bråttom det är i förhållande till de andra.
-      Den räknas ut så här: varje post får 1 poäng, <b>+2</b> om den används av ransomware, <b>+2</b> om EPSS är minst 50 % (<b>+1</b> vid minst 10 %),
-      och <b>+2</b> om CVSS är minst 9,0 (<b>+1</b> vid minst 7,0). Kritisk är 5 poäng eller mer, Hög 3–4, Medel 2 och Lägre 1.
-      Saknas CVSS-betyget räknas det inte med.</p>
-    <p><b>Ej bekräftat utnyttjade:</b> nya kritiska sårbarheter (CVSS 9,0 eller högre, publicerade senaste två veckorna) som CISA inte lagt i sin lista. De får aldrig nivån Kritisk,
-      men Hög om CVSS är minst 9,0 eller EPSS minst 50 %. Läggs de senare till i CISA:s lista blir de "Utnyttjas" och räknas om.</p>
-    <p><b>CVSS</b> (från NVD) är den tekniska allvarlighetsgraden 0–10. <b>EPSS</b> (från FIRST) är sannolikheten att sårbarheten utnyttjas inom 30 dagar.
-      <a href="{{ r }}kunskap/">Läs mer under Kunskap</a> eller <a href="{{ r }}om/">Om</a>.</p>
-   </details>
-  </section>
 {% endblock %}

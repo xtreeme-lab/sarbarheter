@@ -786,6 +786,12 @@ def bygg_sajt(items, ctx, ut, demo):
               sida_beskrivning=f"{i['cve']}: {i['name']}. Risknivå {i['niva_text'].lower()}, "
                                f"CVSS {i['score_txt']}, EPSS {i['epss_pct2'] if i['epss_pct2'] is not None else '–'} %.",
               kanonisk=f"/cve/{i['cve']}/")
+    skriv("nya-kritiska/index.html", "nya_kritiska.html", "../", sida_titel="Alla nya kritiska sårbarheter",
+          sida_beskrivning="Alla nya kritiska sårbarheter (CVSS 9,0 eller högre) från NVD de senaste två veckorna som inte är bekräftat utnyttjade, med sök och sortering.",
+          kanonisk="/nya-kritiska/", noindex=True, stats=stats)
+    skriv("statistik/index.html", "statistik.html", "../", sida_titel="Statistik: utnyttjade sårbarheter",
+          sida_beskrivning="Fördelning av risknivåer och vanligaste tillverkare bland de sårbarheter som bekräftats utnyttjade de senaste 30 dagarna.",
+          kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning)
     skriv("kunskap/index.html", "kunskap.html", "../", s=None, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
           sida_titel="Kunskap om sårbarheter", sida_beskrivning="Korta förklaringar på svenska av CVSS, EPSS, CISA:s lista över utnyttjade sårbarheter, ransomware och patchning.",
           kanonisk="/kunskap/")
@@ -830,7 +836,7 @@ def bygg_sajt(items, ctx, ut, demo):
 
     # sitemap och robots
     if not demo:
-        urls = ["/", "/om/", "/integritet/", "/kunskap/"] + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
+        urls = ["/", "/om/", "/integritet/", "/kunskap/", "/statistik/"] + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
         rader = [f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{idag_txt}</lastmod></url>" for u in urls]
         (ut / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

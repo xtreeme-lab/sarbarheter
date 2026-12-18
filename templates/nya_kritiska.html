@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block innehall %}
+<article class="text nk" id="nk" data-rot="{{ r }}">
+  <p class="brod"><a href="{{ r }}">Start</a> › Alla nya kritiska</p>
+  <h1>Alla nya kritiska sårbarheter</h1>
+  <p class="ingress">Kritiska sårbarheter (CVSS 9,0 eller högre) från NVD de senaste två veckorna som <b>inte</b> är bekräftat utnyttjade. Startsidan visar ett urval, resten finns här. Länkarna går till NVD.</p>
+  <div class="nk-verktyg">
+    <input type="search" id="nk-sok" placeholder="Sök CVE, tillverkare, produkt …" aria-label="Sök bland nya kritiska">
+    <label class="nk-kryss"><input type="checkbox" id="nk-mina"> Bara era valda system <span id="nk-mina-n" class="liten"></span></label>
+    <label class="nk-kryss"><input type="checkbox" id="nk-nya"> Bara sedan igår</label>
+    <label class="nk-sort">Sortera <select id="nk-sortera"><option value="d">Nyast först</option><option value="s">Högst CVSS</option><option value="p">Tillverkare A–Ö</option></select></label>
+  </div>
+  <p class="liten" id="nk-antal" role="status">Laddar …</p>
+  <div class="nk-kopp" aria-hidden="true"><span>CVSS</span><span>Tillverkare och produkt</span><span>Publicerad</span><span>CVE</span><span>Beskrivning</span></div>
+  <div id="nk-rader"></div>
+  <button type="button" class="knapp" id="nk-mer" hidden>Visa fler</button>
+  <noscript><p>Den här sidan kräver JavaScript för att visa listan. Alla poster finns även som <a href="{{ r }}kritiska.json">JSON</a>.</p></noscript>
+</article>
+{% endblock %}
+{% block skript %}<script src="{{ r }}static/nya-kritiska.js?v={{ bygg_id }}" defer></script>{% endblock %}

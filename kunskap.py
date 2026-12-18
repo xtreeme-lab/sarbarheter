@@ -116,6 +116,28 @@ SIDOR = [
         ],
         "rel": ["cisa-kev", "ransomware", "cvss"],
     },
+    {
+        "slug": "risknivaer",
+        "titel": "Så räknas risknivån på Sårbarheter.se",
+        "kort": "Hur vi sätter nivån Kritisk, Hög, Medel eller Lägre.",
+        "beskrivning": "Så räknar Sårbarheter.se ut risknivån: poäng för utnyttjande, ransomware, EPSS och CVSS, och varför nya sårbarheter aldrig blir Kritiska förrän utnyttjande är bekräftat.",
+        "ingress": "Risknivån är sajtens egen sammanfattning av hur bråttom en sårbarhet är i förhållande till de andra. Den är inte en standard och ersätter inte tillverkarens anvisningar.",
+        "sektioner": [
+            ("Sårbarheter som bekräftats utnyttjade", [
+                "Alla sårbarheter märkta <b>Utnyttjas</b> används redan i verkligheten, annars skulle de inte finnas på <a href=\"../cisa-kev/\">CISA:s lista</a>. Nivån visar hur bråttom det är jämfört med de andra på listan.",
+                "Varje post får <b>1 poäng</b>. Dessutom <b>+2</b> om den används av ransomware, <b>+2</b> om <a href=\"../epss/\">EPSS</a> är minst 50 % (<b>+1</b> vid minst 10 %) och <b>+2</b> om <a href=\"../cvss/\">CVSS</a> är minst 9,0 (<b>+1</b> vid minst 7,0). Saknas CVSS-betyget räknas det inte med.",
+                "<b>Kritisk</b> är 5 poäng eller mer, <b>Hög</b> 3–4, <b>Medel</b> 2 och <b>Lägre</b> 1.",
+            ]),
+            ("Nya kritiska som ännu inte bekräftats utnyttjade", [
+                "Det är nya sårbarheter med CVSS 9,0 eller högre, publicerade de senaste två veckorna, som CISA inte lagt på sin lista. De får <b>aldrig nivån Kritisk</b>, men <b>Hög</b> om CVSS är minst 9,0 eller EPSS minst 50 %, annars Medel eller Lägre.",
+                "Läggs de senare till på CISA:s lista blir de \"Utnyttjas\" och räknas om.",
+            ]),
+            ("Varför en utnyttjad sårbarhet kan få låg nivå", [
+                "En sårbarhet som utnyttjas men har lågt CVSS, låg EPSS och ingen känd ransomware-koppling kan få nivån Medel eller Lägre. Då är den fortfarande utnyttjad och bör åtgärdas, men den är mindre bråttom än en kritisk. Under varje post står en mening som förklarar varför nivån inte är högre.",
+            ]),
+        ],
+        "rel": ["cvss", "epss", "cisa-kev"],
+    },
 ]
 
 PER_SLUG = {s["slug"]: s for s in SIDOR}

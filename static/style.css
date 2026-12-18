@@ -388,12 +388,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 /* Arkiv över alla nya kritiska */
 .arkiv{margin:0;border:0;padding:0}
 .arkiv summary{cursor:pointer}
-.ark-rad{display:grid;grid-template-columns:3.2rem 1fr auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line,#2a3350);color:inherit;text-decoration:none}
-.ark-rad:hover{background:rgba(255,255,255,.04)}
-.ark-s{font-weight:700;color:#ff6b6b;grid-row:span 2}
-.ark-c{font-family:ui-monospace,monospace;font-size:.82rem;opacity:.8}
-.ark-t{grid-column:2/4;font-size:.9rem;opacity:.85}
-.ark-d{opacity:.7;font-size:.85rem}
+
 #arkiv-mer{margin-top:10px}
 
 .rek-lankar{margin:6px 0 4px;font-size:14px}
@@ -500,3 +495,39 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .card.senast .r-cvss{font-size:22px}
   aside.cert{display:none}
 }
+
+/* Länkkort på startsidan */
+.gavidare{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 12px}
+.gavidare a{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--text);text-decoration:none}
+.gavidare a:hover{border-color:var(--accent)}
+.gavidare b{font-size:15px}
+.gavidare span{font-size:13px;color:var(--muted)}
+@media(max-width:700px){.gavidare{grid-template-columns:1fr;gap:8px}}
+.ark-lank{margin:-4px 0 10px}
+
+/* Sidan Alla nya kritiska: tabell på dator, kompakt lista på mobil */
+.nk{max-width:1100px}
+.nk-verktyg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 8px}
+.nk-verktyg input[type=search]{flex:1 1 260px;min-width:200px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+.nk-kryss,.nk-sort{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.nk-sort select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.nk-kopp{display:grid;grid-template-columns:3.6rem 1.3fr 5.5rem 9.5rem 2.4fr;gap:12px;padding:8px 10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.nk-rad{display:grid;grid-template-columns:3.6rem 1.3fr 5.5rem 9.5rem 2.4fr;gap:12px;padding:9px 10px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;align-items:baseline}
+.nk-rad:hover{background:rgba(255,255,255,.04)}
+.nk-s{font-weight:800;color:#ff6b6b}
+.nk-c{font-family:ui-monospace,monospace;font-size:.82rem;opacity:.85}
+.nk-d{color:var(--muted);font-size:.85rem}
+.nk-t{font-size:.9rem;color:#c3cce2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#nk-mer{margin:14px 0}
+@media(max-width:700px){
+  .nk-kopp{display:none}
+  .nk-rad{grid-template-columns:3rem 1fr auto;gap:2px 10px;padding:10px 4px}
+  .nk-s{grid-row:span 2}
+  .nk-c{grid-column:2/4}
+  .nk-t{grid-column:1/4;margin-top:2px}
+  .nk-verktyg input[type=search]{flex-basis:100%}
+}
+/* Statistiksidan */
+.stat-lista{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0 18px}
+.stat-lista li{color:var(--muted)}
+.stat-lista b{font-size:24px;color:var(--text);margin-right:4px}

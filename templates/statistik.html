@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block innehall %}
+<article class="text stat-sida">
+  <p class="brod"><a href="{{ r }}">Start</a> › Statistik</p>
+  <h1>Statistik: utnyttjade sårbarheter</h1>
+  <p class="ingress">Sammanställning av de sårbarheter som bekräftats utnyttjade och lagts till i CISA:s lista de senaste 30 dagarna, i den här sajtens urval. Siffrorna uppdateras ungefär varje halvtimme.</p>
+  <ul class="stat-lista">
+    <li><b>{{ stats.totalt }}</b> utnyttjade sårbarheter</li>
+    <li><b>{{ stats.kritisk_hog }}</b> av dem är Kritiska eller Höga</li>
+    <li><b>{{ stats.ransom }}</b> används av ransomware</li>
+  </ul>
+  <section class="charts">
+    <div class="box">
+      <h2 class="box-rubrik">Risknivå · utnyttjade sårbarheter</h2>
+      <div class="stack">
+        {% for namn, antal, klass in fordelning %}{% if antal %}<div class="{{ klass }}" style="flex:{{ antal }}" title="{{ namn }}: {{ antal }}"></div>{% endif %}{% endfor %}
+      </div>
+      <div class="legend">
+        {% for namn, antal, klass in fordelning %}<span><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</span>{% endfor %}
+      </div>
+    </div>
+    <div class="box">
+      <h2 class="box-rubrik">Vanligaste tillverkare</h2>
+      {% for namn, antal in topp %}
+      <div class="bar-row"><span title="{{ namn }}">{{ namn }}</span>
+        <div class="bar"><div style="width:{{ (antal / max_topp * 100)|round|int }}%"></div></div><b>{{ antal }}</b></div>
+      {% endfor %}
+    </div>
+  </section>
+  <p>Så räknas nivåerna: <a href="{{ r }}kunskap/risknivaer/">Så räknas risknivån</a>.</p>
+</article>
+{% endblock %}
