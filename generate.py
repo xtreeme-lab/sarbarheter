@@ -404,6 +404,11 @@ def hjalplankar(v, taggar, lank):
             if u not in [x[1] for x in ut]:
                 ut.append((n, u))
     ut.append(("CERT-SE", "https://www.cert.se/"))
+    # Två länkar med samma rubrik som pekar olika: lägg till domänen så att man ser skillnaden
+    antal = {}
+    for n, _ in ut:
+        antal[n] = antal.get(n, 0) + 1
+    ut = [(f"{n} ({u.split('/')[2].lower().removeprefix('www.')})" if antal[n] > 1 else n, u) for n, u in ut]
     return ut[:5]
 
 
