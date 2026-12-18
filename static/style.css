@@ -250,3 +250,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .val input{flex:none}
 .stack .p-crit,.legend .p-crit{background:var(--crit)} .stack .p-high,.legend .p-high{background:var(--high)}
 .stack .p-med,.legend .p-med{background:var(--med)} .stack .p-low,.legend .p-low{background:var(--low)}
+.b-utn{background:rgba(239,68,68,.18);color:#fecaca;border:1px solid rgba(239,68,68,.5)}
+.b-ejutn{background:transparent;color:#cbd5e1;border:1px dashed #64748b}
+.meta small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}

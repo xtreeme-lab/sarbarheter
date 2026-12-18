@@ -55,6 +55,8 @@ MAX_VISADE = 150      # högst så här många kort
 MIN_VISADE = 30       # minst så här många även om det varit lugnt
 STAT_DAGAR = 30       # statistik och diagram räknas på senaste 30 dagarna
 NYA_DAGAR = 7         # "NY"-märket
+ICKE_KEV_DAGAR = 14   # nya kritiska sårbarheter som inte (ännu) är bekräftat utnyttjade: publicerade senaste 14 dagarna
+MAX_ICKE_KEV = 60     # högst så här många sådana kort
 
 TZ = ZoneInfo("Europe/Stockholm")
 
@@ -97,6 +99,75 @@ def hamta_epss(cves, datum=None):
             logga(f"EPSS: hämtning misslyckades ({e}), fortsätter utan")
             break
     return ut
+
+
+def _cpe_vendor_produkt(cve):
+    """Plockar leverantör och produkt ur första CPE-raden i NVD-posten (om det finns någon)."""
+    for konf in cve.get("configurations", []) or []:
+        for nod in konf.get("nodes", []) or []:
+            for m in nod.get("cpeMatch", []) or []:
+                delar = (m.get("criteria") or "").split(":")
+                if len(delar) > 5 and delar[3] not in ("", "*", "-"):
+                    def snygg(t):
+                        return ("" if t in ("*", "-") else t.replace("_", " ").strip().upper() if len(t) <= 3 else t.replace("_", " ").strip().title())
+                    return snygg(delar[3]), snygg(delar[4])
+    return "", ""
+
+
+def hamta_nvd_nya(idag, kev_ids):
+    """Nya kritiska sårbarheter (CVSS kritisk) från NVD som ännu inte finns i CISA:s lista.
+    Returnerar (lista med KEV-lika poster, {cve: nvd-post}). Fel ger tomma resultat, inte avbrott."""
+    hdr = dict(HEADERS)
+    if NVD_API_KEY:
+        hdr["apiKey"] = NVD_API_KEY
+    nu = datetime.now(timezone.utc).replace(tzinfo=None)
+    start = (nu - timedelta(days=ICKE_KEV_DAGAR)).strftime("%Y-%m-%dT00:00:00.000")
+    slut = nu.strftime("%Y-%m-%dT%H:%M:%S.000")
+    funna, posts = {}, {}
+    for sev in ("cvssV3Severity", "cvssV4Severity"):
+        index = 0
+        for _ in range(5):
+            try:
+                r = requests.get(NVD_API, headers=hdr, timeout=60, params={
+                    "pubStartDate": start, "pubEndDate": slut, sev: "CRITICAL",
+                    "resultsPerPage": 2000, "startIndex": index})
+            except Exception as e:  # noqa: BLE001
+                logga(f"NVD nya: {e}")
+                break
+            if r.status_code != 200:
+                logga(f"NVD nya: HTTP {r.status_code} ({sev})")
+                break
+            data = r.json()
+            for rad in data.get("vulnerabilities", []):
+                cve = rad.get("cve", {})
+                cid = cve.get("id", "")
+                if not cid or cid in kev_ids or cid in funna or cve.get("vulnStatus") == "Rejected":
+                    continue
+                post = {"ts": time.time()}
+                post.update(cvss.tolka_nvd({"vulnerabilities": [rad]}))
+                if (post.get("score") or 0) < 9.0:
+                    continue
+                besk = next((d.get("value", "") for d in cve.get("descriptions", []) if d.get("lang") == "en"), "")
+                lev, prod = _cpe_vendor_produkt(cve)
+                forsta = re.split(r"(?<=[.!?])\s", besk.strip(), maxsplit=1)[0] if besk else cid
+                funna[cid] = {
+                    "cveID": cid, "vendorProject": lev or "Okänd leverantör", "product": ("" if prod == lev else prod) or "–",
+                    "vulnerabilityName": forsta[:140], "shortDescription": besk[:500],
+                    "dateAdded": post["published"], "dueDate": "", "requiredAction": "",
+                    "knownRansomwareCampaignUse": "", "notes": "", "_kev": False}
+                posts[cid] = post
+            index += data.get("resultsPerPage", 0)
+            if index >= data.get("totalResults", 0):
+                break
+            time.sleep(NVD_PAUS)
+        time.sleep(NVD_PAUS)
+    lista = list(funna.values())
+    # Sådana som berör vanliga system i företag först, därefter nyast
+    lista.sort(key=lambda v: (bool(catalog.matcha(v["vendorProject"], v["product"], v["vulnerabilityName"])),
+                              v["dateAdded"]), reverse=True)
+    lista = lista[:MAX_ICKE_KEV]
+    logga(f"NVD nya: {len(lista)} kritiska sårbarheter som inte är bekräftat utnyttjade")
+    return lista, {v["cveID"]: posts[v["cveID"]] for v in lista}
 
 
 def _behover_nvd(post, nu):
@@ -157,10 +228,22 @@ def dagar_mellan(datum, idag):
 NIVAER = {1: ("KRITISK", "p-crit"), 2: ("HÖG", "p-high"), 3: ("MEDEL", "p-med"), 4: ("LÄGRE", "p-low")}
 
 
-def riskniva(ransom, epss, score):
+def riskniva(ransom, epss, score, kev=True):
     """Offentlig, förklarbar risknivå. Alla poster är redan aktivt utnyttjade (1 poäng).
     Ransomware +2, EPSS >=50 % +2 (>=10 % +1), CVSS >=9,0 +2 (>=7,0 +1).
     Kritisk >=5, Hög 3-4, Medel 2, Lägre 1."""
+    if not kev:
+        # Inte bekräftat utnyttjad: aldrig "Kritisk". Hög vid CVSS >= 9,0 eller EPSS >= 50 %, annars Medel/Lägre.
+        skal = ["inte bekräftat utnyttjad ännu"]
+        if score is not None:
+            skal.append(f"CVSS {score:.1f}" + (" (kritisk)" if score >= 9 else " (hög)" if score >= 7 else ""))
+        else:
+            skal.append("CVSS-betyg saknas ännu")
+        if epss is not None and epss >= 0.1:
+            skal.append(f"{'mycket hög' if epss >= 0.5 else 'förhöjd'} EPSS ({epss * 100:.0f} %)")
+        niva = 2 if (score or 0) >= 9.0 or (epss or 0) >= 0.5 else 3 if (score or 0) >= 7.0 or (epss or 0) >= 0.1 else 4
+        text, klass = NIVAER[niva]
+        return {"niva": niva, "niva_text": text, "niva_klass": klass, "poang": 0, "niva_skal": skal}
     poang, skal = 1, []
     if ransom:
         poang += 2
@@ -191,8 +274,9 @@ def lankar(v):
     ut = [
         ("NVD", f"https://nvd.nist.gov/vuln/detail/{cve}"),
         ("CVE.org", f"https://www.cve.org/CVERecord?id={cve}"),
-        ("CISA KEV", f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cve}"),
     ]
+    if v.get("_kev", True):
+        ut.append(("CISA KEV", f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={cve}"))
     extra = []
     for url in re.findall(r"https?://[^\s;,<>\"']+", v.get("notes", "") or ""):
         url = url.rstrip(".)")
@@ -208,6 +292,12 @@ def lankar(v):
 def rekommendation(v, item):
     """Allmänna råd på svenska. Automatiskt genererade, följ alltid tillverkarens egna anvisningar."""
     prod = f"{v.get('vendorProject', '')} {v.get('product', '')}".strip()
+    if not v.get("_kev", True):
+        return [f"Kontrollera om ni använder {prod}. Sårbarheten är ny och kritisk, men vi har inte sett bekräftelse på att den utnyttjas ännu.",
+                "Se tillverkarens meddelande (länkarna under Källor) och installera uppdateringen så snart den finns. "
+                "Angripare börjar ofta utnyttja nya kritiska sårbarheter inom dagar.",
+                "Kan ni inte uppdatera direkt: begränsa åtkomsten från internet och titta efter ovanliga inloggningar i loggarna.",
+                "Sårbarheten kan senare läggas till i CISA:s lista över utnyttjade sårbarheter. Då visas den som utnyttjad här."]
     steg = [f"Kontrollera om ni använder {prod}. Sårbarheten utnyttjas redan av angripare, så det är bråttom."]
     action = (v.get("requiredAction") or "").lower()
     steg.append("Installera tillverkarens uppdatering eller följ tillverkarens anvisningar (se länken under Källor).")
@@ -229,6 +319,7 @@ def bygg_item(v, nvd, epss, bas, idag):
     e = epss.get(cve)
     score = c.get("score")
     e_val = e["epss"] if e else None
+    kev = v.get("_kev", True)
     ransom = v.get("knownRansomwareCampaignUse") == "Known"
     mar = re.match(r"CVE-(\d{4})-", cve)
     cve_ar = int(mar.group(1)) if mar else 0
@@ -252,7 +343,7 @@ def bygg_item(v, nvd, epss, bas, idag):
         "desc": v.get("shortDescription", ""), "action": v.get("requiredAction", ""),
         "date": v.get("dateAdded", ""), "due": v.get("dueDate", ""),
         "dagar_sedan": d_sedan, "dagar_kvar": d_kvar,
-        "ny": d_sedan is not None and d_sedan <= NYA_DAGAR,
+        "kev": kev, "ny": kev and d_sedan is not None and d_sedan <= NYA_DAGAR,
         "ransom": ransom, "pub": pub,
         "pub_sort": pub or (v.get("dateAdded", "") if cve_ar >= idag.year - 1 else f"{cve_ar}-01-01"),
         "cve_ar": cve_ar, "cve_gammal": bool(cve_ar) and cve_ar < idag.year - 1,
@@ -273,7 +364,7 @@ def bygg_item(v, nvd, epss, bas, idag):
         "taggar": taggar, "taggar_namn": [namnmap[t] for t in taggar if t in namnmap],
         "lankar": lankar(v),
     }
-    p.update(riskniva(ransom, e_val, score))
+    p.update(riskniva(ransom, e_val, score, kev))
     p["rek"] = rekommendation(v, p)
     p["sig"] = hashlib.md5(json.dumps(p, sort_keys=True, default=str).encode()).hexdigest()[:12]
     p["radar"] = Markup(cvss.radar_svg(axes)) if axes else ""   # efter signaturen, den är redan beroende av vektorn
@@ -304,7 +395,7 @@ def bygg_sajt(items, ctx, ut, demo):
         fil.write_text(html, encoding="utf-8")
 
     idag_txt = ctx["genererad_dag"]
-    urval = [i for i in items if i["dagar_sedan"] is not None and i["dagar_sedan"] <= STAT_DAGAR] or items
+    urval = [i for i in items if i["kev"] and i["dagar_sedan"] is not None and i["dagar_sedan"] <= STAT_DAGAR] or items
     niva = Counter(i["niva"] for i in urval)
     stats = {"totalt": len(urval), "kritisk_hog": niva[1] + niva[2], "kritisk": niva[1], "hog": niva[2],
              "ransom": sum(1 for i in urval if i["ransom"]), "nya": sum(1 for i in urval if i["ny"])}
@@ -373,6 +464,10 @@ def main():
         kev, nvd, epss, bas = demo.data(idag)
         kalla = "demo"
         urval = urval_av_kev(kev, idag)
+        nya, nya_nvd, nya_epss = demo.nya(idag)
+        nvd.update(nya_nvd)
+        epss.update(nya_epss)
+        urval = urval + nya
     else:
         kev, kalla = hamta_kev()
         urval = urval_av_kev(kev, idag)
@@ -390,6 +485,12 @@ def main():
                 hamta_nvd(cves, nvd)
             finally:
                 cache_fil.write_text(json.dumps(nvd, ensure_ascii=False), encoding="utf-8")
+        nya = []
+        if not args.utan_nvd:
+            nya, nya_nvd = hamta_nvd_nya(idag, {v["cveID"] for v in kev})
+            nvd.update(nya_nvd)       # används bara i minnet, de sparas inte i cachen
+        urval = urval + nya
+        cves = [v["cveID"] for v in urval]
         epss = hamta_epss(cves)
         gammal = hamta_epss(cves, (idag - timedelta(days=7)).isoformat())
         bas = {c: d["epss"] for c, d in gammal.items()}

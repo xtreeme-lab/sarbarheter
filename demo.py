@@ -56,3 +56,22 @@ def data(idag):
         if e_bas is not None:
             bas[cve] = e_bas
     return kev, nvd, epss, bas
+
+
+def nya(idag):
+    """Påhittade nya kritiska sårbarheter som inte är bekräftat utnyttjade. Returnerar (poster, nvd, epss)."""
+    rader = [
+        (91001, "Php", "Php", "PHP session handler, kodkörning på distans", 1, 0.0100),
+        (91002, "Exempelbolaget", "Webbshop", "Exempelbolaget Webbshop, SQL-injektion utan inloggning", 3, 0.5400),
+    ]
+    poster, nvd, epss = [], {}, {}
+    for n, lev, prod, namn, d_pub, e in rader:
+        cve = f"CVE-2026-{n}"
+        pub = (idag - timedelta(days=d_pub)).isoformat()
+        poster.append({"cveID": cve, "vendorProject": lev, "product": prod, "vulnerabilityName": namn,
+                       "shortDescription": f"{namn}. (Påhittad exempeldata.)", "dateAdded": pub, "dueDate": "",
+                       "requiredAction": "", "knownRansomwareCampaignUse": "", "notes": "", "_kev": False})
+        nvd[cve] = {"ts": 0, "published": pub, "cwe": ["CWE-502"], "score": 9.2, "ver": "4.0", "vector": _V40,
+                    "expl": None, "impact": None, "src": "nvd@nist.gov", "typ": "Primary"}
+        epss[cve] = {"epss": e, "perc": min(0.999, e * 2 + 0.5), "datum": idag.isoformat()}
+    return poster, nvd, epss

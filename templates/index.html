@@ -5,7 +5,7 @@
 {% block innehall %}
   <section class="intro">
     <h1>Sårbarheter som angripare utnyttjar <em>just nu</em></h1>
-    <p>Välj vilka system ert företag använder, så ser ni bara det som berör er, med tydlig risknivå och vad ni bör göra.</p>
+    <p>Sårbarheter som CISA bekräftat utnyttjas, och nya kritiska sårbarheter som ännu inte är bekräftat utnyttjade. Välj vilka system ert företag använder, så ser ni bara det som berör er.</p>
     <div class="status" id="status">
       <span class="dot {{ 'warn' if demo else '' }}"></span>
       <span>Uppdaterad {{ genererad }} · {{ antal_katalog }} sårbarheter i CISA:s lista<span id="kontroll"></span></span>
@@ -95,11 +95,13 @@
       <button type="button" class="chip" data-filter="mina">Berör mig</button>
       <button type="button" class="chip" data-filter="1">Kritisk</button>
       <button type="button" class="chip" data-filter="2">Hög</button>
+      <button type="button" class="chip" data-filter="utn">Utnyttjas</button>
+      <button type="button" class="chip" data-filter="ejutn">Ej bekräftat utnyttjade</button>
     </div>
     <details class="fler">
       <summary class="chip">Fler val</summary>
       <div class="fler-panel">
-        <div class="rad"><span class="lbl">Tillagd i CISA:s lista</span>
+        <div class="rad"><span class="lbl">Tillagd eller publicerad</span>
           <button type="button" class="chip" data-age="7">7 dagar</button>
           <button type="button" class="chip on" data-age="30">30 dagar</button>
           <button type="button" class="chip" data-age="90">90 dagar</button>
@@ -132,7 +134,7 @@
   {% for i in lista %}
     <article class="card {{ i.niva_klass }}" id="c-{{ i.cve }}" data-sig="{{ i.sig }}"
       data-niva="{{ i.niva }}" data-ransom="{{ 1 if i.ransom else 0 }}" data-ny="{{ 1 if i.ny else 0 }}"
-      data-age="{{ i.dagar_sedan if i.dagar_sedan is not none else 9999 }}" data-year="{{ i.cve_ar }}"
+      data-utn="{{ 1 if i.kev else 0 }}" data-age="{{ i.dagar_sedan if i.dagar_sedan is not none else 9999 }}" data-year="{{ i.cve_ar }}"
       data-pub="{{ i.pub_sort }}" data-kev="{{ i.date }}"
       data-cvss="{{ i.score if i.score is not none else -1 }}" data-epss="{{ i.epss if i.epss is not none else -1 }}"
       data-tags="{{ i.taggar|join(' ') }}"
@@ -151,11 +153,11 @@
       <details class="rek">
         <summary>Vad ska jag göra?</summary>
         <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
-        <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar. CISA:s åtgärd (engelska): {{ i.action }}</p>
+        <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar.{% if i.action %} CISA:s åtgärd (engelska): {{ i.action }}{% endif %}</p>
       </details>
       <div class="meta">
         <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
-        <div><small>Tillagd i CISA:s lista</small>{{ i.date }}{% if i.dagar_sedan is not none %} <span class="dim">({{ i.dagar_sedan }} d sedan)</span>{% endif %}</div>
+        {% if i.kev %}<div><small>Tillagd i CISA:s lista</small>{{ i.date }}{% if i.dagar_sedan is not none %} <span class="dim">({{ i.dagar_sedan }} d sedan)</span>{% endif %}</div>{% else %}<div><small>Status</small>Finns inte i CISA:s lista över utnyttjade</div>{% endif %}
         {% if i.due %}<div><small>CISA:s tidsfrist (gäller amerikanska myndigheter)</small>
           {% if i.dagar_kvar is not none and i.dagar_kvar < 0 %}<span class="badge b-over">PASSERAD {{ i.due }}</span>
           {% else %}<span class="badge b-due">{{ i.due }}{% if i.dagar_kvar is not none %} · {{ i.dagar_kvar }} d kvar{% endif %}</span>{% endif %}
@@ -176,6 +178,8 @@
       Den räknas ut så här: varje post får 1 poäng, <b>+2</b> om den används av ransomware, <b>+2</b> om EPSS är minst 50 % (<b>+1</b> vid minst 10 %),
       och <b>+2</b> om CVSS är minst 9,0 (<b>+1</b> vid minst 7,0). Kritisk är 5 poäng eller mer, Hög 3–4, Medel 2 och Lägre 1.
       Saknas CVSS-betyget räknas det inte med.</p>
+    <p><b>Ej bekräftat utnyttjade:</b> nya kritiska sårbarheter (CVSS 9,0 eller högre, publicerade senaste två veckorna) som CISA inte lagt i sin lista. De får aldrig nivån Kritisk,
+      men Hög om CVSS är minst 9,0 eller EPSS minst 50 %. Visas de i CISA:s lista senare blir de "Utnyttjas" och räknas om.</p>
     <p><b>CVSS</b> (från NVD) är den tekniska allvarlighetsgraden 0–10. <b>EPSS</b> (från FIRST) är sannolikheten att sårbarheten utnyttjas inom 30 dagar.
       <a href="{{ r }}om/">Läs mer under Om.</a></p>
   </section>

@@ -58,6 +58,8 @@
       var b = beror(c); c.classList.toggle("beror", harVal && b); if (harVal && b) mina++;
       var ok = true, f = ui.niva;
       if (f === "mina") ok = harVal && b;
+      else if (f === "utn") ok = c.dataset.utn === "1";
+      else if (f === "ejutn") ok = c.dataset.utn === "0";
       else if (f === "ransom") ok = c.dataset.ransom === "1";
       else if (f === "ny") ok = c.dataset.ny === "1";
       else if (f !== "alla") ok = c.dataset.niva === f;

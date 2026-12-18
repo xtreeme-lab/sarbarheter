@@ -13,14 +13,14 @@
     <section class="rek-block">
       <h2>Vad ska jag göra?</h2>
       <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
-      <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar. CISA:s åtgärd (engelska): {{ i.action }}</p>
+      <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar.{% if i.action %} CISA:s åtgärd (engelska): {{ i.action }}{% endif %}</p>
     </section>
 
     {{ kort(i) }}
 
     <div class="meta">
       <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
-      <div><small>Tillagd i CISA:s lista</small>{{ i.date }}</div>
+      {% if i.kev %}<div><small>Tillagd i CISA:s lista</small>{{ i.date }}</div>{% else %}<div><small>Status</small>Finns inte i CISA:s lista över utnyttjade</div>{% endif %}
       {% if i.due %}<div><small>CISA:s tidsfrist (amerikanska myndigheter)</small>{{ i.due }}</div>{% endif %}
     </div>
     <div class="links">{% for namn, url in i.lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% endfor %}</div>

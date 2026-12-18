@@ -128,7 +128,7 @@ def axes_fran_vektor(vektor):
 
 KORTNAMN = {"Attack Vector": "Vector", "Attack Complexity": "Complexity", "Privileges Required": "Privileges",
             "User Interaction": "User int.", "Confidentiality": "Confid.", "Availability": "Avail.",
-            "Attack Requirements": "Requires.", "Access Vector": "Vector", "Access Complexity": "Complexity",
+            "Attack Requirements": "Requires", "Access Vector": "Vector", "Access Complexity": "Complexity",
             "Authentication": "Auth.", "Vuln. Confidentiality": "Vuln C", "Vuln. Integrity": "Vuln I",
             "Vuln. Availability": "Vuln A", "Sub. Confidentiality": "Sub C", "Sub. Integrity": "Sub I",
             "Sub. Availability": "Sub A"}
