@@ -146,6 +146,18 @@ def hamta_epss(cves, datum=None):
     return ut
 
 
+def rensa_beskrivning(text, vendor="", product=""):
+    """Städar CISA:s beskrivningstext: ensamt citationstecken i början (utan motsvarande slut) och upprepat
+    namn i början ("UnrealIRCd UnrealIRCd contains" blir "UnrealIRCd contains")."""
+    t = (text or "").strip()
+    if t[:1] in "\"“" and t.count("\"") + t.count("“") + t.count("”") == 1:
+        t = t[1:].lstrip()
+    m = re.match(r"^(\S+(?: \S+)?) \1\b", t, re.I)     # samma ord (eller ordpar) två gånger i början
+    if m:
+        t = m.group(1) + t[m.end():]
+    return t
+
+
 def klipp(text, n):
     """Kortar till högst n tecken vid hel mening eller helt ord, aldrig mitt i ett ord."""
     text = (text or "").strip()
@@ -506,7 +518,15 @@ def hjalplankar(v, taggar, lank):
     antal = {}
     for n, _ in ut:
         antal[n] = antal.get(n, 0) + 1
-    ut = [(f"{n} ({u.split('/')[2].lower().removeprefix('www.')})" if antal[n] > 1 else n, u) for n, u in ut]
+    def _tydlig(n, u):
+        if antal[n] <= 1:
+            return n
+        host = u.split("/")[2].lower().removeprefix("www.")
+        if n == host:     # rubriken är redan domänen: visa sökvägen i stället för domänen två gånger
+            sokv = "/" + "/".join(u.split("/")[3:]).split("?")[0].strip("/")
+            return host + (sokv if len(sokv) > 1 else "")[:40]
+        return f"{n} ({host})"
+    ut = [(_tydlig(n, u), u) for n, u in ut]
     return ut[:5]
 
 
@@ -617,7 +637,7 @@ def bygg_item(v, nvd, epss, bas, idag):
 
     p = {  # bara vanliga värden, så att posten kan skrivas till data.json och få en signatur
         "cve": cve, "vendor": vendor, "product": product, "name": namn,
-        "desc": v.get("shortDescription", ""), "action": v.get("requiredAction", ""),
+        "desc": rensa_beskrivning(v.get("shortDescription", ""), vendor, product), "action": v.get("requiredAction", ""),
         "date": v.get("dateAdded", ""), "due": v.get("dueDate", ""),
         "dagar_sedan": d_sedan, "dagar_kvar": d_kvar,
         "kev": kev, "ny": kev and d_sedan is not None and d_sedan <= NYA_DAGAR,

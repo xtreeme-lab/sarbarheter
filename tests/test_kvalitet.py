@@ -61,6 +61,22 @@ class Formatering(unittest.TestCase):
         self.assertEqual([x["bm"] for x in lista], ["BM26-005"])
 
 
+class Beskrivning(unittest.TestCase):
+    def test_ensamt_citationstecken_och_upprepat_namn(self):
+        self.assertEqual(g.rensa_beskrivning('"Vercel Next.js contains a flaw.'), "Vercel Next.js contains a flaw.")
+        self.assertEqual(g.rensa_beskrivning('Han sa "hej" och gick.'), 'Han sa "hej" och gick.')
+        self.assertEqual(g.rensa_beskrivning('"Citat" i början.'), '"Citat" i början.')
+        self.assertEqual(g.rensa_beskrivning("UnrealIRCd UnrealIRCd contains a flaw."), "UnrealIRCd contains a flaw.")
+        self.assertEqual(g.rensa_beskrivning("Apache HTTP Server contains a flaw."), "Apache HTTP Server contains a flaw.")
+
+    def test_lankrubrik_visar_inte_domanen_tva_ganger(self):
+        v = {"vendorProject": "Apple"}
+        lank = [("Källa", "https://apple.com/en-us/a1"), ("Källa 2", "https://apple.com/en-us/b2")]
+        namn = [n for n, _ in g.hjalplankar(v, [], lank)]
+        self.assertFalse(any("(apple.com)" in n and n.startswith("apple.com") for n in namn), namn)
+        self.assertEqual(len(set(namn)), len(namn), namn)
+
+
 class Klippning(unittest.TestCase):
     def test_klipper_aldrig_mitt_i_ord(self):
         s = ("A flaw lets attackers run code. " * 3) + "It can reach the customer's internal network and more."
