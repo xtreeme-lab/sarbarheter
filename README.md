@@ -25,3 +25,7 @@ Låt sarbarheter.se vidarebefordra till huvuddomänen.
 ## Att göra
 - Läs igenom texterna Om och Integritet innan ni lanserar.
 - Senare: e-postaviseringar, konton och betalning.
+
+## Tester
+
+`python -m unittest discover -s tests -v` kör kontroller av riskmodellen, produktnamn, CERT-SE-flödet och katalogmatchningen. Inga extra beroenden.

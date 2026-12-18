@@ -13,8 +13,8 @@ import re
 GRUPPER = [
     ("Windows och Microsoft", [
         ("windows", "Windows (klient och server)", r"\bwindows\b"),
-        ("exchange", "Exchange Server", r"\bexchange\b"),
-        ("m365", "Microsoft 365, Office och Outlook", r"\b(office|outlook|word|excel|powerpoint|onenote|365)\b"),
+        ("exchange", "Exchange Server", r"(?<!key )\bexchange\b"),
+        ("m365", "Microsoft 365, Office och Outlook", r"\b(?:(?<!wps )office|outlook|word|excel|powerpoint|onenote|365)\b"),
         ("sharepoint", "SharePoint", r"\bsharepoint\b"),
         ("msedge", "Edge", r"\bmicrosoft\b.*\bedge\b|\bedge\b.*\bchromium\b"),
     ]),
@@ -55,7 +55,7 @@ GRUPPER = [
         ("cms", "Joomla, Drupal och andra CMS", r"\bjoomla\b|\bdrupal\b|\btypo3\b"),
         ("atlassian", "Atlassian (Confluence, Jira)", r"atlassian|confluence|\bjira\b"),
         ("php", "PHP", r"\bphp\b"),
-        ("nodejs", "Node.js", r"node\.?js|\bnode\b"),
+        ("nodejs", "Node.js", r"node\.?js|(?<!network )\bnode\b(?! manager)"),
     ]),
     ("Klienter och telefoner", [
         ("apple", "Apple (iPhone, iPad, Mac)", r"\bapple\b|\bmacos\b|\bipados\b|\biphone\b|\bsafari\b|\bwebkit\b"),
