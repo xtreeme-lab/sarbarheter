@@ -1,6 +1,6 @@
 # Sårbarheter.se
 
-Statisk sajt som visar aktivt utnyttjade sårbarheter (CISA KEV) med CVSS (NVD) och EPSS (FIRST).
+Statisk sajt som visar bekräftat utnyttjade sårbarheter (CISA KEV) och nya kritiska sårbarheter (NVD) med CVSS (NVD) och EPSS (FIRST).
 `generate.py` bygger mappen `site/`, GitHub Actions kör det var 30:e minut och publicerar på GitHub Pages.
 
 ## Testa på din egen dator
