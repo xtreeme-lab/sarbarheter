@@ -398,7 +398,9 @@ def bygg_sajt(items, ctx, ut, demo):
     urval = [i for i in items if i["kev"] and i["dagar_sedan"] is not None and i["dagar_sedan"] <= STAT_DAGAR] or items
     niva = Counter(i["niva"] for i in urval)
     stats = {"totalt": len(urval), "kritisk_hog": niva[1] + niva[2], "kritisk": niva[1], "hog": niva[2],
-             "ransom": sum(1 for i in urval if i["ransom"]), "nya": sum(1 for i in urval if i["ny"])}
+             "ransom": sum(1 for i in urval if i["ransom"]), "nya": sum(1 for i in urval if i["ny"]),
+             "idag": sum(1 for i in items if i["kev"] and i["dagar_sedan"] is not None and i["dagar_sedan"] <= 1),
+             "ejutn": sum(1 for i in items if not i["kev"])}
     topp = Counter(i["vendor"] for i in urval).most_common(6)
     fordelning = [("Kritisk", niva[1], "p-crit"), ("Hög", niva[2], "p-high"),
                   ("Medel", niva[3], "p-med"), ("Lägre", niva[4], "p-low")]

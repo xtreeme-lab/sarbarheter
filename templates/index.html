@@ -3,9 +3,11 @@
 {% block titel %}Sårbarheter.se – aktivt utnyttjade sårbarheter i klartext{% endblock %}
 
 {% block innehall %}
+  {% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}
+  {% set pop = ['windows', 'm365', 'exchange', 'fortinet', 'cisco', 'paloalto', 'citrix', 'vmware', 'veeam', 'synology', 'linux', 'wordpress', 'chrome', 'apple'] %}
   <section class="intro">
     <h1>Sårbarheter som angripare utnyttjar <em>just nu</em></h1>
-    <p>Sårbarheter som CISA bekräftat utnyttjas, och nya kritiska sårbarheter som ännu inte är bekräftat utnyttjade. Välj vilka system ert företag använder, så ser ni bara det som berör er.</p>
+    <p>Sårbarheter som CISA bekräftat utnyttjas, och nya kritiska sårbarheter som ännu inte är bekräftat utnyttjade. Se vad som berör just ert företag och vad ni bör göra.</p>
     <div class="status" id="status">
       <span class="dot {{ 'warn' if demo else '' }}"></span>
       <span>Uppdaterad {{ genererad }} · {{ antal_katalog }} sårbarheter i CISA:s lista<span id="kontroll"></span></span>
@@ -18,75 +20,46 @@
   {% endif %}
   </div>
 
-  {% if hero %}
-  <section class="hero {{ hero.niva_klass }}" id="hero" data-sig="{{ hero.sig }}" aria-labelledby="hero-rubrik">
-    <div class="hero-top">
-      <span class="eyebrow">Senast publicerade sårbarhet</span>
-      {{ badges(hero) }}
+  <section class="laget" aria-label="Läget idag">
+    <h2 class="box-rubrik">Läget idag</h2>
+    <div class="stats" id="stats">
+      <div class="stat new"><div class="n">{{ stats.idag }}</div><div class="l">Nya sedan igår</div></div>
+      <div class="stat crit"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga · 30 d</div></div>
+      <div class="stat"><div class="n">{{ stats.ransom }}</div><div class="l">Används av ransomware · 30 d</div></div>
+      <div class="stat"><div class="n">{{ stats.ejutn }}</div><div class="l">Nya kritiska, ej bekräftade</div></div>
+      <div class="stat beror-ruta" id="t-beror" hidden><div class="n" id="t-beror-n">0</div><div class="l">Berör er</div></div>
     </div>
-    <a class="cve-big" href="{{ r }}cve/{{ hero.cve }}/">{{ hero.cve }}</a>
-    <h2 id="hero-rubrik">{{ hero.vendor }} – {{ hero.product }}</h2>
-    <div class="hero-namn">{{ hero.name }}</div>
-    {% if hero.desc %}<p>{{ hero.desc }}</p>{% endif %}
-    <div class="skal"><b>Varför {{ hero.niva_text|lower }}:</b> {{ hero.niva_skal|join(' · ') }}</div>
-    {{ minikort(hero) }}
-    <div class="links"><a href="{{ r }}cve/{{ hero.cve }}/">Se rekommendation och detaljer →</a></div>
   </section>
-  {% endif %}
 
   <section class="mitt" id="mitt">
+    <h2>Vilka system använder ni?</h2>
+    <p class="mitt-intro">Välj era system, så visar vi bara det som berör er och markerar det med <span class="badge b-beror" style="display:inline-block">BERÖR DIG</span>.
+      Valen sparas bara i din webbläsare och skickas ingenstans. <span id="mitt-antal" class="mitt-antal"></span></p>
+    <div class="pop">
+      {% for grupp, rader in grupper %}{% for sid, snamn, _rx in rader %}{% if sid in pop %}
+      <label class="valchip"><input type="checkbox" value="{{ sid }}"><span>{{ snamn.split(' (')[0] }}</span></label>
+      {% endif %}{% endfor %}{% endfor %}
+    </div>
     <details id="mitt-details">
-      <summary><b>Mitt företag</b> – välj vilka system ni använder <span id="mitt-antal" class="mitt-antal"></span></summary>
-      <p class="mitt-intro">Kryssa i det ni använder. Vi visar då bara det som berör er och markerar det med <span class="badge b-beror" style="display:inline-block">BERÖR DIG</span>.
-        Valen sparas bara i din webbläsare och skickas ingenstans.</p>
+      <summary>Visa alla system</summary>
       <div class="mitt-grupper">
       {% for grupp, rader in grupper %}
         <fieldset>
           <legend>{{ grupp }}</legend>
-          {% for sid, snamn, _rx in rader %}
+          {% for sid, snamn, _rx in rader %}{% if sid not in pop %}
           <label class="val"><input type="checkbox" value="{{ sid }}"> <span>{{ snamn }}</span></label>
-          {% endfor %}
+          {% endif %}{% endfor %}
         </fieldset>
       {% endfor %}
       </div>
-      <div class="mitt-knappar">
-        <button type="button" class="knapp" id="mitt-rensa">Rensa val</button>
-        <button type="button" class="knapp" id="mitt-dela">Kopiera länk med mina val</button>
-        <span id="mitt-status" role="status" aria-live="polite"></span>
-      </div>
-      <div id="mitt-sammanfattning" class="mitt-sammanfattning"></div>
     </details>
+    <div class="mitt-knappar">
+      <button type="button" class="knapp" id="mitt-rensa">Rensa val</button>
+      <button type="button" class="knapp" id="mitt-dela">Kopiera länk med mina val</button>
+      <span id="mitt-status" role="status" aria-live="polite"></span>
+    </div>
+    <div id="mitt-sammanfattning" class="mitt-sammanfattning"></div>
   </section>
-
-  <div id="stats">
-    <section class="stats">
-      <div class="stat"><div class="n">{{ stats.totalt }}</div><div class="l">Nya senaste 30 dagarna</div></div>
-      <div class="stat crit"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga</div></div>
-      <div class="stat"><div class="n">{{ stats.ransom }}</div><div class="l">Används av ransomware</div></div>
-      <div class="stat new"><div class="n">{{ stats.nya }}</div><div class="l">Nya senaste 7 dagarna</div></div>
-    </section>
-  </div>
-
-  <div id="charts">
-    <section class="charts">
-      <div class="box">
-        <h2 class="box-rubrik">Risknivå · senaste 30 dagarna</h2>
-        <div class="stack">
-          {% for namn, antal, klass in fordelning %}{% if antal %}<div class="{{ klass }}" style="flex:{{ antal }}" title="{{ namn }}: {{ antal }}"></div>{% endif %}{% endfor %}
-        </div>
-        <div class="legend">
-          {% for namn, antal, klass in fordelning %}<span><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</span>{% endfor %}
-        </div>
-      </div>
-      <div class="box">
-        <h2 class="box-rubrik">Vanligaste tillverkare · 30 dagar</h2>
-        {% for namn, antal in topp %}
-        <div class="bar-row"><span title="{{ namn }}">{{ namn }}</span>
-          <div class="bar"><div style="width:{{ (antal / max_topp * 100)|round|int }}%"></div></div><b>{{ antal }}</b></div>
-        {% endfor %}
-      </div>
-    </section>
-  </div>
 
   <section class="toolbar" id="toolbar" aria-label="Filter">
     <input id="sok" type="search" placeholder="Sök CVE, tillverkare, produkt …" aria-label="Sök">
@@ -127,43 +100,52 @@
         </div>
       </div>
     </details>
+    <button type="button" class="chip" id="fall-alla" aria-pressed="false">Fäll ut alla</button>
     <span class="count" id="antal" role="status"></span>
   </section>
 
   <div id="lista">
   {% for i in lista %}
-    <article class="card {{ i.niva_klass }}" id="c-{{ i.cve }}" data-sig="{{ i.sig }}"
+    <article class="card {{ i.niva_klass }}{{ ' senast' if loop.first else '' }}" id="c-{{ i.cve }}" data-sig="{{ i.sig }}"
       data-niva="{{ i.niva }}" data-ransom="{{ 1 if i.ransom else 0 }}" data-ny="{{ 1 if i.ny else 0 }}"
       data-utn="{{ 1 if i.kev else 0 }}" data-age="{{ i.dagar_sedan if i.dagar_sedan is not none else 9999 }}" data-year="{{ i.cve_ar }}"
       data-pub="{{ i.pub_sort }}" data-kev="{{ i.date }}"
       data-cvss="{{ i.score if i.score is not none else -1 }}" data-epss="{{ i.epss if i.epss is not none else -1 }}"
       data-tags="{{ i.taggar|join(' ') }}"
       data-search="{{ (i.cve ~ ' ' ~ i.vendor ~ ' ' ~ i.product ~ ' ' ~ i.name ~ ' ' ~ i.taggar_namn|join(' '))|lower }}">
-      <div class="card-head">
-        <div>
-          <a class="cve" href="{{ r }}cve/{{ i.cve }}/">{{ i.cve }}</a>
-          <div><span class="vendor">{{ i.vendor }}</span> <span class="product">· {{ i.product }}</span></div>
+      <details class="post"{{ ' open' if loop.first else '' }}>
+        <summary class="rad-sammanfattning">
+          <span class="r-niva badge {{ i.niva_klass }}">{{ i.niva_text }}</span>
+          <span class="r-main">
+            <span class="r-titel"><b>{{ i.vendor }}</b> <span class="product">{{ i.product }}</span></span>
+            <span class="r-under"><span class="r-cve">{{ i.cve }}</span> · {{ i.name }}</span>
+            <span class="r-badges">{{ badges(i, false) }}</span>
+          </span>
+          <span class="r-cvss" style="color:{{ i.sev_farg }}" title="CVSS-betyg">{{ i.score_txt }}</span>
+          <span class="r-epss" title="EPSS: sannolikhet att utnyttjas inom 30 dagar">{{ (("%.1f" if i.epss_pct2 < 10 else "%.0f")|format(i.epss_pct2) ~ " %") if i.epss_pct2 is not none else "–" }}<small>EPSS</small></span>
+          <span class="r-dat">{{ i.pub_sort[8:10]|int }} {{ manad[i.pub_sort[5:7]|int] }}</span>
+          <span class="r-chev" aria-hidden="true"></span>
+        </summary>
+        <div class="post-body">
+          {% if i.desc %}<div class="desc">{{ i.desc }}</div>{% endif %}
+          <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
+          {{ minikort(i) }}
+          <details class="rek"{{ ' open' if loop.first else '' }}>
+            <summary>Vad ska jag göra?</summary>
+            <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
+            <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar.{% if i.action %} CISA:s åtgärd (engelska): {{ i.action }}{% endif %}</p>
+          </details>
+          <div class="meta">
+            <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
+            {% if i.kev %}<div><small>Tillagd i CISA:s lista</small>{{ i.date }}{% if i.dagar_sedan is not none %} <span class="dim">({{ i.dagar_sedan }} d sedan)</span>{% endif %}</div>{% else %}<div><small>Status</small>Finns inte i CISA:s lista över utnyttjade</div>{% endif %}
+            {% if i.due %}<div><small>CISA:s tidsfrist (gäller amerikanska myndigheter)</small>
+              {% if i.dagar_kvar is not none and i.dagar_kvar < 0 %}<span class="badge b-over">PASSERAD {{ i.due }}</span>
+              {% else %}<span class="badge b-due">{{ i.due }}{% if i.dagar_kvar is not none %} · {{ i.dagar_kvar }} d kvar{% endif %}</span>{% endif %}
+            </div>{% endif %}
+          </div>
+          <div class="links"><a href="{{ r }}cve/{{ i.cve }}/">Egen sida →</a>{% for namn, url in i.lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% endfor %}</div>
         </div>
-        <div class="badges">{{ badges(i) }}</div>
-      </div>
-      <div class="title">{{ i.name }}</div>
-      {% if i.desc %}<div class="desc">{{ i.desc }}</div>{% endif %}
-      <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
-      {{ minikort(i) }}
-      <details class="rek">
-        <summary>Vad ska jag göra?</summary>
-        <ol>{% for s in i.rek %}<li>{{ s }}</li>{% endfor %}</ol>
-        <p class="liten">Allmänna råd. Följ alltid tillverkarens egna anvisningar.{% if i.action %} CISA:s åtgärd (engelska): {{ i.action }}{% endif %}</p>
       </details>
-      <div class="meta">
-        <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
-        {% if i.kev %}<div><small>Tillagd i CISA:s lista</small>{{ i.date }}{% if i.dagar_sedan is not none %} <span class="dim">({{ i.dagar_sedan }} d sedan)</span>{% endif %}</div>{% else %}<div><small>Status</small>Finns inte i CISA:s lista över utnyttjade</div>{% endif %}
-        {% if i.due %}<div><small>CISA:s tidsfrist (gäller amerikanska myndigheter)</small>
-          {% if i.dagar_kvar is not none and i.dagar_kvar < 0 %}<span class="badge b-over">PASSERAD {{ i.due }}</span>
-          {% else %}<span class="badge b-due">{{ i.due }}{% if i.dagar_kvar is not none %} · {{ i.dagar_kvar }} d kvar{% endif %}</span>{% endif %}
-        </div>{% endif %}
-      </div>
-      <div class="links">{% for namn, url in i.lankar %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ namn }} ↗</a>{% endfor %}</div>
     </article>
   {% endfor %}
   </div>
@@ -172,14 +154,36 @@
 
   {{ certruta() }}
 
+  <details class="diagram" id="charts">
+    <summary>Statistik och diagram · senaste 30 dagarna</summary>
+    <section class="charts">
+      <div class="box">
+        <h2 class="box-rubrik">Risknivå · utnyttjade sårbarheter</h2>
+        <div class="stack">
+          {% for namn, antal, klass in fordelning %}{% if antal %}<div class="{{ klass }}" style="flex:{{ antal }}" title="{{ namn }}: {{ antal }}"></div>{% endif %}{% endfor %}
+        </div>
+        <div class="legend">
+          {% for namn, antal, klass in fordelning %}<span><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</span>{% endfor %}
+        </div>
+      </div>
+      <div class="box">
+        <h2 class="box-rubrik">Vanligaste tillverkare</h2>
+        {% for namn, antal in topp %}
+        <div class="bar-row"><span title="{{ namn }}">{{ namn }}</span>
+          <div class="bar"><div style="width:{{ (antal / max_topp * 100)|round|int }}%"></div></div><b>{{ antal }}</b></div>
+        {% endfor %}
+      </div>
+    </section>
+  </details>
+
   <section class="forklaring">
     <h2>Så läser du nivåerna</h2>
-    <p>Alla sårbarheter här utnyttjas redan i verkligheten, annars skulle de inte finnas med. <b>Risknivån</b> visar hur bråttom det är i förhållande till de andra.
+    <p>Alla sårbarheter märkta <b>Utnyttjas</b> används redan i verkligheten, annars skulle de inte finnas i CISA:s lista. <b>Risknivån</b> visar hur bråttom det är i förhållande till de andra.
       Den räknas ut så här: varje post får 1 poäng, <b>+2</b> om den används av ransomware, <b>+2</b> om EPSS är minst 50 % (<b>+1</b> vid minst 10 %),
       och <b>+2</b> om CVSS är minst 9,0 (<b>+1</b> vid minst 7,0). Kritisk är 5 poäng eller mer, Hög 3–4, Medel 2 och Lägre 1.
       Saknas CVSS-betyget räknas det inte med.</p>
     <p><b>Ej bekräftat utnyttjade:</b> nya kritiska sårbarheter (CVSS 9,0 eller högre, publicerade senaste två veckorna) som CISA inte lagt i sin lista. De får aldrig nivån Kritisk,
-      men Hög om CVSS är minst 9,0 eller EPSS minst 50 %. Visas de i CISA:s lista senare blir de "Utnyttjas" och räknas om.</p>
+      men Hög om CVSS är minst 9,0 eller EPSS minst 50 %. Läggs de senare till i CISA:s lista blir de "Utnyttjas" och räknas om.</p>
     <p><b>CVSS</b> (från NVD) är den tekniska allvarlighetsgraden 0–10. <b>EPSS</b> (från FIRST) är sannolikheten att sårbarheten utnyttjas inom 30 dagar.
       <a href="{{ r }}om/">Läs mer under Om.</a></p>
   </section>

@@ -48,6 +48,13 @@
   var ui = { niva: "alla", age: 30, ar: "", sort: "pub", q: "" };
   function laddaUi() { try { var u = JSON.parse(hamta("sb_ui") || "{}"); for (var k in u) if (k in ui) ui[k] = u[k]; } catch (e) {} }
 
+  function grupp(d) {
+    var t = new Date(); var idag = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    var p = (d || "").split("-"); if (p.length < 3) return "Äldre";
+    var dagar = Math.round((idag - new Date(+p[0], +p[1] - 1, +p[2])) / 86400000);
+    return dagar <= 0 ? "Idag" : dagar === 1 ? "Igår" : dagar <= 7 ? "Senaste veckan" : dagar <= 31 ? "Senaste månaden" : "Äldre";
+  }
+
   function tillampa() {
     var harVal = Object.keys(val).length > 0;
     document.body.classList.toggle("har-val", harVal);
@@ -76,7 +83,20 @@
       if (nyckel[1] === -1) r = -r;
       return -r || (+a.dataset.niva) - (+b.dataset.niva);
     });
-    sorterade.forEach(function (c) { lista.appendChild(c); });
+    $$("#lista .dag").forEach(function (h) { h.remove(); });
+    sorterade.forEach(function (c) { lista.appendChild(c); c.classList.remove("senast"); });
+    var datumnyckel = ui.sort === "pub" ? "pub" : ui.sort === "datum" ? "kev" : null;
+    var forsta = true, sistaGrupp = "";
+    sorterade.forEach(function (c) {
+      if (c.hidden) return;
+      if (datumnyckel) {
+        if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = true; c.dataset.sett = "1"; } }
+        var g = grupp(c.dataset[datumnyckel]);
+        if (g !== sistaGrupp) { var h = document.createElement("h3"); h.className = "dag"; h.textContent = g; lista.insertBefore(h, c); sistaGrupp = g; }
+      }
+      forsta = false;
+    });
+    var tb = $("#t-beror"); if (tb) { tb.hidden = !harVal; var tn = $("#t-beror-n"); if (tn) tn.textContent = mina; }
     var antal = $("#antal"); if (antal) antal.textContent = synliga + " visas";
     var tomt = $("#tomt"); if (tomt) tomt.hidden = synliga > 0;
     var ma = $("#mitt-antal"); if (ma) ma.textContent = harVal ? "· " + Object.keys(val).length + " valda, " + mina + " berör er" : "";
@@ -124,6 +144,14 @@
     else return;
     synkaKnappar(); sparaUi(); tillampa();
   });
+  var fall = $("#fall-alla");
+  if (fall) fall.addEventListener("click", function () {
+    var oppna = fall.getAttribute("aria-pressed") !== "true";
+    $$("#lista .post").forEach(function (d) { d.open = oppna; });
+    fall.setAttribute("aria-pressed", oppna ? "true" : "false");
+    fall.textContent = oppna ? "Fäll ihop alla" : "Fäll ut alla";
+    fall.classList.toggle("on", oppna);
+  });
   var ar = $("#ar"); if (ar) ar.addEventListener("change", function () { ui.ar = ar.value; sparaUi(); tillampa(); });
   var sok = $("#sok"); if (sok) sok.addEventListener("input", function () { ui.q = sok.value.trim().toLowerCase(); sparaUi(); tillampa(); });
 
@@ -144,7 +172,7 @@
         $$("#lista .card").forEach(function (c) {
           var n = doc.getElementById(c.id);
           if (n && n.dataset.sig !== c.dataset.sig) {
-            var h = c.hidden; var nn = document.importNode(n, true); nn.hidden = h;
+            var h = c.hidden; var nn = document.importNode(n, true); nn.hidden = h; var po = c.querySelector(".post"), pn = nn.querySelector(".post"); if (po && pn) pn.open = po.open; nn.dataset.sett = "1";
             c.replaceWith(nn); nn.classList.add("flash"); bytt++;
           }
         });
