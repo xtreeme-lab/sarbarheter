@@ -324,3 +324,21 @@ button.stat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 details.kat{margin:6px 0;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .kat-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;padding:6px 0}
+
+/* ---- Hopfälld systemruta ---- */
+.mitt{padding:0}
+.mitt-ruta>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 18px;gap:2px 12px;align-items:center;padding:12px 18px}
+.mitt-ruta>summary::-webkit-details-marker{display:none}
+.mitt-rubrik{font-size:16px;font-weight:700}
+.mitt-sammandrag{grid-column:1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mitt-ruta>summary .r-chev{grid-column:2;grid-row:1 / span 2}
+.mitt-ruta[open]>summary .r-chev{transform:rotate(-135deg)}
+.mitt-innehall{padding:0 18px 16px;border-top:1px solid var(--line)}
+.mitt-ruta:not([open])>summary .mitt-sammandrag{color:#bbf7d0}
+@media(min-width:701px){.mitt-sammandrag{font-size:14px}}
+@media(max-width:700px){
+  .laget .stats{gap:8px}
+  .laget .stat{padding:10px 12px}
+  .laget .stat .n{font-size:24px}
+  .laget .stat .l{font-size:10.5px;letter-spacing:.4px}
+}

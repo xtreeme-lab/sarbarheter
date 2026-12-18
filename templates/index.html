@@ -32,7 +32,13 @@
   </section>
 
   <section class="mitt" id="mitt">
-    <h2>Vilka system använder ni?</h2>
+   <details class="mitt-ruta" id="mitt-ruta">
+    <summary>
+      <span class="mitt-rubrik">Vilka system använder ni?</span>
+      <span class="mitt-sammandrag" id="mitt-sammandrag">Välj era system för att se det som berör er</span>
+      <span class="r-chev" aria-hidden="true"></span>
+    </summary>
+    <div class="mitt-innehall">
     <p class="mitt-intro">Välj era system, så visar vi bara det som berör er och markerar det med <span class="badge b-beror" style="display:inline-block">BERÖR DIG</span>.
       Valen sparas bara i din webbläsare och skickas ingenstans.</p>
     {% set snabb = [('Kontor med Microsoft', 'windows,m365,exchange,msedge,chrome'), ('Webbplats', 'wordpress,php,apache,openssl'), ('Egen server och backup', 'vmware,veeam,synology,linux')] %}
@@ -70,6 +76,8 @@
     </div>
     <div id="mitt-sammanfattning" class="mitt-sammanfattning"></div>
     <script type="application/json" id="sys-data">{{ sysdata|tojson }}</script>
+    </div>
+   </details>
   </section>
 
   <section class="toolbar" id="toolbar" aria-label="Filter">

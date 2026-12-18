@@ -127,6 +127,10 @@
     var c = $("#valda"); if (!c) return;
     c.textContent = "";
     var ids = Object.keys(val);
+    var sd = $("#mitt-sammandrag");
+    if (sd) sd.textContent = ids.length
+      ? "Era system: " + ids.slice(0, 3).map(snyggtNamn).join(", ") + (ids.length > 3 ? " +" + (ids.length - 3) : "")
+      : "Välj era system för att se det som berör er";
     if (!ids.length) return;
     var l = document.createElement("span"); l.className = "lbl"; l.textContent = "Era system:"; c.appendChild(l);
     ids.forEach(function (id) {
@@ -202,11 +206,18 @@
   var ar = $("#ar"); if (ar) ar.addEventListener("change", function () { ui.ar = ar.value; sparaUi(); tillampa(); });
   var sok = $("#sok"); if (sok) sok.addEventListener("input", function () { ui.q = sok.value.trim().toLowerCase(); sparaUi(); tillampa(); });
 
+  /* länken "Mitt företag" i menyn fäller ut rutan */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href$="#mitt"]');
+    if (a) { var mr = $("#mitt-ruta"); if (mr) { mr.open = true; } }
+  });
+
   /* ---------- Start ---------- */
   lasVal(); laddaUi();
   boxar().forEach(function (b) { b.checked = !!val[b.value]; });
   ritaValda();
-  if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details"); if (d && location.hash.indexOf("system=") > 0) d.open = true; }
+  if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details");  }
+  if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; }
   synkaKnappar(); tillampa();
 
   /* ---------- Live-uppdatering av startsidan ---------- */
