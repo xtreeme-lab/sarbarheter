@@ -65,6 +65,8 @@
       var b = beror(c); c.classList.toggle("beror", harVal && b); if (harVal && b) mina++;
       var ok = true, f = ui.niva;
       if (f === "mina") ok = harVal && b;
+      else if (f === "idag") ok = c.dataset.utn === "1" && +c.dataset.age <= 1;
+      else if (f === "krithog") ok = c.dataset.utn === "1" && +c.dataset.niva <= 2;
       else if (f === "utn") ok = c.dataset.utn === "1";
       else if (f === "ejutn") ok = c.dataset.utn === "0";
       else if (f === "ransom") ok = c.dataset.ransom === "1";
@@ -136,13 +138,15 @@
   });
 
   document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("button.chip");
+    var b = e.target.closest && e.target.closest("button.chip, button.stat");
     if (!b) return;
-    if (b.dataset.filter) ui.niva = b.dataset.filter;
+    var tile = b.classList.contains("stat");
+    if (b.dataset.filter) ui.niva = (tile && ui.niva === b.dataset.filter) ? "alla" : b.dataset.filter;
     else if (b.dataset.age) ui.age = +b.dataset.age;
     else if (b.dataset.sort) ui.sort = b.dataset.sort;
     else return;
     synkaKnappar(); sparaUi(); tillampa();
+    if (tile && ui.niva !== "alla") { var tb2 = $("#toolbar"); if (tb2 && tb2.scrollIntoView) tb2.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
   var fall = $("#fall-alla");
   if (fall) fall.addEventListener("click", function () {
