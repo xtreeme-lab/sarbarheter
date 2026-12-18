@@ -2,7 +2,12 @@
 {% block innehall %}
 <article class="text">
   <h1>Integritet och cookies</h1>
-  <p>Sårbarheter.se använder <b>inga cookies</b> och ingen spårning eller reklam.</p>
+  <p>Sårbarheter.se använder <b>inga cookies</b>, ingen reklam och ingen spårning av enskilda besökare.</p>
+  {% if cf_token %}
+  <h2>Besöksstatistik</h2>
+  <p>Vi mäter hur många som besöker sidan och vilka sidor som läses med Cloudflare Web Analytics. Tjänsten använder inga cookies, sparar ingenting i din webbläsare
+     och följer inte enskilda besökare mellan sidor. Vi ser bara sammanställd statistik, till exempel antal besök, sidvisningar, land och typ av enhet.</p>
+  {% endif %}
   <h2>Det som sparas i din webbläsare</h2>
   <p>Dina val under <i>Mitt företag</i> och dina filterinställningar sparas i webbläsarens lokala lagring (localStorage) på din egen enhet.
      De skickas aldrig till oss. Du kan när som helst rensa dem med knappen <i>Rensa val</i> eller genom att rensa webbplatsdata i webbläsaren.

@@ -604,7 +604,12 @@ def las_veckobrev():
 
 
 def bygg_sajt(items, ctx, ut, demo):
-    ctx = dict(ctx, vb=las_veckobrev())
+    try:
+        an = json.loads((HERE / "analys.json").read_text(encoding="utf-8"))
+    except Exception:
+        an = {}
+    # Ingen statistik i demoläge (påhittad data)
+    ctx = dict(ctx, vb=las_veckobrev(), cf_token="" if demo else (an.get("cloudflare_token") or ""))
     env = Environment(loader=FileSystemLoader(str(HERE / "templates")),
                       autoescape=select_autoescape(["html", "xml"]), trim_blocks=True, lstrip_blocks=True)
 
