@@ -386,7 +386,7 @@ SAKERHETSSIDOR = {
 
 def _info_fran(v):
     lev = (v.get("vendorProject") or "").strip()
-    return f"Information från {lev}" if lev and lev != "Okänd leverantör" else "Information från tillverkaren"
+    return f"Information från {lev}" if lev and lev != "Okänd leverantör" else "Information från företaget"
 
 
 def hjalplankar(v, taggar, lank):
