@@ -62,7 +62,7 @@
     if (!MOBIL || !d.matches || !d.matches("#lista details.post") || !d.open) return;
     $$("#lista details.post[open]").forEach(function (o) { if (o !== d) o.open = false; });
   }, true);
-  var ui = { niva: "alla", age: 30, ar: "", sort: "pub", q: "" };
+  var ui = { niva: "alla", age: 30, ar: "", sort: "utn", q: "" };
   function laddaUi() { try { var u = JSON.parse(hamta("sb_ui") || "{}"); for (var k in u) if (k in ui) ui[k] = u[k]; } catch (e) {} }
 
   function grupp(d) {
@@ -98,6 +98,15 @@
     var hero = $("#hero"); if (hero) hero.classList.toggle("beror", harVal && beror(hero));
     var nyckel = { pub: ["pub", 1], datum: ["kev", 1], cvss: ["cvss", 0], epss: ["epss", 0], niva: ["niva", -1] }[ui.sort];
     var sorterade = kort.slice().sort(function (a, b) {
+      if (ui.sort === "utn") {
+        /* bekräftat utnyttjade först (nyast tillagda i CISA:s lista först), därefter övriga nyast först */
+        if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
+        var k = a.dataset.utn === "1" ? "kev" : "pub";
+        var xa = a.dataset[k], xb = b.dataset[k];
+        if (xa !== xb) return xa < xb ? 1 : -1;
+        if (a.dataset.pub !== b.dataset.pub) return a.dataset.pub < b.dataset.pub ? 1 : -1;
+        return (+a.dataset.niva) - (+b.dataset.niva);
+      }
       var x = a.dataset[nyckel[0]], y = b.dataset[nyckel[0]], r;
       if (nyckel[1] === 1) r = x < y ? -1 : x > y ? 1 : 0; else r = (+x) - (+y);
       if (nyckel[1] === -1) r = -r;
@@ -106,9 +115,15 @@
     $$("#lista .dag").forEach(function (h) { h.remove(); });
     sorterade.forEach(function (c) { lista.appendChild(c); c.classList.remove("senast"); });
     var datumnyckel = ui.sort === "pub" ? "pub" : ui.sort === "datum" ? "kev" : null;
+    var utnSort = ui.sort === "utn";
     var forsta = true, sistaGrupp = "";
     sorterade.forEach(function (c) {
       if (c.hidden) return;
+      if (utnSort) {
+        if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { d2.open = true; c.dataset.sett = "1"; } }
+        var g2 = c.dataset.utn === "1" ? "Bekräftat utnyttjade" : "Nya kritiska, ej bekräftat utnyttjade";
+        if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2; lista.insertBefore(h2, c); sistaGrupp = g2; }
+      }
       if (datumnyckel) {
         if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { dd.open = true; c.dataset.sett = "1"; } }
         var g = grupp(c.dataset[datumnyckel]);
