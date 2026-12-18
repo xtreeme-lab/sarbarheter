@@ -28,7 +28,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") stang(); });
   }
 
-  /* ---------- Mitt företag ---------- */
+  /* ---------- Ert företag ---------- */
   var val = {};
   var SYS = { cat: {}, lev: [] };
   try { var sd = $("#sys-data"); if (sd) SYS = JSON.parse(sd.textContent); } catch (e) {}
@@ -264,7 +264,7 @@
   var ar = $("#ar"); if (ar) ar.addEventListener("change", function () { ui.ar = ar.value; sparaUi(); tillampa(); });
   var sok = $("#sok"); if (sok) sok.addEventListener("input", function () { ui.q = sok.value.trim().toLowerCase(); sparaUi(); tillampa(); });
 
-  /* länken "Mitt företag" i menyn fäller ut rutan */
+  /* länken "Ert företag" i menyn fäller ut rutan */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href$="#mitt"]');
     if (a) { var mr = $("#mitt-ruta"); if (mr) { mr.open = true; } }

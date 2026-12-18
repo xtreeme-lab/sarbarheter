@@ -254,7 +254,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .b-ejutn{background:transparent;color:#cbd5e1;border:1px dashed #64748b}
 .meta small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
 
-/* ---- Ny layout: Läget idag, Mitt företag, kompakta rader ---- */
+/* ---- Ny layout: Läget idag, Ert företag, kompakta rader ---- */
 .laget{margin-bottom:18px}
 .laget .stats{margin-bottom:0}
 .stat[hidden]{display:none}
