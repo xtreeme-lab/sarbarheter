@@ -254,7 +254,7 @@ def bygg_item(v, nvd, epss, bas, idag):
         "dagar_sedan": d_sedan, "dagar_kvar": d_kvar,
         "ny": d_sedan is not None and d_sedan <= NYA_DAGAR,
         "ransom": ransom, "pub": pub,
-        "pub_sort": pub or (f"{cve_ar}-01-01" if cve_ar else ""),
+        "pub_sort": pub or (v.get("dateAdded", "") if cve_ar >= idag.year - 1 else f"{cve_ar}-01-01"),
         "cve_ar": cve_ar, "cve_gammal": bool(cve_ar) and cve_ar < idag.year - 1,
         "score": score, "score_txt": f"{score:.1f}" if score is not None else "–", "cvss_ver": ver,
         "vector": c.get("vector", ""), "expl": c.get("expl"), "impact": c.get("impact"),
