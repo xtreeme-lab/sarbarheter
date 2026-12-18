@@ -148,12 +148,15 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
     slut = nu.strftime("%Y-%m-%dT%H:%M:%S.000")
     lev_cache = {} if lev_cache is None else lev_cache
     funna, posts = {}, {}
-    for sev in ("cvssV3Severity", "cvssV4Severity"):
+    antal_poster = 0
+    # Hämtar ALLA nya poster och väljer ut de kritiska här. NVD:s eget filter (cvssV3Severity) missar poster
+    # där bara tillverkaren/CNA har angett betyget, vilket är vanligt de första dagarna.
+    for sev in (None,):
         index = 0
-        for _ in range(5):
+        for _ in range(12):
             try:
-                r = requests.get(NVD_API, headers=hdr, timeout=60, params={
-                    "pubStartDate": start, "pubEndDate": slut, sev: "CRITICAL",
+                r = requests.get(NVD_API, headers=hdr, timeout=90, params={
+                    "pubStartDate": start, "pubEndDate": slut,
                     "resultsPerPage": 2000, "startIndex": index})
             except Exception as e:  # noqa: BLE001
                 logga(f"NVD nya: {e}")
@@ -162,6 +165,7 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
                 logga(f"NVD nya: HTTP {r.status_code} ({sev})")
                 break
             data = r.json()
+            antal_poster += len(data.get("vulnerabilities", []))
             for rad in data.get("vulnerabilities", []):
                 cve = rad.get("cve", {})
                 cid = cve.get("id", "")
@@ -206,7 +210,7 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
     lista.sort(key=lambda v: (bool(catalog.matcha(v["vendorProject"], v["product"], v["vulnerabilityName"])),
                               v["dateAdded"]), reverse=True)
     lista = lista[:MAX_ICKE_KEV]
-    logga(f"NVD nya: {len(lista)} kritiska sårbarheter som inte är bekräftat utnyttjade")
+    logga(f"NVD nya: läste {antal_poster} nya poster, {len(funna)} kritiska (CVSS 9,0+) som inte är bekräftat utnyttjade, visar {len(lista)}")
     return lista, {v["cveID"]: posts[v["cveID"]] for v in lista}
 
 
