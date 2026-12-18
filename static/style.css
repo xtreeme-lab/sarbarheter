@@ -310,3 +310,17 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%
 button.stat:hover{border-color:var(--accent)}
 button.stat.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--panel2)}
 button.stat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---- Systemval: snabbval, sök, valda, kategorier ---- */
+.snabb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.snabb .lbl{color:var(--muted);font-size:13px}
+.sys-sok-rad{margin:10px 0}
+#sys-sok{width:100%;max-width:560px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font-size:15px}
+#sys-sok:focus{border-color:var(--accent);outline:none}
+.valda{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;min-height:0}
+.valda .lbl{color:var(--muted);font-size:13px}
+.valdknapp{background:rgba(34,197,94,.14);border:1px solid #22c55e;color:#bbf7d0;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.valdknapp:hover{background:rgba(34,197,94,.28)}
+details.kat{margin:6px 0;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
+.kat-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;padding:6px 0}

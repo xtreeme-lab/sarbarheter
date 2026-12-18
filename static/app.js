@@ -29,21 +29,28 @@
   }
 
   /* ---------- Mitt företag ---------- */
-  var boxar = $$(".mitt input[type=checkbox]");
   var val = {};
+  var SYS = { cat: {}, lev: [] };
+  try { var sd = $("#sys-data"); if (sd) SYS = JSON.parse(sd.textContent); } catch (e) {}
+  var levNamn = {}; (SYS.lev || []).forEach(function (n) { levNamn[n.toLowerCase()] = n; });
+  function snyggtNamn(id) {
+    if (id.indexOf("v:") === 0) { var l = id.slice(2); return levNamn[l] || l; }
+    return (SYS.cat[id] || id).split(" (")[0];
+  }
   function lasVal() {
     var h = (location.hash.match(/system=([^&]*)/) || [])[1];
-    var lista = h !== undefined ? decodeURIComponent(h).split(",") : (hamta("sb_system") || "").split(",");
-    lista.forEach(function (x) { if (x) val[x] = 1; });
+    var rad = h !== undefined ? h : (hamta("sb_system") || "");
+    rad.split(",").forEach(function (x) { if (!x) return; try { x = decodeURIComponent(x); } catch (e) {} if (x) val[x] = 1; });
   }
   function sparaVal() {
-    var l = Object.keys(val);
-    lagra("sb_system", l.join(","));
-    if (history.replaceState && $(".mitt")) history.replaceState(null, "", location.pathname + location.search + (l.length ? "#system=" + l.join(",") : ""));
+    var l = Object.keys(val).map(encodeURIComponent).join(",");
+    lagra("sb_system", l);
+    if (history.replaceState && $(".mitt")) history.replaceState(null, "", location.pathname + location.search + (l ? "#system=" + l : ""));
   }
   function beror(el) {
     var t = (el.getAttribute("data-tags") || "").split(" ");
-    return t.some(function (x) { return x && val[x]; });
+    if (t.some(function (x) { return x && val[x]; })) return true;
+    var lev = el.getAttribute("data-lev"); return !!(lev && val["v:" + lev]);
   }
   var ui = { niva: "alla", age: 30, ar: "", sort: "pub", q: "" };
   function laddaUi() { try { var u = JSON.parse(hamta("sb_ui") || "{}"); for (var k in u) if (k in ui) ui[k] = u[k]; } catch (e) {} }
@@ -115,20 +122,56 @@
   }
   function sparaUi() { lagra("sb_ui", JSON.stringify(ui)); }
 
-  boxar.forEach(function (b) {
-    b.addEventListener("change", function () {
-      if (b.checked) val[b.value] = 1; else delete val[b.value];
-      if (Object.keys(val).length && ui.niva === "alla") { ui.niva = "mina"; synkaKnappar(); sparaUi(); }
-      if (!Object.keys(val).length && ui.niva === "mina") { ui.niva = "alla"; synkaKnappar(); sparaUi(); }
-      sparaVal(); tillampa();
+  function boxar() { return $$(".mitt input[type=checkbox]"); }
+  function ritaValda() {
+    var c = $("#valda"); if (!c) return;
+    c.textContent = "";
+    var ids = Object.keys(val);
+    if (!ids.length) return;
+    var l = document.createElement("span"); l.className = "lbl"; l.textContent = "Era system:"; c.appendChild(l);
+    ids.forEach(function (id) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "valdknapp";
+      b.setAttribute("aria-label", "Ta bort " + snyggtNamn(id));
+      b.textContent = snyggtNamn(id) + " ✕";
+      b.addEventListener("click", function () { satt([id], false); });
+      c.appendChild(b);
     });
+  }
+  function satt(ids, pa) {
+    ids.forEach(function (id) { if (pa) val[id] = 1; else delete val[id]; });
+    var n = Object.keys(val).length;
+    boxar().forEach(function (b) { b.checked = !!val[b.value]; });
+    if (n && ui.niva === "alla") { ui.niva = "mina"; synkaKnappar(); sparaUi(); }
+    if (!n && ui.niva === "mina") { ui.niva = "alla"; synkaKnappar(); sparaUi(); }
+    ritaValda(); sparaVal(); tillampa();
+  }
+  document.addEventListener("change", function (e) {
+    var b = e.target; if (b && b.matches && b.matches(".mitt input[type=checkbox]")) satt([b.value], b.checked);
   });
+  $$(".preset").forEach(function (b) { b.addEventListener("click", function () { satt(b.dataset.ids.split(","), true); }); });
   var rensa = $("#mitt-rensa");
-  if (rensa) rensa.addEventListener("click", function () {
-    val = {}; boxar.forEach(function (b) { b.checked = false; });
-    if (ui.niva === "mina") { ui.niva = "alla"; synkaKnappar(); sparaUi(); }
-    sparaVal(); tillampa();
+  if (rensa) rensa.addEventListener("click", function () { satt(Object.keys(val), false); });
+
+  /* sök bland system och tillverkare */
+  var namnTillId = {}, forslag = [];
+  Object.keys(SYS.cat || {}).forEach(function (id) {
+    [SYS.cat[id], SYS.cat[id].split(" (")[0]].forEach(function (n) { var k = n.toLowerCase(); if (!namnTillId[k]) { namnTillId[k] = id; } });
+    forslag.push(SYS.cat[id]);
   });
+  (SYS.lev || []).forEach(function (n) { var k = n.toLowerCase(); if (!namnTillId[k]) { namnTillId[k] = "v:" + k; forslag.push(n); } });
+  var dl = $("#sys-lista");
+  if (dl) forslag.forEach(function (n) { var o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+  var ssok = $("#sys-sok");
+  function laggTillFranSok(exakt) {
+    var q = ssok.value.trim().toLowerCase(); if (!q) return;
+    var id = namnTillId[q];
+    if (!id && !exakt) { var t = forslag.filter(function (n) { return n.toLowerCase().indexOf(q) === 0; })[0] || forslag.filter(function (n) { return n.toLowerCase().indexOf(q) >= 0; })[0]; if (t) id = namnTillId[t.toLowerCase()]; }
+    if (id) { satt([id], true); ssok.value = ""; }
+  }
+  if (ssok) {
+    ssok.addEventListener("input", function () { if (namnTillId[ssok.value.trim().toLowerCase()]) laggTillFranSok(true); });
+    ssok.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); laggTillFranSok(false); } });
+  }
   var dela = $("#mitt-dela");
   if (dela) dela.addEventListener("click", function () {
     var st = $("#mitt-status"), url = location.href;
@@ -161,8 +204,9 @@
 
   /* ---------- Start ---------- */
   lasVal(); laddaUi();
-  boxar.forEach(function (b) { b.checked = !!val[b.value]; });
-  if (Object.keys(val).length && boxar.length) { var d = $("#mitt-details"); if (d && location.hash.indexOf("system=") > 0) d.open = true; }
+  boxar().forEach(function (b) { b.checked = !!val[b.value]; });
+  ritaValda();
+  if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details"); if (d && location.hash.indexOf("system=") > 0) d.open = true; }
   synkaKnappar(); tillampa();
 
   /* ---------- Live-uppdatering av startsidan ---------- */

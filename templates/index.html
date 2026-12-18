@@ -34,24 +34,34 @@
   <section class="mitt" id="mitt">
     <h2>Vilka system använder ni?</h2>
     <p class="mitt-intro">Välj era system, så visar vi bara det som berör er och markerar det med <span class="badge b-beror" style="display:inline-block">BERÖR DIG</span>.
-      Valen sparas bara i din webbläsare och skickas ingenstans. <span id="mitt-antal" class="mitt-antal"></span></p>
+      Valen sparas bara i din webbläsare och skickas ingenstans.</p>
+    {% set snabb = [('Kontor med Microsoft', 'windows,m365,exchange,msedge,chrome'), ('Webbplats', 'wordpress,php,apache,openssl'), ('Egen server och backup', 'vmware,veeam,synology,linux')] %}
+    {% set namnbyte = {'windows': 'Windows-datorer', 'm365': 'Microsoft 365 och Office', 'exchange': 'Exchange (egen e-postserver)', 'fortinet': 'Fortinet-brandvägg', 'veeam': 'Veeam (backup)', 'synology': 'Synology (NAS)', 'linux': 'Linux-servrar', 'wordpress': 'WordPress-sajt', 'apple': 'Apple (Mac, iPhone)', 'chrome': 'Chrome'} %}
+    <div class="snabb"><span class="lbl">Snabbval:</span>
+      {% for namn, ids in snabb %}<button type="button" class="chip preset" data-ids="{{ ids }}">+ {{ namn }}</button>{% endfor %}
+    </div>
     <div class="pop">
       {% for grupp, rader in grupper %}{% for sid, snamn, _rx in rader %}{% if sid in pop %}
-      <label class="valchip"><input type="checkbox" value="{{ sid }}"><span>{{ snamn.split(' (')[0] }}</span></label>
+      <label class="valchip"><input type="checkbox" value="{{ sid }}"><span>{{ namnbyte.get(sid, snamn.split(' (')[0]) }}</span></label>
       {% endif %}{% endfor %}{% endfor %}
     </div>
+    <div class="sys-sok-rad">
+      <input id="sys-sok" type="search" list="sys-lista" placeholder="Sök annat system eller tillverkare, till exempel Mitel eller Ivanti" autocomplete="off" aria-label="Sök system eller tillverkare">
+      <datalist id="sys-lista"></datalist>
+    </div>
+    <div id="valda" class="valda" aria-live="polite"></div>
     <details id="mitt-details">
-      <summary>Visa alla system</summary>
-      <div class="mitt-grupper">
+      <summary>Bläddra efter kategori</summary>
       {% for grupp, rader in grupper %}
-        <fieldset>
-          <legend>{{ grupp }}</legend>
+        <details class="kat">
+          <summary>{{ grupp }}</summary>
+          <div class="kat-lista">
           {% for sid, snamn, _rx in rader %}{% if sid not in pop %}
-          <label class="val"><input type="checkbox" value="{{ sid }}"> <span>{{ snamn }}</span></label>
+            <label class="val"><input type="checkbox" value="{{ sid }}"> <span>{{ snamn }}</span></label>
           {% endif %}{% endfor %}
-        </fieldset>
+          </div>
+        </details>
       {% endfor %}
-      </div>
     </details>
     <div class="mitt-knappar">
       <button type="button" class="knapp" id="mitt-rensa">Rensa val</button>
@@ -59,6 +69,7 @@
       <span id="mitt-status" role="status" aria-live="polite"></span>
     </div>
     <div id="mitt-sammanfattning" class="mitt-sammanfattning"></div>
+    <script type="application/json" id="sys-data">{{ sysdata|tojson }}</script>
   </section>
 
   <section class="toolbar" id="toolbar" aria-label="Filter">
@@ -111,7 +122,7 @@
       data-utn="{{ 1 if i.kev else 0 }}" data-age="{{ i.dagar_sedan if i.dagar_sedan is not none else 9999 }}" data-year="{{ i.cve_ar }}"
       data-pub="{{ i.pub_sort }}" data-kev="{{ i.date }}"
       data-cvss="{{ i.score if i.score is not none else -1 }}" data-epss="{{ i.epss if i.epss is not none else -1 }}"
-      data-tags="{{ i.taggar|join(' ') }}"
+      data-tags="{{ i.taggar|join(' ') }}" data-lev="{{ i.vendor|lower }}"
       data-search="{{ (i.cve ~ ' ' ~ i.vendor ~ ' ' ~ i.product ~ ' ' ~ i.name ~ ' ' ~ i.taggar_namn|join(' '))|lower }}">
       <details class="post"{{ ' open' if loop.first else '' }}>
         <summary class="rad-sammanfattning">
