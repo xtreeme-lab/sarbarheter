@@ -384,14 +384,19 @@ SAKERHETSSIDOR = {
 }
 
 
+def _info_fran(v):
+    lev = (v.get("vendorProject") or "").strip()
+    return f"Information från {lev}" if lev and lev != "Okänd leverantör" else "Information från tillverkaren"
+
+
 def hjalplankar(v, taggar, lank):
     """Länkar under 'Vad ska jag göra?'. Bara sådant vi kan stå för: märkt tillverkarmeddelande, rättelse, länk på tillverkarens
     egen domän, tillverkarens säkerhetssida för vanliga system, och CERT-SE."""
     ut = []
     lev = re.sub(r"[^a-z0-9]", "", (v.get("vendorProject") or "").lower())
     for namn, url in lank:
-        if namn in ("Tillverkare", "Tillverkarens meddelande"):
-            ut.append(("Tillverkarens meddelande", url))
+        if namn.startswith("Information från"):
+            ut.append((namn, url))
         elif namn == "Rättelse":
             ut.append(("Rättelse (patch)", url))
         elif namn.startswith("Källa") and len(lev) >= 3:
@@ -430,10 +435,10 @@ def lankar(v):
     typ = v.get("_ref_typ") or {}
     for k, (_, url) in enumerate(extra[:3]):
         if v.get("_kev", True):
-            ut.append(("Tillverkare" if k == 0 else f"Källa {k + 1}", url))
+            ut.append((_info_fran(v) if k == 0 else f"Källa {k + 1}", url))
         else:
             t = typ.get(url, "annan")
-            ut.append(("Tillverkarens meddelande" if t == "adv" else "Rättelse" if t == "patch" else f"Källa {k + 1}" if k else "Källa", url))
+            ut.append((_info_fran(v) if t == "adv" else "Rättelse" if t == "patch" else f"Källa {k + 1}" if k else "Källa", url))
     return ut
 
 
