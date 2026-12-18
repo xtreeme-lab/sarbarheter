@@ -146,6 +146,18 @@ def hamta_epss(cves, datum=None):
     return ut
 
 
+def klipp(text, n):
+    """Kortar till högst n tecken vid hel mening eller helt ord, aldrig mitt i ett ord."""
+    text = (text or "").strip()
+    if len(text) <= n:
+        return text
+    bit = text[:n]
+    m = max(bit.rfind(". "), bit.rfind("! "), bit.rfind("? "))
+    if m >= n * 0.5:
+        return bit[:m + 1]
+    return bit[:bit.rfind(" ")].rstrip(" ,;:-") + "…" if " " in bit else bit + "…"
+
+
 def _cpe_vendor_produkt(cve):
     """Plockar leverantör och produkt ur första CPE-raden i NVD-posten (om det finns någon)."""
     for konf in cve.get("configurations", []) or []:
@@ -225,7 +237,7 @@ def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
                 refs = _referenser(cve)   # [(url, typ)]
                 funna[cid] = {
                     "cveID": cid, "vendorProject": lev or "Okänd leverantör", "product": ("" if prod == lev else prod) or "–",
-                    "vulnerabilityName": forsta[:140], "shortDescription": besk[:500],
+                    "vulnerabilityName": klipp(forsta, 140), "shortDescription": klipp(besk, 500),
                     "dateAdded": post["published"], "dueDate": "", "requiredAction": "",
                     "knownRansomwareCampaignUse": "", "notes": " ; ".join(u for u, _ in refs), "_ref_typ": dict(refs), "_kev": False}
                 posts[cid] = post

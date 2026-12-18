@@ -61,6 +61,16 @@ class Formatering(unittest.TestCase):
         self.assertEqual([x["bm"] for x in lista], ["BM26-005"])
 
 
+class Klippning(unittest.TestCase):
+    def test_klipper_aldrig_mitt_i_ord(self):
+        s = ("A flaw lets attackers run code. " * 3) + "It can reach the customer's internal network and more."
+        r = g.klipp(s, 100)
+        self.assertTrue(r.endswith("."), r)
+        r2 = g.klipp("word " * 40, 22)
+        self.assertTrue(r2.endswith("…") and not r2.endswith("wo…"), r2)
+        self.assertEqual(g.klipp("kort", 50), "kort")
+
+
 class Katalogmatchning(unittest.TestCase):
     """Felmatchningar som hittades när katalogen granskades mot hela CISA-listan."""
 
