@@ -5,6 +5,17 @@
 {% block innehall %}
   {% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}
   {% set pop = ['windows', 'm365', 'exchange', 'fortinet', 'cisco', 'paloalto', 'citrix', 'vmware', 'veeam', 'synology', 'linux', 'wordpress', 'chrome', 'apple'] %}
+  {% if certse_bm %}
+  <section class="blixt" aria-label="Blixtmeddelande från CERT-SE">
+    {% for b in certse_bm %}
+    <a class="blixt-rad" href="{{ b.lank }}" target="_blank" rel="noopener">
+      <span class="blixt-etikett">BLIXTMEDDELANDE</span><span class="blixt-fran"> från CERT-SE</span>
+      <span class="blixt-titel">{{ b.bm }} {{ b.titel }}</span>
+      <span class="blixt-dat">{{ b.datum }} ↗</span>
+    </a>
+    {% endfor %}
+  </section>
+  {% endif %}
   <section class="intro">
     <h1>De allvarligaste sårbarheterna <em>just nu</em></h1>
     <p>Sårbarheter som enligt CISA redan utnyttjas av angripare, och nya kritiska sårbarheter som ännu inte bekräftats utnyttjade. Se vad som berör just ert företag och vad ni bör göra.</p>

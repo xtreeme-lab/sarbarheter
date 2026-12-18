@@ -83,6 +83,47 @@ def hamta_kev():
     raise SystemExit("Kunde inte hämta CISA:s lista, avbryter så att den publicerade sidan lämnas orörd.\n  " + "\n  ".join(fel))
 
 
+CERTSE_FLODE = "https://www.cert.se/feed.rss"
+CERTSE_DAGAR = 14     # visa blixtmeddelanden som är högst så här gamla
+
+
+def tolka_certse(xml_text, idag):
+    """Plockar ut blixtmeddelanden (BMåå-nnn) ur CERT-SE:s RSS. Returnerar [{bm, titel, lank, datum}], nyast först.
+    Bara rubrik, datum och länk sparas, ingen text kopieras. Länken måste gå till cert.se."""
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    from urllib.parse import urlparse
+    ut = []
+    root = ET.fromstring(xml_text)
+    for it in root.iter("item"):
+        titel = (it.findtext("title") or "").strip()
+        m = re.match(r"^(BM\d{2}-\d{3})\b[\s:–-]*(.*)$", titel)
+        lank = (it.findtext("link") or "").strip()
+        if not m or urlparse(lank).scheme != "https" or (urlparse(lank).hostname or "") not in ("cert.se", "www.cert.se"):
+            continue
+        try:
+            d = parsedate_to_datetime(it.findtext("pubDate") or "").astimezone(TZ).date()
+        except (TypeError, ValueError):
+            continue
+        if 0 <= (idag - d).days <= CERTSE_DAGAR:
+            ut.append({"bm": m.group(1), "titel": m.group(2).strip() or titel, "lank": lank, "datum": d.isoformat()})
+    ut.sort(key=lambda x: x["datum"], reverse=True)
+    return ut[:2]
+
+
+def hamta_certse(idag):
+    """Hämtar färska blixtmeddelanden från CERT-SE. Misslyckas det visas ingen ruta, bygget påverkas inte."""
+    try:
+        r = requests.get(CERTSE_FLODE, timeout=20, headers=HEADERS)
+        r.raise_for_status()
+        lista = tolka_certse(r.content, idag)
+        logga(f"CERT-SE: {len(lista)} färska blixtmeddelanden")
+        return lista
+    except Exception as e:   # nätfel, trasig XML, ändrat flöde
+        logga("CERT-SE: kunde inte läsa flödet:", type(e).__name__)
+        return []
+
+
 def hamta_epss(cves, datum=None):
     """Returnerar {cve: {"epss", "perc", "datum"}}. Fel ger tomt resultat, inte avbrott."""
     ut = {}
@@ -714,6 +755,7 @@ def main():
         kev, nvd, epss, bas = demo.data(idag)
         arkiv = demo.arkiv(idag)
         kalla = "demo"
+        certse = [{"bm": "BM00-000", "titel": "Exempel på blixtmeddelande (demo)", "lank": "https://www.cert.se/", "datum": idag.isoformat()}]
         urval = urval_av_kev(kev, idag)
         nya, nya_nvd, nya_epss = demo.nya(idag)
         nvd.update(nya_nvd)
@@ -721,6 +763,7 @@ def main():
         urval = urval + nya
     else:
         kev, kalla = hamta_kev()
+        certse = hamta_certse(idag)
         urval = urval_av_kev(kev, idag)
         cves = [v["cveID"] for v in urval]
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -767,7 +810,7 @@ def main():
         "genererad": nu_dt.strftime("%Y-%m-%d %H:%M"), "genererad_dag": idag.isoformat(),
         "genererad_iso": nu_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "bygg_id": nu_dt.strftime("%Y%m%d%H%M"), "ar": idag.year,
-        "arkiv": arkiv, "antal_katalog": len(kev), "saknar_cvss": sum(1 for i in items if i["score"] is None),
+        "arkiv": arkiv, "certse_bm": certse, "antal_katalog": len(kev), "saknar_cvss": sum(1 for i in items if i["score"] is None),
     }
     bygg_sajt(items, ctx, ut, args.demo)
     logga(f"Klart: {len(items)} sårbarheter, {ctx['saknar_cvss']} saknar CVSS ännu, skrivet till {ut}")
