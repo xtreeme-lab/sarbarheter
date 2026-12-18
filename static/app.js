@@ -122,7 +122,7 @@
     var ma = $("#mitt-antal"); if (ma) ma.textContent = harVal ? "· " + Object.keys(val).length + " valda, " + mina + " berör er" : "";
     arkivUppdatera();
     var sam = $("#mitt-sammanfattning");
-    if (sam) sam.textContent = harVal ? (mina ? mina + " av sårbarheterna i listan berör era system. Välj filtret \"Berör mig\" för att bara se dem." : "Inga av sårbarheterna i listan berör era valda system just nu.") : "";
+    if (sam) sam.textContent = harVal ? (mina ? mina + " av sårbarheterna i listan berör era system. Välj filtret \"Berör er\" för att bara se dem." : "Inga av sårbarheterna i listan berör era valda system just nu.") : "";
   }
 
   function synkaKnappar() {
