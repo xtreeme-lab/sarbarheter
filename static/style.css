@@ -413,9 +413,10 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .blixt{margin:0 0 14px}
 .blixt-rad{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 14px;margin-bottom:8px;background:rgba(239,68,68,.12);border:1px solid var(--crit);border-radius:10px;color:var(--text)}
 .blixt-rad:hover{text-decoration:none;background:rgba(239,68,68,.2)}
-.blixt-etikett{background:var(--crit);color:#fff;font-weight:800;font-size:12px;letter-spacing:.6px;padding:3px 8px;border-radius:5px;animation:blixt 1.2s ease-in-out infinite}
+.blixt-etikett{background:var(--crit);color:#fff;font-weight:800;font-size:12px;letter-spacing:.6px;padding:3px 8px;border-radius:5px}
+.blixt-etikett.blinkar{animation:blixt 1.2s ease-in-out infinite}
 .blixt-fran{color:var(--muted);font-size:13px}
 .blixt-titel{font-weight:700;flex:1 1 260px}
 .blixt-dat{color:var(--muted);font-size:13px;white-space:nowrap}
 @keyframes blixt{0%,100%{opacity:1}50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){.blixt-etikett{animation:none}}
+@media (prefers-reduced-motion:reduce){.blixt-etikett.blinkar{animation:none}}

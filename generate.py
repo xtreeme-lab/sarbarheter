@@ -84,7 +84,8 @@ def hamta_kev():
 
 
 CERTSE_FLODE = "https://www.cert.se/feed.rss"
-CERTSE_DAGAR = 14     # visa blixtmeddelanden som är högst så här gamla
+CERTSE_DAGAR = 7      # visa blixtmeddelanden som är högst så här gamla
+CERTSE_BLINK_DAGAR = 3  # blinkar bara de första dagarna
 
 
 def tolka_certse(xml_text, idag):
@@ -106,7 +107,8 @@ def tolka_certse(xml_text, idag):
         except (TypeError, ValueError):
             continue
         if 0 <= (idag - d).days <= CERTSE_DAGAR:
-            ut.append({"bm": m.group(1), "titel": m.group(2).strip() or titel, "lank": lank, "datum": d.isoformat()})
+            ut.append({"bm": m.group(1), "titel": m.group(2).strip() or titel, "lank": lank, "datum": d.isoformat(),
+                       "ny": (idag - d).days <= CERTSE_BLINK_DAGAR})
     ut.sort(key=lambda x: x["datum"], reverse=True)
     return ut[:2]
 
@@ -755,7 +757,7 @@ def main():
         kev, nvd, epss, bas = demo.data(idag)
         arkiv = demo.arkiv(idag)
         kalla = "demo"
-        certse = [{"bm": "BM00-000", "titel": "Exempel på blixtmeddelande (demo)", "lank": "https://www.cert.se/", "datum": idag.isoformat()}]
+        certse = [{"bm": "BM00-000", "titel": "Exempel på blixtmeddelande (demo)", "lank": "https://www.cert.se/", "datum": idag.isoformat(), "ny": True}]
         urval = urval_av_kev(kev, idag)
         nya, nya_nvd, nya_epss = demo.nya(idag)
         nvd.update(nya_nvd)

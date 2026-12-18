@@ -9,7 +9,7 @@
   <section class="blixt" aria-label="Blixtmeddelande från CERT-SE">
     {% for b in certse_bm %}
     <a class="blixt-rad" href="{{ b.lank }}" target="_blank" rel="noopener">
-      <span class="blixt-etikett">BLIXTMEDDELANDE</span><span class="blixt-fran"> från CERT-SE</span>
+      <span class="blixt-etikett{{ ' blinkar' if b.ny else '' }}">BLIXTMEDDELANDE</span><span class="blixt-fran"> från CERT-SE</span>
       <span class="blixt-titel">{{ b.bm }} {{ b.titel }}</span>
       <span class="blixt-dat">{{ b.datum }} ↗</span>
     </a>
