@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block innehall %}
+<article class="text">
+  <p class="brod"><a href="{{ r }}kunskap/">Kunskap</a>{% if s %} › {{ s.titel }}{% endif %}</p>
+  {% if s %}
+  <h1>{{ s.titel }}</h1>
+  <p class="ingress">{{ s.ingress|safe }}</p>
+  {% for rubrik, stycken in s.sektioner %}
+  <h2>{{ rubrik }}</h2>
+  {% for p in stycken %}<p>{{ p|safe }}</p>{% endfor %}
+  {% endfor %}
+  <h2>Läs mer</h2>
+  <ul>
+  {% for k in s.rel %}<li><a href="{{ r }}kunskap/{{ k }}/">{{ kun[k].titel }}</a>: {{ kun[k].kort }}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <h1>Kunskap</h1>
+  <p class="ingress">Korta förklaringar av begreppen på sidan, på svenska.</p>
+  <ul>
+  {% for k in kunlista %}<li><a href="{{ r }}kunskap/{{ k.slug }}/">{{ k.titel }}</a>: {{ k.kort }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</article>
+{% endblock %}

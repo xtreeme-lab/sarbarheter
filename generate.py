@@ -748,18 +748,33 @@ def bygg_sajt(items, ctx, ut, demo):
     levraknare = Counter(i["vendor"] for i in items if i["vendor"] not in ("Okänd leverantör", "", "–"))
     sysdata = {"cat": {sid: snamn for _g, rader in catalog.GRUPPER for sid, snamn, _rx in rader},
                "lev": [n for n, _ in levraknare.most_common(400)]}
+    import kunskap
+    def _ld(d):
+        d = {"@context": "https://schema.org", "inLanguage": "sv", **d}
+        return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
     skriv("index.html", "index.html", "", lista=items, hero=items[0] if items else None, stats=stats,
           topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning, ar_lista=ar_lista,
           grupper=catalog.GRUPPER, sysdata=sysdata, sida_titel="De allvarligaste sårbarheterna just nu, i klartext",
           sida_beskrivning="Svensk översikt över bekräftat utnyttjade och nya kritiska sårbarheter. Välj vilka system ni "
                            "använder och se bara det som berör er. Med CVSS, EPSS och länkar till CERT-SE.",
-          kanonisk="/")
+          kanonisk="/",
+          schema=_ld({"@type": "WebSite", "name": "Sårbarheter.se", "url": SITE_URL,
+                      "description": "Svensk översikt över bekräftat utnyttjade och nya kritiska sårbarheter."}))
     for i in items:
         skriv(f"cve/{i['cve']}/index.html", "cve.html", "../../", i=i,
               sida_titel=f"{i['cve']} – {i['vendor']} {i['product']}",
               sida_beskrivning=f"{i['cve']}: {i['name']}. Risknivå {i['niva_text'].lower()}, "
                                f"CVSS {i['score_txt']}, EPSS {i['epss_pct2'] if i['epss_pct2'] is not None else '–'} %.",
               kanonisk=f"/cve/{i['cve']}/")
+    skriv("kunskap/index.html", "kunskap.html", "../", s=None, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
+          sida_titel="Kunskap om sårbarheter", sida_beskrivning="Korta förklaringar på svenska av CVSS, EPSS, CISA:s lista över utnyttjade sårbarheter, ransomware och patchning.",
+          kanonisk="/kunskap/")
+    for ks in kunskap.SIDOR:
+        skriv(f"kunskap/{ks['slug']}/index.html", "kunskap.html", "../../", s=ks, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
+              sida_titel=ks["titel"], sida_beskrivning=ks["beskrivning"], kanonisk=f"/kunskap/{ks['slug']}/",
+              schema=_ld({"@type": "Article", "headline": ks["titel"], "description": ks["beskrivning"],
+                          "mainEntityOfPage": f"{SITE_URL}/kunskap/{ks['slug']}/",
+                          "publisher": {"@type": "Organization", "name": "Sårbarheter.se", "url": SITE_URL}}))
     skriv("om/index.html", "om.html", "../", sida_titel="Om Sårbarheter.se",
           sida_beskrivning="Vad Sårbarheter.se är, var uppgifterna kommer ifrån och hur risknivåerna räknas ut.",
           kanonisk="/om/")
@@ -795,7 +810,7 @@ def bygg_sajt(items, ctx, ut, demo):
 
     # sitemap och robots
     if not demo:
-        urls = ["/", "/om/", "/integritet/"] + [f"/cve/{i['cve']}/" for i in items]
+        urls = ["/", "/om/", "/integritet/", "/kunskap/"] + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
         rader = [f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{idag_txt}</lastmod></url>" for u in urls]
         (ut / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

@@ -71,6 +71,18 @@ class Klippning(unittest.TestCase):
         self.assertEqual(g.klipp("kort", 50), "kort")
 
 
+class Kunskapsbank(unittest.TestCase):
+    def test_lankar_pekar_pa_sidor_som_finns(self):
+        import re
+        import kunskap
+        for s in kunskap.SIDOR:
+            for k in s["rel"]:
+                self.assertIn(k, kunskap.PER_SLUG, (s["slug"], k))
+            text = " ".join(p for _, st in s["sektioner"] for p in st)
+            for m in re.findall(r'href=\"\.\./([a-z-]+)/\"', text):
+                self.assertIn(m, kunskap.PER_SLUG, (s["slug"], m))
+
+
 class Katalogmatchning(unittest.TestCase):
     """Felmatchningar som hittades när katalogen granskades mot hela CISA-listan."""
 

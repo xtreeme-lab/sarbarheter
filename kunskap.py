@@ -1,0 +1,121 @@
+"""Kunskapsbanken: korta förklaringssidor på svenska. Innehållet är vårt eget och skrivs som HTML-textstycken.
+Håll det kort, korrekt och med länk till källan. Ändra här, inte i mallen."""
+
+SIDOR = [
+    {
+        "slug": "cvss",
+        "titel": "Vad är CVSS?",
+        "kort": "Skalan 0–10 för hur allvarlig en sårbarhet är i sig.",
+        "beskrivning": "CVSS är ett betyg från 0 till 10 som beskriver hur allvarlig en sårbarhet är tekniskt. Så läser du det och vad det inte säger.",
+        "ingress": "CVSS (Common Vulnerability Scoring System) är ett betyg från 0 till 10 som beskriver hur allvarlig en sårbarhet är <i>tekniskt</i>.",
+        "sektioner": [
+            ("Skalan", [
+                "Betyget delas in i fyra nivåer: <b>Låg</b> (0,1–3,9), <b>Medel</b> (4,0–6,9), <b>Hög</b> (7,0–8,9) och <b>Kritisk</b> (9,0–10,0).",
+                "Betyget räknas ut från hur sårbarheten kan nås (till exempel över internet utan inloggning), hur svår den är att utnyttja och vad en angripare kan göra med den: läsa, ändra eller stänga ner.",
+            ]),
+            ("Vad CVSS inte säger", [
+                "CVSS säger inget om <b>hur sannolikt det är</b> att någon faktiskt utnyttjar sårbarheten. Många sårbarheter med högt betyg utnyttjas aldrig, och en del med medelbetyg används i verkliga attacker.",
+                "Därför tittar Sårbarheter.se också på om sårbarheten <a href=\"../cisa-kev/\">bekräftats utnyttjad</a> och på <a href=\"../epss/\">EPSS</a>. Se <a href=\"../../om/\">hur risknivån räknas ut</a>.",
+            ]),
+            ("Version och källa", [
+                "Vi visar det betyg som NVD (USA:s nationella sårbarhetsdatabas) anger. Betyget kan sakna eller ändras när analysen uppdateras. Det finns flera versioner av CVSS (till exempel 3.1 och 4.0), och betyg från olika versioner går inte att jämföra rakt av.",
+                "Källa: <a href=\"https://www.first.org/cvss/\" target=\"_blank\" rel=\"noopener noreferrer\">FIRST, CVSS</a>.",
+            ]),
+        ],
+        "rel": ["epss", "cisa-kev", "patcha"],
+    },
+    {
+        "slug": "epss",
+        "titel": "Vad är EPSS?",
+        "kort": "Sannolikheten att en sårbarhet utnyttjas den närmaste månaden.",
+        "beskrivning": "EPSS är en uppskattad sannolikhet att en sårbarhet utnyttjas inom 30 dagar. Så läser du procent och percentil.",
+        "ingress": "EPSS (Exploit Prediction Scoring System) är en statistisk uppskattning av hur sannolikt det är att en sårbarhet utnyttjas av angripare under de kommande 30 dagarna.",
+        "sektioner": [
+            ("Hur du läser det", [
+                "<b>Procent:</b> EPSS på 12 % betyder att modellen uppskattar 12 procents chans att sårbarheten utnyttjas inom 30 dagar. De allra flesta sårbarheter har under 1 %.",
+                "<b>Percentil:</b> visar hur sårbarheten ligger till jämfört med alla andra. Percentil 95 betyder att 95 % av alla sårbarheter har lägre EPSS. Den kan se hög ut även när procenten är låg.",
+            ]),
+            ("Begränsningar", [
+                "EPSS är en <b>uppskattning</b>, inte ett facit. Värdet ändras över tid, och en ny sårbarhet kan ha lågt värde de första dagarna. Om sårbarheten redan <a href=\"../cisa-kev/\">bekräftats utnyttjad</a> väger det tyngre än EPSS.",
+                "EPSS säger inget om hur illa det blir hos just er. Det gör inte heller <a href=\"../cvss/\">CVSS</a>. Använd dem tillsammans.",
+            ]),
+            ("Källa", [
+                "EPSS tas fram av FIRST och uppdateras dagligen. Källa: <a href=\"https://www.first.org/epss/\" target=\"_blank\" rel=\"noopener noreferrer\">FIRST, EPSS</a>.",
+            ]),
+        ],
+        "rel": ["cvss", "cisa-kev", "patcha"],
+    },
+    {
+        "slug": "cisa-kev",
+        "titel": "Vad är CISA:s lista över utnyttjade sårbarheter (KEV)?",
+        "kort": "Listan över sårbarheter som bevisligen används av angripare.",
+        "beskrivning": "CISA KEV är en lista över sårbarheter som bekräftats utnyttjas i verkliga attacker. Vad den betyder, och vad den inte täcker.",
+        "ingress": "KEV (Known Exploited Vulnerabilities) är en lista som den amerikanska myndigheten CISA för över sårbarheter där det finns belägg för att angripare utnyttjar dem i verkliga attacker.",
+        "sektioner": [
+            ("Varför den är viktig", [
+                "En sårbarhet på listan är inte bara teoretiskt farlig. Någon använder den redan. Därför bör sådana sårbarheter åtgärdas först, i första hand på system som är nåbara från internet.",
+                "Amerikanska myndigheter måste åtgärda posterna på listan inom en angiven tid. Listan är offentlig och används över hela världen som ett urval av det som är mest brådskande. Den är inte ett svenskt krav.",
+            ]),
+            ("Vad den inte täcker", [
+                "Listan är <b>inte komplett</b>. En sårbarhet som utnyttjas men inte finns på listan kan fortfarande vara farlig, och nya sårbarheter hamnar där först när CISA fått belägg. Därför visar Sårbarheter.se också nya kritiska sårbarheter som <i>ännu inte</i> bekräftats utnyttjade, tydligt märkta.",
+                "Listan säger inte heller om det berör just era system. Använd <a href=\"../../#mitt\">Ert företag</a> för att se vad som kan gälla er.",
+            ]),
+            ("Datumen", [
+                "På Sårbarheter.se visas datumet då posten lades till på CISA:s lista för sådant som utnyttjas. Sårbarheten kan vara äldre än så. Då märks den \"gammal CVE\".",
+                "Källa: <a href=\"https://www.cisa.gov/known-exploited-vulnerabilities-catalog\" target=\"_blank\" rel=\"noopener noreferrer\">CISA, Known Exploited Vulnerabilities Catalog</a>.",
+            ]),
+        ],
+        "rel": ["ransomware", "patcha", "epss"],
+    },
+    {
+        "slug": "ransomware",
+        "titel": "Ransomware och sårbarheter",
+        "kort": "Vad märkningen RANSOMWARE betyder och vad du gör.",
+        "beskrivning": "Märkningen RANSOMWARE betyder att CISA känner till att sårbarheten använts i ransomware-kampanjer. Vad du bör göra.",
+        "ingress": "Ransomware är skadlig kod som krypterar företagets filer och krävs på pengar för att låsas upp. Angripare kommer ofta in genom sårbarheter i system som är nåbara från internet.",
+        "sektioner": [
+            ("Vad märkningen betyder", [
+                "RANSOMWARE på ett kort betyder att CISA anger att sårbarheten <b>är känd för att ha använts i ransomware-kampanjer</b>. Fältet är satt av CISA och kan ändras över tid. Saknas märkningen betyder det inte att sårbarheten är ofarlig, bara att CISA inte angett något.",
+                "Sårbarheter med ransomware-koppling ger extra poäng i vår risknivå.",
+            ]),
+            ("Det här gör du", [
+                "Uppdatera eller stäng av det berörda systemet så snart som möjligt, se <a href=\"../patcha/\">hur du patchar</a>.",
+                "Kontrollera att ni har <b>säkerhetskopior som inte nås från vanliga nätverket</b> och att ni har prövat att återställa från dem.",
+                "Ha inloggning med tvåfaktor på fjärråtkomst och e-post, och begränsa vilka som är administratörer.",
+                "Om ni misstänker intrång: koppla bort berörda datorer från nätet och kontakta er IT-leverantör. Se CERT-SE:s sida för vägledning och rapportering.",
+            ]),
+            ("Källor", [
+                "<a href=\"https://www.cert.se/\" target=\"_blank\" rel=\"noopener noreferrer\">CERT-SE</a> och <a href=\"https://www.cisa.gov/stopransomware\" target=\"_blank\" rel=\"noopener noreferrer\">CISA, #StopRansomware</a>.",
+            ]),
+        ],
+        "rel": ["cisa-kev", "patcha", "cvss"],
+    },
+    {
+        "slug": "patcha",
+        "titel": "Så patchar ett litet företag, i rätt ordning",
+        "kort": "En enkel arbetsordning när en kritisk sårbarhet dyker upp.",
+        "beskrivning": "En enkel arbetsordning för små företag: ta reda på vad ni har, börja med det som utnyttjas och är nåbart från internet, och kontrollera efteråt.",
+        "ingress": "Du behöver inte åtgärda allt på en gång. Det viktiga är att göra det rätta först.",
+        "sektioner": [
+            ("1. Ta reda på vad ni har", [
+                "Skriv en enkel lista: brandvägg och VPN, e-postserver, webbplats, fjärråtkomst, servrar, datorer och backup. Du kan inte rätta det du inte vet att du har. Använd <a href=\"../../#mitt\">Ert företag</a> för att se vad som berör er.",
+            ]),
+            ("2. Ta det som utnyttjas och är nåbart från internet först", [
+                "Börja med sårbarheter som <a href=\"../cisa-kev/\">bekräftats utnyttjade</a> i system som kan nås utifrån, som brandväggar, VPN, e-post och fjärråtkomst. Därefter nya kritiska sårbarheter i samma typ av system. Sist sådant som bara finns på interna datorer.",
+            ]),
+            ("3. Uppdatera eller begränsa", [
+                "Installera tillverkarens uppdatering. Finns ingen ännu, följ tillverkarens tillfälliga råd: stäng av funktionen, begränsa åtkomsten från internet eller sätt upp en regel som blockerar. Finns ingen åtgärd alls och produkten inte längre får stöd: byt ut den eller ta bort den från internet.",
+                "Testa gärna uppdateringen på ett mindre system först om ni har ett, men dröj inte med sådant som utnyttjas redan.",
+            ]),
+            ("4. Kontrollera efteråt", [
+                "Kontrollera att versionen verkligen är uppdaterad. Titta i loggarna efter ovanliga inloggningar eller nya användare, särskilt från tiden innan ni uppdaterade. Utnyttjades sårbarheten redan hos er är en uppdatering inte nog.",
+            ]),
+            ("5. Gör det till en rutin", [
+                "Sätt av en fast stund varje vecka. Slå på automatiska uppdateringar där det går och prenumerera på <a href=\"../../om/#floden\">flödet</a> eller följ CERT-SE:s meddelanden. Den här sidan är allmän vägledning. Följ alltid tillverkarens egna anvisningar.",
+            ]),
+        ],
+        "rel": ["cisa-kev", "ransomware", "cvss"],
+    },
+]
+
+PER_SLUG = {s["slug"]: s for s in SIDOR}

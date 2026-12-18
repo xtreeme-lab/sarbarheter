@@ -435,3 +435,5 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .mitt-forst-not{color:var(--muted)}
 .mitt-hant{margin:0 0 8px;padding-left:20px}
 .mitt-not{font-size:13px;color:var(--muted)}
+
+.text .ingress{font-size:17px;color:var(--text)}

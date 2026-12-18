@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titel %}{{ sida_titel }} | Sårbarheter.se{% endblock %}</title>
 <meta name="description" content="{{ sida_beskrivning }}">
+{% if schema %}<script type="application/ld+json">{{ schema|safe }}</script>{% endif %}
 <link rel="canonical" href="{{ site_url }}{{ kanonisk }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sårbarheter.se">
@@ -27,6 +28,7 @@
     <nav aria-label="Huvudmeny">
       <a href="{{ r or './' }}">Start</a>
       <a href="{{ r or './' }}#mitt">Ert företag</a>
+      <a href="{{ r }}kunskap/">Kunskap</a>
       <a href="{{ r }}om/">Om</a>
       <a href="{{ r }}om/#floden" class="nav-floden">Flöden</a>
       <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE ↗</a>
@@ -61,7 +63,7 @@
       </div>
       <div>
         <b>Mer</b>
-        <p><a href="{{ r }}om/">Om tjänsten</a> · <a href="{{ r }}integritet/">Integritet och cookies</a> ·
+        <p><a href="{{ r }}kunskap/">Kunskap</a> · <a href="{{ r }}om/">Om tjänsten</a> · <a href="{{ r }}integritet/">Integritet och cookies</a> ·
            <a href="{{ r }}om/#floden">Flöden (RSS, CSV, JSON)</a> ·
            {% if vb.pa %}<a href="{{ r }}#veckobrev">Veckobrev</a> ·{% endif %}
            <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a>
