@@ -40,6 +40,7 @@ KEV_URLS = [
     "https://raw.githubusercontent.com/cisagov/kev-data/refs/heads/develop/known_exploited_vulnerabilities.json",
 ]
 NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
+CVE_ORG_API = "https://cveawg.mitre.org/api/cve/"
 EPSS_API = "https://api.first.org/data/v1/epss"
 HEADERS = {"User-Agent": "sarbarheter.se/1.0 (+https://xn--srbarheter-15a.se)"}
 
@@ -114,7 +115,29 @@ def _cpe_vendor_produkt(cve):
     return "", ""
 
 
-def hamta_nvd_nya(idag, kev_ids):
+def _lev_fran_cve_org(cid, lev_cache):
+    """Leverantör och produkt enligt den som rapporterat sårbarheten (CVE.org). Sparas i lev_cache."""
+    if cid in lev_cache:
+        return lev_cache[cid]
+    try:
+        r = requests.get(CVE_ORG_API + cid, headers=HEADERS, timeout=15)
+        if r.status_code != 200:
+            return None                      # försöker igen vid nästa körning
+        for a in (r.json().get("containers", {}).get("cna", {}).get("affected", []) or []):
+            lev, prod = (a.get("vendor") or "").strip(), (a.get("product") or "").strip()
+            if lev.lower() in ("n/a", "unknown", "") and prod.lower() in ("n/a", "unknown", ""):
+                continue
+            lev = "" if lev.lower() in ("n/a", "unknown") else lev
+            prod = "" if prod.lower() in ("n/a", "unknown") else prod
+            lev_cache[cid] = [lev, prod]
+            return lev_cache[cid]
+        lev_cache[cid] = ["", ""]            # finns inte angivet, fråga inte igen
+    except Exception as e:  # noqa: BLE001
+        logga(f"CVE.org {cid}: {e}")
+    return lev_cache.get(cid)
+
+
+def hamta_nvd_nya(idag, kev_ids, lev_cache=None):
     """Nya kritiska sårbarheter (CVSS kritisk) från NVD som ännu inte finns i CISA:s lista.
     Returnerar (lista med KEV-lika poster, {cve: nvd-post}). Fel ger tomma resultat, inte avbrott."""
     hdr = dict(HEADERS)
@@ -123,6 +146,7 @@ def hamta_nvd_nya(idag, kev_ids):
     nu = datetime.now(timezone.utc).replace(tzinfo=None)
     start = (nu - timedelta(days=ICKE_KEV_DAGAR)).strftime("%Y-%m-%dT00:00:00.000")
     slut = nu.strftime("%Y-%m-%dT%H:%M:%S.000")
+    lev_cache = {} if lev_cache is None else lev_cache
     funna, posts = {}, {}
     for sev in ("cvssV3Severity", "cvssV4Severity"):
         index = 0
@@ -161,6 +185,22 @@ def hamta_nvd_nya(idag, kev_ids):
                 break
             time.sleep(NVD_PAUS)
         time.sleep(NVD_PAUS)
+    # NVD hinner ofta inte koppla en ny sårbarhet till en produkt: fråga då CVE.org (max 150 per körning)
+    saknar = sorted((v for v in funna.values() if v["vendorProject"] == "Okänd leverantör"),
+                    key=lambda v: v["dateAdded"], reverse=True)
+    hamtade = 0
+    for v in saknar:
+        if v["cveID"] not in lev_cache:
+            if hamtade >= 150:
+                break
+            hamtade += 1
+            time.sleep(0.2)
+        res = _lev_fran_cve_org(v["cveID"], lev_cache)
+        if res and (res[0] or res[1]):
+            v["vendorProject"] = res[0] or "Okänd leverantör"
+            v["product"] = res[1] or "–"
+            if res[0] and res[1].lower() == res[0].lower():
+                v["product"] = "–"
     lista = list(funna.values())
     # Sådana som berör vanliga system i företag först, därefter nyast
     lista.sort(key=lambda v: (bool(catalog.matcha(v["vendorProject"], v["product"], v["vulnerabilityName"])),
@@ -489,7 +529,17 @@ def main():
                 cache_fil.write_text(json.dumps(nvd, ensure_ascii=False), encoding="utf-8")
         nya = []
         if not args.utan_nvd:
-            nya, nya_nvd = hamta_nvd_nya(idag, {v["cveID"] for v in kev})
+            lev_fil = cache_dir / "leverantorer.json"
+            lev_cache = {}
+            try:
+                lev_cache = json.loads(lev_fil.read_text(encoding="utf-8")) if lev_fil.exists() else {}
+            except (ValueError, OSError):
+                lev_cache = {}
+            nya, nya_nvd = hamta_nvd_nya(idag, {v["cveID"] for v in kev}, lev_cache)
+            try:
+                lev_fil.write_text(json.dumps(lev_cache, ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                pass
             nvd.update(nya_nvd)       # används bara i minnet, de sparas inte i cachen
         urval = urval + nya
         cves = [v["cveID"] for v in urval]

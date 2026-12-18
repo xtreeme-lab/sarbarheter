@@ -117,8 +117,9 @@
         <summary class="rad-sammanfattning">
           <span class="r-niva badge {{ i.niva_klass }}">{{ i.niva_text }}</span>
           <span class="r-main">
-            <span class="r-titel"><b>{{ i.vendor }}</b> <span class="product">{{ i.product }}</span></span>
-            <span class="r-under"><span class="r-cve">{{ i.cve }}</span> · {{ i.name }}</span>
+            {% if i.vendor == "Okänd leverantör" %}<span class="r-titel"><b>{{ i.name }}</b></span>
+            <span class="r-under"><span class="r-cve">{{ i.cve }}</span> · leverantör ej angiven ännu</span>{% else %}<span class="r-titel"><b>{{ i.vendor }}</b>{% if i.product and i.product != "–" %} <span class="product">{{ i.product }}</span>{% endif %}</span>
+            <span class="r-under"><span class="r-cve">{{ i.cve }}</span> · {{ i.name }}</span>{% endif %}
             <span class="r-badges">{{ badges(i, false) }}</span>
           </span>
           <span class="r-cvss" style="color:{{ i.sev_farg }}" title="CVSS-betyg">{{ i.score_txt }}</span>
