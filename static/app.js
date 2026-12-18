@@ -216,6 +216,7 @@
       return a.dataset.pub < b.dataset.pub ? 1 : a.dataset.pub > b.dataset.pub ? -1 : 0;
     }).slice(0, 3);
     sam.appendChild(el("h4", "Gör detta först", "mitt-rubrik"));
+    sam.appendChild(el("p", "Föreslagen ordning att ta tag i dem: utnyttjade först, därefter högst risknivå, därefter senast tillagd. Klicka för att öppna posten.", "mitt-not"));
     var ol = el("ol", "", "mitt-forst");
     forst.forEach(function (c) {
       var li = el("li");
@@ -228,7 +229,11 @@
         if (m) { var d = m.querySelector(".post"); if (d) d.open = true; m.scrollIntoView({ behavior: "smooth", block: "start" }); }
       });
       li.appendChild(a);
-      var niv = c.querySelector(".r-niva"); var tx = " · " + (niv ? niv.textContent.trim().toLowerCase() : "") + (c.dataset.utn === "1" ? ", utnyttjas redan" : ", ej bekräftat utnyttjad");
+      var niv = c.querySelector(".r-niva");
+      var dd = c.dataset.utn === "1" ? c.dataset.kev : c.dataset.pub;
+      var dm = (dd || "").split("-"), MN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+      var dtxt = dm.length === 3 ? (c.dataset.utn === "1" ? "tillagd i CISA:s lista " : "publicerad ") + (+dm[2]) + " " + MN[+dm[1] - 1] : "";
+      var tx = " · " + c.id.slice(2) + " · " + (niv ? niv.textContent.trim().toLowerCase() : "") + (c.dataset.utn === "1" ? ", utnyttjas redan" : ", ej bekräftat utnyttjad") + (dtxt ? ", " + dtxt : "");
       li.appendChild(el("span", tx, "mitt-forst-not"));
       ol.appendChild(li);
     });
