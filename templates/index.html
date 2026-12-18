@@ -196,6 +196,24 @@
     </section>
   </details>
 
+  {% if vb.pa %}
+  <section class="veckobrev" id="veckobrev" data-api="{{ vb.api }}">
+    <h2>Veckobrev om era system</h2>
+    <p>Gratis mejl på måndagar med kritiska och höga sårbarheter som berör upp till 3 system ni valt. Inget mejl veckor utan nyheter.</p>
+    <form id="vb-form" novalidate>
+      <div id="vb-system" class="vb-system"></div>
+      <label class="vb-fal">E-postadress
+        <input type="email" id="vb-epost" autocomplete="email" inputmode="email" placeholder="namn@foretag.se" required>
+      </label>
+      <input type="text" name="webbplats" id="vb-honung" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+      <label class="vb-kryss"><input type="checkbox" id="vb-pro"> Meddela mig när direktvarning och flera mottagare finns (kan bli en betaltjänst)</label>
+      <button type="submit" class="knapp" id="vb-knapp">Anmäl mig</button>
+      <p class="liten">Du får först ett mejl där du bekräftar. Varje brev har en avsluta-länk. Se <a href="{{ r }}integritet/">Integritet</a>.</p>
+      <p id="vb-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  {% endif %}
+
   <section class="forklaring">
     <h2>Så läser du nivåerna</h2>
     <p>Alla sårbarheter märkta <b>Utnyttjas</b> används redan i verkligheten, annars skulle de inte finnas i CISA:s lista. <b>Risknivån</b> visar hur bråttom det är i förhållande till de andra.

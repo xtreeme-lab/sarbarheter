@@ -433,7 +433,15 @@ def json_vardering(i):
     return {k: val for k, val in i.items() if k not in ("radar",)}
 
 
+def las_veckobrev():
+    try:
+        return json.loads((HERE / "veckobrev.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {"pa": False, "api": ""}
+
+
 def bygg_sajt(items, ctx, ut, demo):
+    ctx = dict(ctx, vb=las_veckobrev())
     env = Environment(loader=FileSystemLoader(str(HERE / "templates")),
                       autoescape=select_autoescape(["html", "xml"]), trim_blocks=True, lstrip_blocks=True)
 
@@ -475,6 +483,14 @@ def bygg_sajt(items, ctx, ut, demo):
           kanonisk="/om/")
     skriv("integritet/index.html", "integritet.html", "../", sida_titel="Integritet och cookies",
           sida_beskrivning="Hur Sårbarheter.se hanterar personuppgifter och cookies.", kanonisk="/integritet/")
+    if ctx["vb"].get("pa"):
+        sidor = {"tack": ("Kolla din e-post", "Vi har skickat ett mejl med en länk. Klicka på länken för att bekräfta anmälan. Syns inget mejl, titta i skräpposten."),
+                 "bekraftad": ("Anmälan bekräftad", "Tack! Du får ett veckobrev på måndagar när något kritiskt eller högt berör de system du valt. Inget mejl skickas veckor utan nyheter."),
+                 "avslutad": ("Prenumerationen är avslutad", "Din e-postadress är borttagen från veckobrevet."),
+                 "ogiltig": ("Länken fungerar inte", "Länken har gått ut eller har redan använts. Anmäl dig igen från startsidan om du vill ha veckobrevet.")}
+        for nyckel, (rubrik, text) in sidor.items():
+            skriv(f"veckobrev/{nyckel}/index.html", "veckobrev.html", "../../", sida_titel=rubrik, sida_beskrivning=rubrik,
+                  rubrik=rubrik, text=text, kanonisk=f"/veckobrev/{nyckel}/", noindex=True)
     skriv("404.html", "404.html", "/", sida_titel="Sidan finns inte", sida_beskrivning="Sidan hittades inte.", kanonisk="/")
 
     # Statiska filer

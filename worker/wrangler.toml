@@ -1,0 +1,22 @@
+name = "sarbarheter-api"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Tjänsten nås på api-adressen nedan (Cloudflare skapar DNS-posten själv)
+routes = [{ pattern = "api.xn--srbarheter-15a.se", custom_domain = true }]
+
+[triggers]
+# Veckobrev varje måndag 06:00 UTC (07:00 eller 08:00 svensk tid)
+crons = ["0 6 * * 1"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sarbarheter"
+database_id = "FYLL-I-DATABAS-ID"
+
+[vars]
+SITE_URL = "https://xn--srbarheter-15a.se"
+API_URL = "https://api.xn--srbarheter-15a.se"
+FROM = "Sårbarheter.se <veckobrev@xn--srbarheter-15a.se>"
+# Högsta antal nya anmälningar (bekräftelsemejl) per timme, skydd mot missbruk
+MAX_PER_TIMME = "100"

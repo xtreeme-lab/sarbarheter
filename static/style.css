@@ -374,3 +374,13 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .card.senast{margin-top:14px}
 }
 @media(max-width:700px){ .laget button.stat{width:auto} }
+
+/* Veckobrev */
+.veckobrev{margin:28px 0;padding:18px;border:1px solid var(--line,#2a3350);border-radius:12px;background:var(--panel,rgba(255,255,255,.03));max-width:640px}
+.veckobrev h2{margin:0 0 6px;font-size:1.15rem}
+.vb-system{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vb-system label{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line,#2a3350);border-radius:999px;cursor:pointer}
+.vb-fal{display:block;margin:12px 0}
+.vb-fal input[type=email]{display:block;width:100%;max-width:420px;margin-top:4px;padding:10px;font-size:1rem;border-radius:8px;border:1px solid var(--line,#2a3350);background:transparent;color:inherit}
+.vb-kryss{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:.92rem}
+#vb-status{margin:8px 0 0;font-weight:600}

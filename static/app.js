@@ -43,6 +43,7 @@
     rad.split(",").forEach(function (x) { if (!x) return; try { x = decodeURIComponent(x); } catch (e) {} if (x) val[x] = 1; });
   }
   function sparaVal() {
+    if (window.__vbRita) window.__vbRita();
     var l = Object.keys(val).map(encodeURIComponent).join(",");
     lagra("sb_system", l);
     if (history.replaceState && $(".mitt")) history.replaceState(null, "", location.pathname + location.search + (l ? "#system=" + l : ""));
@@ -242,4 +243,42 @@
     };
     setInterval(function () { if (!document.hidden) ny(); }, 300000);
   }
+
+  /* ---------- Veckobrev ---------- */
+  (function () {
+    var sek = $("#veckobrev"); if (!sek) return;
+    var form = $("#vb-form"), lista = $("#vb-system"), status = $("#vb-status"), MAX = 3, valda = {};
+    function rita() {
+      var ids = Object.keys(val); var behall = {};
+      ids.forEach(function (id) { if (valda[id]) behall[id] = 1; });
+      valda = behall;
+      if (Object.keys(valda).length === 0) ids.slice(0, MAX).forEach(function (id) { valda[id] = 1; });
+      lista.innerHTML = "";
+      if (!ids.length) { lista.innerHTML = '<p class="liten">Välj först vilka system ni använder under <a href="#mitt">Vilka system använder ni?</a> högre upp.</p>'; return; }
+      ids.forEach(function (id) {
+        var l = document.createElement("label"), c = document.createElement("input");
+        c.type = "checkbox"; c.checked = !!valda[id]; c.value = id;
+        c.addEventListener("change", function () {
+          if (c.checked && Object.keys(valda).length >= MAX) { c.checked = false; status.textContent = "Gratis ingår högst " + MAX + " system."; return; }
+          if (c.checked) valda[id] = 1; else delete valda[id]; status.textContent = "";
+        });
+        l.appendChild(c); l.appendChild(document.createTextNode(" " + snyggtNamn(id))); lista.appendChild(l);
+      });
+    }
+    window.__vbRita = rita; rita();
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var epost = $("#vb-epost").value.trim(), sys = Object.keys(valda);
+      if (!sys.length) { status.textContent = "Välj minst ett system."; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(epost)) { status.textContent = "Kontrollera e-postadressen."; return; }
+      var knapp = $("#vb-knapp"); knapp.disabled = true; status.textContent = "Skickar …";
+      fetch(sek.getAttribute("data-api") + "/prenumerera", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: epost, system: sys, pro: $("#vb-pro").checked, webbplats: $("#vb-honung").value })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
+        if (x.ok) { location.href = ROOT + "veckobrev/tack/"; return; }
+        status.textContent = x.j.fel || "Något gick fel."; knapp.disabled = false;
+      }).catch(function () { status.textContent = "Kunde inte nå tjänsten. Försök igen om en stund."; knapp.disabled = false; });
+    });
+  })();
 })();
