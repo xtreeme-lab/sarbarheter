@@ -540,3 +540,5 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .lista-slut-lank{display:inline-block;text-decoration:none}
 .lista-slut .liten{margin:10px 0 0}
 .laget-lank{float:right;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent);text-decoration:none}
+
+.prov-not{margin:0 0 12px;padding:8px 12px;border:1px dashed var(--accent);border-radius:8px;color:var(--text);font-size:13px}

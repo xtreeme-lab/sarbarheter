@@ -80,6 +80,9 @@
     return dagar <= 0 ? "Idag" : dagar === 1 ? "Igår" : dagar <= 7 ? "Senaste veckan" : dagar <= 31 ? "Senaste månaden" : "Äldre";
   }
 
+  /* Provversion: ?prov=nytt lägger det som tillagts i CISA:s lista de senaste dagarna överst i en egen grupp. Påverkar bara den som öppnar adressen. */
+  var PROV = /[?&]prov=nytt(&|$)/.test(location.search), NYTT_DAGAR = 3;
+  function rang(c) { return c.dataset.utn !== "1" ? 2 : (PROV && dagarSedan(c.dataset.kev) <= NYTT_DAGAR ? 0 : 1); }
   var forstaVisningKlar = false;   // det första kortet fälls bara upp automatiskt vid första visningen, inte varje gång listan ändras
   function tillampa() {
     var harVal = Object.keys(val).length > 0;
@@ -109,8 +112,9 @@
     var sorterade = kort.slice().sort(function (a, b) {
       if (ui.sort === "utn") {
         /* två grupper. Utnyttjade: högst risknivå först, därefter senast tillagda i CISA:s lista. Nya kritiska: nyast först, därefter högst EPSS. */
-        if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
-        if (a.dataset.utn === "1") {
+        var ra = rang(a), rb = rang(b);
+        if (ra !== rb) return ra - rb;
+        if (ra < 2) {
           if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
           if (a.dataset.kev !== b.dataset.kev) return a.dataset.kev < b.dataset.kev ? 1 : -1;
           return a.dataset.pub < b.dataset.pub ? 1 : a.dataset.pub > b.dataset.pub ? -1 : 0;
@@ -134,7 +138,7 @@
     sorterade.forEach(function (c) { lista.appendChild(c); c.classList.remove("senast"); });
     var datumnyckel = ui.sort === "pub" ? "pub" : ui.sort === "datum" ? "kev" : null;
     var utnSort = ui.sort === "utn";
-    var KAP = MOBIL ? 3 : 5, antalGrupp = {}, tionde = {};
+    var KAP = MOBIL ? 3 : 5, antalGrupp = {}, tionde = {}, taken = {};
     var filtrerar = !!(ui.q || ui.ar || ui.niva !== "alla");
     $$("#lista .visa-fler").forEach(function (x) { x.remove(); });
     kort.forEach(function (c) { c.classList.remove("kapad"); });
@@ -143,15 +147,17 @@
       if (c.hidden) return;
       if (utnSort) {
         if (forsta) { c.classList.add("senast"); var d2 = c.querySelector(".post"); if (d2 && !c.dataset.sett) { if (!forstaVisningKlar) d2.open = !MOBIL; c.dataset.sett = "1"; } }
-        var gk = c.dataset.utn === "1" ? "utn" : "ej";
-        var g2 = gk === "utn" ? "Utnyttjas just nu" : "Nya kritiska, ej bekräftat utnyttjade";
+        var gk = ["nytt", "utn", "ej"][rang(c)];
+        var g2 = gk === "nytt" ? "Nytt i CISA:s lista, senaste " + NYTT_DAGAR + " dagarna" : gk === "utn" ? (PROV ? "Utnyttjas sedan tidigare" : "Utnyttjas just nu") : "Nya kritiska, ej bekräftat utnyttjade";
         if (g2 !== sistaGrupp) { var h2 = document.createElement("h3"); h2.className = "dag"; h2.textContent = g2;
           var nt = document.createElement("span"); nt.className = "dag-not";
-          nt.textContent = gk === "utn" ? " · högst risknivå först, därefter senast tillagda i CISA:s lista (datum = tillagd)" : " · nyast först (datum = publicerad)";
+          nt.textContent = gk === "nytt" ? " · högst risknivå först (datum = tillagd)" : gk === "utn" ? " · högst risknivå först, därefter senast tillagda i CISA:s lista (datum = tillagd)" : " · nyast först (datum = publicerad)";
           h2.appendChild(nt); lista.insertBefore(h2, c); sistaGrupp = g2; }
+        var tak = gk === "nytt" ? (MOBIL ? 5 : 8) : KAP;
+        taken[gk] = tak;
         antalGrupp[gk] = (antalGrupp[gk] || 0) + 1;
-        if (antalGrupp[gk] === KAP) tionde[gk] = c;
-        if (!filtrerar && antalGrupp[gk] > KAP && !expanderad[gk]) c.classList.add("kapad");
+        if (antalGrupp[gk] === tak) tionde[gk] = c;
+        if (!filtrerar && antalGrupp[gk] > tak && !expanderad[gk]) c.classList.add("kapad");
       }
       if (datumnyckel) {
         if (forsta) { c.classList.add("senast"); var dd = c.querySelector(".post"); if (dd && !c.dataset.sett) { if (!forstaVisningKlar) dd.open = !MOBIL; c.dataset.sett = "1"; } }
@@ -161,8 +167,8 @@
       forsta = false;
     });
     if (utnSort && !filtrerar) {
-      [["utn", "utnyttjade"], ["ej", "nya kritiska"]].forEach(function (g) {
-        var n = (antalGrupp[g[0]] || 0) - KAP;
+      [["nytt", "nya utnyttjade"], ["utn", PROV ? "tidigare utnyttjade" : "utnyttjade"], ["ej", "nya kritiska"]].forEach(function (g) {
+        var n = (antalGrupp[g[0]] || 0) - (taken[g[0]] || KAP);
         if (n > 0 && !expanderad[g[0]] && tionde[g[0]]) {
           var bt = document.createElement("button"); bt.type = "button"; bt.className = "chip visa-fler";
           bt.textContent = "Visa fler " + g[1] + " (" + n + " till)";
@@ -395,6 +401,9 @@
   ritaValda();
   if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details");  }
   if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; rensaMittHash(); }
+  if (PROV && $("#lista")) { var pb = document.createElement("p"); pb.className = "prov-not";
+    pb.textContent = "Provversion av sorteringen: det som lades till i CISA:s lista de senaste " + NYTT_DAGAR + " dagarna ligger överst. Ta bort ?prov=nytt ur adressen för den vanliga sidan.";
+    $("#lista").parentNode.insertBefore(pb, $("#lista")); }
   synkaKnappar(); tillampa(); forstaVisningKlar = true;
 
   /* ---------- Live-uppdatering av startsidan ---------- */
