@@ -54,14 +54,15 @@ SIDOR = [
         "sektioner": [
             ("Varför den är viktig", [
                 "En sårbarhet på listan är inte bara teoretiskt farlig. Någon använder den redan. Därför bör sådana sårbarheter åtgärdas först, i första hand på system som är nåbara från internet.",
-                "Amerikanska myndigheter måste åtgärda posterna på listan inom en angiven tid. Listan är offentlig och används över hela världen som ett urval av det som är mest brådskande. Den är inte ett svenskt krav.",
+                "Amerikanska civila myndigheter måste åtgärda posterna på listan inom en angiven tid, en tidsfrist. Listan är offentlig och används över hela världen som ett urval av det som är mest brådskande. Den är inte ett svenskt krav.",
             ]),
             ("Vad den inte täcker", [
                 "Listan är <b>inte komplett</b>. En sårbarhet som utnyttjas men inte finns på listan kan fortfarande vara farlig, och nya sårbarheter hamnar där först när CISA fått belägg. Därför visar Sårbarheter.se också nya kritiska sårbarheter som <i>ännu inte</i> bekräftats utnyttjade, tydligt märkta.",
                 "Listan säger inte heller om det berör just era system. Använd <a href=\"../../#mitt\">Era system</a> för att se vad som kan gälla er.",
             ]),
-            ("Datumen", [
-                "På Sårbarheter.se visas datumet då posten lades till på CISA:s lista för sådant som utnyttjas. Sårbarheten kan vara äldre än så. Då märks den \"gammal CVE\".",
+            ("Datum och USA-frist", [
+                "På Sårbarheter.se visas datumet då posten lades till på CISA:s lista för sådant som utnyttjas. Sårbarheten kan vara äldre än så. Då märks den med årtalet, till exempel \"CVE 2024\".",
+                "På varje sårbarhet står CISA:s tidsfrist. Den gäller amerikanska myndigheter och är inget krav för svenska företag. Står det \"USA-frist passerad\" har tiden gått ut. Det betyder inte att något har hänt hos er, bara att CISA ansåg att det var brådskande.",
                 "Källa: <a href=\"https://www.cisa.gov/known-exploited-vulnerabilities-catalog\" target=\"_blank\" rel=\"noopener noreferrer\">CISA, Known Exploited Vulnerabilities Catalog</a>.",
             ]),
         ],
@@ -72,33 +73,33 @@ SIDOR = [
         "titel": "Ransomware och sårbarheter",
         "kort": "Vad märkningen RANSOMWARE betyder och vad du gör.",
         "beskrivning": "Märkningen RANSOMWARE betyder att CISA känner till att sårbarheten använts i ransomware-kampanjer. Vad du bör göra.",
-        "ingress": "Ransomware är skadlig kod som krypterar företagets filer och krävs på pengar för att låsas upp. Angripare kommer ofta in genom sårbarheter i system som är nåbara från internet.",
+        "ingress": "Ransomware är skadlig kod som krypterar ett företags filer och sedan kräver pengar för att låsa upp dem. Angripare kommer ofta in genom sårbarheter i system som är nåbara från internet.",
         "sektioner": [
             ("Vad märkningen betyder", [
                 "RANSOMWARE på ett kort betyder att CISA anger att sårbarheten <b>är känd för att ha använts i ransomware-kampanjer</b>. Fältet är satt av CISA och kan ändras över tid. Saknas märkningen betyder det inte att sårbarheten är ofarlig, bara att CISA inte angett något.",
                 "Sårbarheter med ransomware-koppling ger extra poäng i vår risknivå.",
             ]),
-            ("Det här gör du", [
-                "Uppdatera eller stäng av det berörda systemet så snart som möjligt, se <a href=\"../patcha/\">hur du patchar</a>.",
-                "Kontrollera att ni har <b>säkerhetskopior som inte nås från vanliga nätverket</b> och att ni har prövat att återställa från dem.",
+            ("Det här gör ni", [
+                "Uppdatera eller stäng av det berörda systemet så snart som möjligt, se <a href=\"../patcha/\">hur ni patchar</a>.",
+                "Kontrollera att ni har <b>säkerhetskopior som inte nås från vanliga nätverket</b> och att ni har prövat att återställa från dem. Angripare stjäl också ofta uppgifter innan de krypterar och hotar sedan att publicera dem, så backup räcker inte ensam.",
                 "Ha inloggning med tvåfaktor på fjärråtkomst och e-post, och begränsa vilka som är administratörer.",
-                "Om ni misstänker intrång: koppla bort berörda datorer från nätet och kontakta er IT-leverantör. Se CERT-SE:s sida för vägledning och rapportering.",
+                "Om ni misstänker intrång: se <a href=\"../intrang/\">vad ni gör om ni blivit drabbade</a> och CERT-SE:s sida för vägledning och rapportering.",
             ]),
             ("Källor", [
                 "<a href=\"https://www.cert.se/\" target=\"_blank\" rel=\"noopener noreferrer\">CERT-SE</a> och <a href=\"https://www.cisa.gov/stopransomware\" target=\"_blank\" rel=\"noopener noreferrer\">CISA, #StopRansomware</a>.",
             ]),
         ],
-        "rel": ["cisa-kev", "patcha", "cvss"],
+        "rel": ["intrang", "cisa-kev", "patcha", "cvss"],
     },
     {
         "slug": "patcha",
         "titel": "Så patchar ett litet företag, i rätt ordning",
         "kort": "En enkel arbetsordning när en kritisk sårbarhet dyker upp.",
         "beskrivning": "En enkel arbetsordning för små företag: ta reda på vad ni har, börja med det som utnyttjas och är nåbart från internet, och kontrollera efteråt.",
-        "ingress": "Du behöver inte åtgärda allt på en gång. Det viktiga är att göra det rätta först.",
+        "ingress": "Ni behöver inte åtgärda allt på en gång. Det viktiga är att göra det rätta först.",
         "sektioner": [
             ("1. Ta reda på vad ni har", [
-                "Skriv en enkel lista: brandvägg och VPN, e-postserver, webbplats, fjärråtkomst, servrar, datorer och backup. Du kan inte rätta det du inte vet att du har. Använd <a href=\"../../#mitt\">Era system</a> för att se vad som berör er.",
+                "Skriv en enkel lista: brandvägg och VPN, e-postserver, webbplats, fjärråtkomst, servrar, datorer och backup. Ni kan inte rätta det ni inte vet att ni har. Använd <a href=\"../../#mitt\">Era system</a> för att se vad som berör er.",
             ]),
             ("2. Ta det som utnyttjas och är nåbart från internet först", [
                 "Börja med sårbarheter som <a href=\"../cisa-kev/\">bekräftats utnyttjade</a> i system som kan nås utifrån, som brandväggar, VPN, e-post och fjärråtkomst. Därefter nya kritiska sårbarheter i samma typ av system. Sist sådant som bara finns på interna datorer.",
@@ -114,7 +115,7 @@ SIDOR = [
                 "Sätt av en fast stund varje vecka. Slå på automatiska uppdateringar där det går och prenumerera på <a href=\"../../om/#floden\">flödet</a> eller följ CERT-SE:s meddelanden. Den här sidan är allmän vägledning. Följ alltid tillverkarens egna anvisningar.",
             ]),
         ],
-        "rel": ["cisa-kev", "ransomware", "cvss"],
+        "rel": ["ordlista", "intrang", "ransomware", "cisa-kev"],
     },
     {
         "slug": "risknivaer",
@@ -169,7 +170,7 @@ SIDOR = [
         "sektioner": [
             ("Varför det ofta är kritiskt", [
                 "Kan en angripare köra egen kod har hen i praktiken kontroll över systemet: läsa och ändra data, installera skadlig kod eller ta sig vidare i nätverket. Är sårbarheten nåbar utan inloggning är den extra allvarlig.",
-                "Därför får RCE ofta högt <a href=\"../cvss/\">CVSS</a>, och många av de sårbarheter som används i <a href=\"../ransomware/\">ransomware-attacker</a> är just RCE.",
+                "Därför får RCE ofta högt <a href=\"../cvss/\">CVSS</a>, och sårbarheter som används i <a href=\"../ransomware/\">ransomware-attacker</a> är ofta av den här typen.",
             ]),
             ("Vanliga orsaker", [
                 "Fjärrkodkörning uppstår ofta genom injektion (text från användaren blir en del av ett kommando eller en kod som körs), osäker deserialisering eller minnesfel. Se vilka typer som är vanligast på <a href=\"../../statistik/\">statistiksidan</a>.",
@@ -231,6 +232,100 @@ SIDOR = [
             ]),
         ],
         "rel": ["xss", "rce", "patcha"],
+    },
+
+    {
+        "slug": "kom-igang",
+        "titel": "Så använder ni Sårbarheter.se",
+        "kort": "Tre minuter: se vad som berör er och vad ni ska göra.",
+        "beskrivning": "Så använder du Sårbarheter.se: välj era system, läs ett kort, skicka vidare en sammanfattning och följ nyheter utan att besöka sidan.",
+        "ingress": "Sajten visar sårbarheter som angripare redan utnyttjar, och nya kritiska som ännu inte bekräftats utnyttjade. Du behöver ingen IT-kunskap för att komma igång.",
+        "sektioner": [
+            ("1. Se vad som berör er", [
+                "Tryck på <b>Era system</b> i menyn och välj det ni använder, till exempel Windows, Microsoft 365 eller en brandvägg. Snabbvalen längst upp i rutan fyller i en vanlig uppsättning åt er. Sedan markeras det som gäller er med <b>ERA SYSTEM</b>, och ni kan visa bara de sårbarheterna.",
+                "Era val sparas bara i er egen webbläsare och skickas ingenstans.",
+            ]),
+            ("2. Läs en sårbarhet", [
+                "Varje rad har en <b>risknivå</b> (Kritisk, Hög, Medel eller Lägre) och märken som <b>UTNYTTJAS</b> (angripare använder den redan) eller <b>EJ BEKRÄFTAT UTNYTTJAD</b>. Tryck på raden för att öppna den.",
+                "Inne i raden finns en förklaring av vad felet är, varför nivån blev som den blev och ett avsnitt <b>Vad ska jag göra?</b> med enkla steg. Orden förklaras i <a href=\"../ordlista/\">ordlistan</a>.",
+            ]),
+            ("3. Skicka vidare", [
+                "Osäker på vad ni ska göra? Välj era system och tryck på <b>Kopiera lägesbild</b>. Då får ni en färdig sammanfattning att klistra in i ett mejl eller en chatt till den som sköter er IT.",
+            ]),
+            ("4. Följ utan att besöka sidan", [
+                "Det finns flöden (RSS, CSV och JSON) som ni kan koppla till era egna verktyg. Se <a href=\"../../om/#floden\">Om tjänsten</a>. På <a href=\"../../nyheter/\">Nyheter</a> finns rubriker om it-attacker i Sverige och världen, och <a href=\"../../statistik/\">Hotbild och statistik</a> visar hur läget ser ut över tid.",
+            ]),
+            ("Mobilen", [
+                "På mobil är sidan förenklad. Knappen <b>Filter</b> visar fler val, och <b>Förklaringar</b> ovanför listan förklarar de vanligaste orden.",
+            ]),
+        ],
+        "rel": ["ordlista", "patcha", "risknivaer"],
+    },
+    {
+        "slug": "ordlista",
+        "titel": "Ordlista: begrepp om sårbarheter och it-säkerhet",
+        "kort": "Korta förklaringar av CVE, CWE, patch, exploit och fler ord.",
+        "beskrivning": "Ordlista med korta förklaringar på svenska av sårbarhet, CVE, CWE, patch, exploit, ransomware, DDoS, tvåfaktor, CVSS, EPSS och KEV.",
+        "ingress": "Korta förklaringar av orden som används på sajten, utan facktermer där det går.",
+        "sektioner": [
+            ("Om sårbarheter", [
+                "<b>Sårbarhet:</b> en svag punkt i ett program eller en enhet som en angripare kan utnyttja.",
+                "<b>CVE:</b> ett id-nummer, till exempel CVE-2026-12345, som pekar ut en enskild känd sårbarhet så att alla pratar om samma sak. Numren delas ut inom CVE-programmet (se <a href=\"https://www.cve.org/\" target=\"_blank\" rel=\"noopener noreferrer\">cve.org</a>).",
+                "<b>CWE:</b> en typ av fel i programvara, till exempel SQL-injektion. Många olika sårbarheter kan ha samma CWE. Se <a href=\"../xss/\">XSS</a> och <a href=\"../sql-injektion/\">SQL-injektion</a>.",
+                "<b>Patch, uppdatering:</b> tillverkarens rättning som tar bort sårbarheten. Se <a href=\"../patcha/\">hur ni patchar</a>.",
+                "<b>Exploit, utnyttja:</b> en metod eller kod som använder en sårbarhet för att ta sig in eller göra skada.",
+                "<b>Zero-day:</b> en sårbarhet som utnyttjas innan det finns en rättning. Se <a href=\"../zero-day/\">zero-day</a>.",
+                "<b>RCE:</b> fjärrkodkörning, att en angripare kan köra egen kod på ett system utifrån. Se <a href=\"../rce/\">RCE</a>.",
+            ]),
+            ("Om hot", [
+                "<b>Ransomware:</b> skadlig kod som låser företagets filer och kräver pengar. Se <a href=\"../ransomware/\">ransomware</a>.",
+                "<b>DDoS (överbelastningsattack):</b> en enorm mängd trafik som gör en tjänst eller webbplats otillgänglig en stund. Det handlar oftast om att tjänsten stängs ner, inte att data stjäls.",
+                "<b>Nätfiske (phishing):</b> bluffmejl eller sms som lurar någon att lämna lösenord eller öppna en skadlig fil.",
+                "<b>Intrång:</b> när någon obehörig tar sig in i ett system. Se <a href=\"../intrang/\">om ni blivit drabbade</a>.",
+            ]),
+            ("Siffror och listor på sajten", [
+                "<b>CVSS:</b> betyg 0–10 för hur allvarlig en sårbarhet är tekniskt. Se <a href=\"../cvss/\">CVSS</a>.",
+                "<b>EPSS:</b> sannolikheten i procent att en sårbarhet utnyttjas inom 30 dagar. Se <a href=\"../epss/\">EPSS</a>.",
+                "<b>KEV, Utnyttjas:</b> CISA:s lista över sårbarheter som angripare bevisligen använder. Se <a href=\"../cisa-kev/\">KEV</a>.",
+                "<b>Risknivå:</b> sajtens egen sammanfattning, från Kritisk till Lägre. Se <a href=\"../risknivaer/\">hur den räknas</a>.",
+                "<b>NVD:</b> USA:s nationella sårbarhetsdatabas. <b>CISA:</b> USA:s myndighet för cybersäkerhet. <b>CERT-SE:</b> Sveriges nationella centrum för it-incidenter, som ger råd och varningar.",
+            ]),
+            ("Skydd", [
+                "<b>Tvåfaktorsinloggning:</b> ett extra steg utöver lösenordet, till exempel en kod i en app. Då räcker det inte att någon stjäl lösenordet.",
+                "<b>Backup:</b> en kopia av data som ligger skyddad, helst utanför ert vanliga nätverk, och som ni har prövat att återställa från.",
+                "<b>Brandvägg:</b> släpper in och ut rätt trafik mellan ert nätverk och internet. <b>VPN:</b> en krypterad anslutning in till företagets nätverk, till exempel för hemarbete. Båda är ofta nåbara från internet, och därför vanliga mål.",
+            ]),
+        ],
+        "rel": ["kom-igang", "cvss", "epss"],
+    },
+    {
+        "slug": "intrang",
+        "titel": "Vad gör vi om vi har blivit drabbade?",
+        "kort": "Första stegen vid misstänkt intrång eller ransomware.",
+        "beskrivning": "Första stegen på svenska om ett företag misstänker intrång eller ransomware: begränsa, samla fakta, kontakta rätt personer och rapportera.",
+        "ingress": "Misstänker ni att någon har tagit sig in hos er? Gör det här i ordning. Sidan är allmän vägledning och ersätter inte råd från er IT-leverantör eller CERT-SE.",
+        "sektioner": [
+            ("1. Begränsa", [
+                "Koppla bort de misstänkta datorerna från nätverket (dra ut nätverkskabeln eller stäng av wifi). Stäng inte av dem helt om ni kan låta bli, eftersom minnet kan innehålla ledtrådar. Stäng ner åtkomst utifrån, till exempel VPN, om det är oklart hur angriparen kom in.",
+            ]),
+            ("2. Samla fakta och spara bevis", [
+                "Skriv ner vad ni ser, när det började och vilka system som är berörda. Spara loggar, felmeddelanden och eventuella krav som skickats. Ta skärmbilder. Rensa inget som kan behövas senare.",
+            ]),
+            ("3. Kontakta rätt personer", [
+                "Ring er IT-leverantör eller driftpartner direkt. Informera ledningen. Har ni en cyberförsäkring, hör av er till försäkringsbolaget tidigt, eftersom de ofta har en jourlinje och egna krav.",
+                "Läs <a href=\"https://www.cert.se/\" target=\"_blank\" rel=\"noopener noreferrer\">CERT-SE</a> för vägledning och rapportering av it-incidenter.",
+            ]),
+            ("4. Rapportering och krav", [
+                "Har personuppgifter hamnat hos någon obehörig kan ni vara skyldiga att anmäla det till IMY, vanligen inom 72 timmar efter att ni upptäckt det (enligt dataskyddsförordningen). Se <a href=\"https://www.imy.se/\" target=\"_blank\" rel=\"noopener noreferrer\">IMY</a>.",
+                "Verksamheter som omfattas av särskilda säkerhetskrav, till exempel inom samhällsviktiga tjänster, kan ha egna rapporteringsskyldigheter. Kontrollera vad som gäller er.",
+                "Överväg en polisanmälan, särskilt vid utpressning.",
+            ]),
+            ("5. Återställ och lär", [
+                "Återställ från backup som ni vet är ren, ändra lösenord från en enhet som inte är berörd och slå på tvåfaktor. Ta reda på hur angriparen kom in, ofta via en <a href=\"../patcha/\">sårbarhet som inte åtgärdats</a>, och täpp till det innan ni går tillbaka till normal drift.",
+                "Betala inte utan att först ha pratat med era rådgivare. Det finns ingen garanti att ni får tillbaka datan, och det kan göra er till ett nytt mål.",
+            ]),
+        ],
+        "rel": ["ransomware", "patcha", "ordlista"],
     },
 ]
 

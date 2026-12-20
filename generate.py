@@ -870,9 +870,9 @@ def bygg_sajt(items, ctx, ut, demo):
           sida_beskrivning="Hur Sårbarheter.se hanterar personuppgifter och cookies.", kanonisk="/integritet/")
     if ctx["vb"].get("pa"):
         sidor = {"tack": ("Kolla din e-post", "Vi har skickat ett mejl med en länk. Klicka på länken för att bekräfta anmälan. Syns inget mejl, titta i skräpposten."),
-                 "bekraftad": ("Anmälan bekräftad", "Tack! Du får ett veckobrev på måndagar när något kritiskt eller högt berör de system du valt. Inget mejl skickas veckor utan nyheter."),
+                 "bekraftad": ("Anmälan bekräftad", "Tack! Ni får ett veckobrev på måndagar när något kritiskt eller högt berör de system du valt. Inget mejl skickas veckor utan nyheter."),
                  "avslutad": ("Prenumerationen är avslutad", "Din e-postadress är borttagen från veckobrevet."),
-                 "ogiltig": ("Länken fungerar inte", "Länken har gått ut eller har redan använts. Anmäl dig igen från startsidan om du vill ha veckobrevet.")}
+                 "ogiltig": ("Länken fungerar inte", "Länken har gått ut eller har redan använts. Anmäl er igen från startsidan om du vill ha veckobrevet.")}
         for nyckel, (rubrik, text) in sidor.items():
             skriv(f"veckobrev/{nyckel}/index.html", "veckobrev.html", "../../", sida_titel=rubrik, sida_beskrivning=rubrik,
                   rubrik=rubrik, text=text, kanonisk=f"/veckobrev/{nyckel}/", noindex=True)

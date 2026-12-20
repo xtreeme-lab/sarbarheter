@@ -726,7 +726,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 }
 .filter-knapp{display:none}
 @media(max-width:600px){
-  .filter-knapp{display:inline-flex;align-items:center;margin:8px 0 0}
+  .filter-knapp{display:inline-flex;align-items:center;margin:0 0 8px}
   .toolbar.visa-filter .chips{display:flex}
   .toolbar.visa-filter .fler{display:block}
   .toolbar.visa-filter #fall-alla{display:inline-flex}
@@ -734,7 +734,10 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 @media(max-width:600px){ .siffer-forklaring{display:none} }
 .forklaringar{display:none}
 @media(max-width:600px){
-  .forklaringar{display:block;margin:6px 0 10px;font-size:14px}
-  .forklaringar>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
-  .forklaringar ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;color:#c3cce2}
+  .forklaringar{display:block;margin:8px 0 10px;font-size:14px;border:1px solid #2a3350;border-radius:10px;background:#141a2c}
+  .forklaringar>summary{cursor:pointer;color:#c3cce2;font-weight:600;padding:9px 12px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .forklaringar>summary::-webkit-details-marker{display:none}
+  .forklaringar>summary::after{content:"▾";color:#8d99b8}
+  .forklaringar[open]>summary::after{content:"▴"}
+  .forklaringar ul{margin:0;padding:0 12px 12px 30px;display:grid;gap:8px;color:#c3cce2}
 }

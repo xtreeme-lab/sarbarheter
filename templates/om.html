@@ -4,12 +4,15 @@
 <article class="text">
   <h1>Om Sårbarheter.se</h1>
   <p>Sårbarheter.se samlar de allvarligaste sårbarheterna: sådana som <b>redan utnyttjas av angripare</b> och nya kritiska sårbarheter som <b>ännu inte bekräftats utnyttjade</b>. Allt förklaras på svenska.
-     Målet är att ett litet företag snabbt ska kunna se vad som berör just dem och vad de bör göra.</p>
+     Målet är att ett litet företag snabbt ska kunna se vad som berör just dem och vad de bör göra. Ny här? Läs <a href="{{ r }}kunskap/kom-igang/">Så använder ni Sårbarheter.se</a>.</p>
   <h2>Var kommer uppgifterna ifrån?</h2>
   <ul>
     <li><b>CISA Known Exploited Vulnerabilities</b> – listan över sårbarheter som bekräftats utnyttjade.</li>
     <li><b>NVD (NIST)</b> – CVSS-betyg, vektor, CWE och publiceringsdatum, samt nya kritiska sårbarheter som ännu inte är bekräftat utnyttjade.</li>
     <li><b>FIRST EPSS</b> – sannolikhet att sårbarheten utnyttjas inom 30 dagar.</li>
+    <li><b>CVE.org</b> – reservkälla för beskrivning och betyg när NVD ännu saknar analys.</li>
+    <li><b>CERT-SE</b> – Sveriges nationella CSIRT, vars meddelanden och rådgivning vi länkar till.</li>
+    <li><b>Nyhetsflöden</b> – på sidan <a href="{{ r }}nyheter/">Nyheter</a> visas bara rubrik, källa och en länk till respektive nyhetssajt. Vi lagrar inga artikeltexter.</li>
   </ul>
   <p>Sidan byggs om automatiskt flera gånger i timmen. Tidpunkten för senaste uppdatering står på startsidan.</p>
   <h2>Så räknas risknivån</h2>
@@ -18,10 +21,10 @@
   <p>Nya kritiska sårbarheter som inte är bekräftat utnyttjade får aldrig nivån Kritisk. De får Hög om CVSS är minst 9,0 eller EPSS minst 50 %, annars Medel eller Lägre.
      Bekräftas de senare som utnyttjade räknas de om.</p>
   <h2>Era system</h2>
-  <p>Funktionen matchar tillverkare och produkter mot de system du väljer. Matchningen är en förenklad hjälp och kan missa eller ta med fel poster.
+  <p>Funktionen matchar tillverkare och produkter mot de system ni väljer. Matchningen är en förenklad hjälp och kan missa eller ta med fel poster.
      Kontrollera alltid mot era egna system.</p>
   <h2 id="floden">Flöden och export</h2>
-  <p>Samma uppgifter som på startsidan finns i maskinläsbar form, gratis, för dig som vill följa dem i egna verktyg:</p>
+  <p>Samma uppgifter som på startsidan finns i maskinläsbar form, gratis, för er som vill följa dem i egna verktyg:</p>
   <ul>
     <li><a href="{{ r }}feed.xml">RSS: alla</a> (utnyttjade och nya kritiska, de senaste 100)</li>
     <li><a href="{{ r }}feed-utnyttjade.xml">RSS: bara bekräftat utnyttjade</a></li>
@@ -29,6 +32,8 @@
     <li><a href="{{ r }}data.json">JSON</a> med alla fält</li>
   </ul>
   <p>Filerna uppdateras ungefär varje halvtimme. Ange gärna Sårbarheter.se som källa om ni återpublicerar innehållet.</p>
+  <h2>Hjälp att förstå orden</h2>
+  <p>Se <a href="{{ r }}kunskap/ordlista/">ordlistan</a> för korta förklaringar, eller <a href="{{ r }}kunskap/intrang/">vad ni gör om ni blivit drabbade</a>.</p>
   <h2>Viktigt</h2>
   <p>Tjänsten är en sammanställning av öppna data och ersätter inte professionell rådgivning. Uppgifterna kan vara försenade eller felaktiga.
      This product uses data from the NVD API but is not endorsed or certified by the NVD.</p>

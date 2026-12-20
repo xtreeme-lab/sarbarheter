@@ -13,7 +13,7 @@
       {{ badges(i) }} <span class="tv-dat">{{ i.date }}</span></li>
   {% endfor %}
   </ul>
-  <h2>Så ska du läsa listan</h2>
+  <h2>Så ska ni läsa listan</h2>
   <p>Listan visar sårbarheter som finns i tillverkarens produkter, inte att tillverkaren har gjort något fel. Alla programvaror har sårbarheter, och det viktiga är att rättningar installeras. Se hur <a href="{{ r }}kunskap/risknivaer/">risknivån räknas ut</a> och vad <a href="{{ r }}kunskap/patcha/">patchning</a> innebär. Läs också <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a> för svenska råd och varningar.</p>
   <p><a href="{{ r }}#system={{ ("v:" ~ t.namn|lower)|urlencode }}">Visa på startsidan</a></p>
   {% else %}

@@ -51,7 +51,7 @@
     </summary>
     <div class="mitt-innehall">
     <p class="mitt-intro">Välj era system, så visar vi bara det som gäller dem och markerar det med <span class="badge b-beror" style="display:inline-block">ERA SYSTEM</span>.
-      Valen sparas bara i din webbläsare och skickas ingenstans.</p>
+      Valen sparas bara i er webbläsare och skickas ingenstans.</p>
     {% set snabb = [('Kontor med Microsoft', 'windows,m365,exchange,msedge,chrome'), ('Webbplats och e-handel', 'wordpress,php,apache,openssl'), ('Svenskt småföretag', 'windows,m365,fortinet,ubiquiti,chrome'), ('Egen server och backup', 'vmware,veeam,synology,linux')] %}
     {% set namnbyte = {'windows': 'Windows-datorer', 'm365': 'Microsoft 365 och Office', 'exchange': 'Exchange (egen e-postserver)', 'fortinet': 'Fortinet-brandvägg', 'veeam': 'Veeam (backup)', 'synology': 'Synology (NAS)', 'linux': 'Linux-servrar', 'wordpress': 'WordPress-sajt', 'apple': 'Apple (Mac, iPhone)', 'chrome': 'Chrome'} %}
     <div class="snabb"><span class="lbl">Snabbval:</span>
@@ -92,8 +92,8 @@
   </section>
 
   <section class="toolbar" id="toolbar" aria-label="Filter">
-    <input id="sok" type="search" placeholder="Sök tillverkare, produkt eller CVE-nummer …" aria-label="Sök">
     <button type="button" class="chip filter-knapp" id="filter-knapp" aria-expanded="false" aria-controls="toolbar">Filter</button>
+    <input id="sok" type="search" placeholder="Sök tillverkare, produkt eller CVE-nummer …" aria-label="Sök">
     <div class="chips" role="group" aria-label="Nivå">
       <button type="button" class="chip on" data-filter="alla">Alla</button>
       <button type="button" class="chip" data-filter="mina" title="Välj först vilka system ni använder">Era system</button>
@@ -201,7 +201,7 @@
   {% endfor %}
   </div>
 
-  <p class="tomt" id="tomt" hidden>Inga sårbarheter matchar dina val. Prova att välja ett längre tidsintervall under <b>Fler val</b>.</p>
+  <p class="tomt" id="tomt" hidden>Inga sårbarheter matchar era val. Prova att välja ett längre tidsintervall under <b>Fler val</b>.</p>
 
   {{ certruta() }}
 
@@ -222,7 +222,7 @@
       <input type="text" name="webbplats" id="vb-honung" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
       <label class="vb-kryss"><input type="checkbox" id="vb-pro"> Meddela mig när direktvarning och flera mottagare finns (kan bli en betaltjänst)</label>
       <button type="submit" class="knapp" id="vb-knapp">Anmäl mig</button>
-      <p class="liten">Du får först ett mejl där du bekräftar. Varje brev har en avsluta-länk. Se <a href="{{ r }}integritet/">Integritet</a>.</p>
+      <p class="liten">Ni får först ett mejl där du bekräftar. Varje brev har en avsluta-länk. Se <a href="{{ r }}integritet/">Integritet</a>.</p>
       <p id="vb-status" role="status" aria-live="polite"></p>
     </form>
   </section>
