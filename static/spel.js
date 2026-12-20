@@ -31,7 +31,7 @@
   ];
 
   var s = { lage: "meny", paus: false, poang: 0, vag: 0, liv: 3, rekord: laddaRekord(), nyttRekord: false, t: 0,
-            fi: [], fdir: 1, fskott: [], skott: null, skold: [], ufo: null, ufoT: 0, fireT: 1, fx: [],
+            fi: [], fdir: 1, stegT: 0.4, anim: 0, fskott: [], skott: null, skold: [], ufo: null, ufoT: 0, fireT: 1, fx: [],
             x: W / 2, mus: null, laddar: 0, oskadd: 0, vantar: 0, banner: "", bannerT: 0, slutT: 0, slutText: "" };
   var tang = { v: false, h: false, e: false }, haller = false;
 
@@ -48,7 +48,7 @@
   }
 
   function nyVag() {
-    s.vag++; s.fi = []; s.fskott = []; s.skott = null; s.fdir = 1; s.ufo = null;
+    s.vag++; s.fi = []; s.fskott = []; s.skott = null; s.fdir = 1; s.ufo = null; s.stegT = 0.5; s.anim = 0;
     var x0 = (W - (KOL - 1) * DX) / 2, y0 = 78 + Math.min(s.vag - 1, 5) * 10, r, k;
     for (r = 0; r < RAD; r++) for (k = 0; k < KOL; k++) s.fi.push({ typ: RADTYP[r], x: x0 + k * DX, y: y0 + r * DY, kol: k });
     byggSkold();
@@ -158,16 +158,22 @@
     s.fireT = slumpa(0.5, 1.2) * Math.max(0.45, 1.2 - s.vag * 0.07);
   }
 
+  /* Ledet rör sig i hack: ett steg i sidled åt gången, tätare ju färre som är kvar. Vid kanten tar det ett steg nedåt. */
+  var STEG = 10;
   function flyttaFormation(dt) {
-    var n = s.fi.length, i, e, min = 1e9, max = -1e9, fart = (38 + s.vag * 6 + (RAD * KOL - n) * 2.6) * s.fdir * dt;
-    for (i = 0; i < n; i++) { s.fi[i].x += fart; }
-    for (i = 0; i < n; i++) { e = s.fi[i]; min = Math.min(min, e.x - TYPER[e.typ].r); max = Math.max(max, e.x + TYPER[e.typ].r); }
-    var over = 0;
-    if (s.fdir > 0 && max >= W - 14) over = (W - 14) - max;
-    else if (s.fdir < 0 && min <= 14) over = 14 - min;
-    if (over !== 0) {                                                      // vid kanten: tillbaka in, ett steg nedåt, byt håll
-      for (i = 0; i < n; i++) { s.fi[i].x += over; s.fi[i].y += 20; }
-      s.fdir = -s.fdir;
+    s.stegT -= dt;
+    while (s.stegT <= 0) {
+      var n = s.fi.length, i, e, min = 1e9, max = -1e9;
+      if (!n) return;
+      s.stegT += (0.055 + n * 0.0037) * Math.max(0.6, 1 - 0.06 * (s.vag - 1));
+      s.anim = 1 - s.anim;
+      for (i = 0; i < n; i++) { e = s.fi[i]; min = Math.min(min, e.x - TYPER[e.typ].r); max = Math.max(max, e.x + TYPER[e.typ].r); }
+      if ((s.fdir > 0 && max + STEG > W - 14) || (s.fdir < 0 && min - STEG < 14)) {
+        for (i = 0; i < n; i++) s.fi[i].y += 20;
+        s.fdir = -s.fdir;
+      } else {
+        for (i = 0; i < n; i++) s.fi[i].x += STEG * s.fdir;
+      }
     }
   }
 
@@ -248,7 +254,7 @@
     ctx.beginPath(); ctx.ellipse(-r * 0.72, -r * 0.1, r * 0.55, r * (0.9 + 0.25 * f), -0.3, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.ellipse(r * 0.72, -r * 0.1, r * 0.55, r * (0.9 + 0.25 * f), 0.3, 0, TAU); ctx.fill();
     ctx.globalAlpha = 1;
-    if (m.typ === "zero") { ctx.shadowColor = "#facc15"; ctx.shadowBlur = 16; }
+    if (m.typ === "zero" && !m.nglod) { ctx.shadowColor = "#facc15"; ctx.shadowBlur = 16; }
     ctx.fillStyle = T.farg;
     ctx.beginPath(); ctx.ellipse(0, r * 0.15, r * 0.62, r * 0.95, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(0, -r * 0.85, r * 0.38, 0, TAU); ctx.fill();
@@ -272,31 +278,60 @@
     if (fyll) ctx.fill(); else ctx.stroke();
   }
 
-  var sc = { typ: "bugg", r: 15, fas: 0, dod: false };
+  /* Retro: figurerna ritas först i mycket låg upplösning och förstoras utan utjämning, så de blir grova pixlar. */
+  var PX = 3, SPR = {}, SPELSPR = null;
+  function pixla(w, h, fn) {
+    var c = document.createElement("canvas"), g, tmp = ctx, d, k;
+    c.width = w; c.height = h; g = c.getContext("2d");
+    ctx = g; g.save(); g.scale(1 / PX, 1 / PX); g.translate(w * PX / 2, h * PX / 2);
+    try { fn(); } finally { g.restore(); ctx = tmp; }
+    try {
+      d = g.getImageData(0, 0, w, h); for (k = 3; k < d.data.length; k += 4) d.data[k] = d.data[k] > 60 ? 255 : 0;
+      g.putImageData(d, 0, 0);
+    } catch (e) { /* utan pixeldata blir figurerna bara lite mjukare */ }
+    return c;
+  }
+  function teckSpelare() {
+    ctx.fillStyle = "#e8edf8"; ctx.fillRect(-3, -22, 6, 14);                // pipa
+    ctx.fillStyle = "#38bdf8"; ritaSkold(16, true);                          // brandvägg
+    ctx.strokeStyle = "#0a0f1e"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(-1, 5); ctx.lineTo(7, -6); ctx.stroke();
+  }
+  function byggSprites() {
+    var typ, f, t = ["bugg", "trojan", "ransom"];
+    for (var i = 0; i < t.length; i++) {
+      typ = t[i]; SPR[typ] = [];
+      for (f = 0; f < 2; f++) (function (typ, f) {
+        SPR[typ][f] = pixla(26, 26, function () {
+          ctx.rotate(Math.PI); ctx.translate(0, -4);
+          ritaBugg(TYPER[typ], { typ: typ, r: TYPER[typ].r, fas: f ? Math.PI / 2 : 0, dod: false, nglod: true });
+        });
+      })(typ, f);
+    }
+    SPR.ufo = [0, 1].map(function (f) {
+      return pixla(26, 26, function () { ctx.rotate(Math.PI / 2); ritaBugg(TYPER.zero, { typ: "zero", r: TYPER.zero.r, fas: f ? Math.PI / 2 : 0, dod: false, nglod: true }); });
+    });
+    SPELSPR = pixla(14, 16, teckSpelare);
+  }
+
+  function ritaSprite(c, x, y) { ctx.drawImage(c, Math.round(x - c.width * PX / 2), Math.round(y - c.height * PX / 2), c.width * PX, c.height * PX); }
   function ritaFiende(e, ufo) {
-    var T = TYPER[e.typ || "zero"];
-    sc.typ = e.typ || "zero"; sc.r = T.r; sc.fas = s.t * 9 + (e.kol || 0) * 0.7;
-    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(ufo ? Math.PI / 2 : Math.PI);   // huvudet pekar framåt, nedåt i ledet
-    ritaBugg(T, sc); ctx.restore();
+    if (!SPR.bugg) return;
+    ritaSprite(ufo ? SPR.ufo[Math.floor(s.t * 6) % 2] : SPR[e.typ][s.anim], e.x, e.y);
   }
 
   function ritaSpelare() {
     if (s.oskadd > 0 && Math.floor(s.t * 12) % 2 === 0) return;
-    ctx.save(); ctx.translate(s.x, SPELARE_Y);
-    ctx.fillStyle = "#e8edf8"; ctx.fillRect(-3, -22, 6, 14);                // pipa
-    ctx.fillStyle = "#38bdf8"; ritaSkold(16, true);                          // brandvägg
-    ctx.strokeStyle = "#0a0f1e"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(-1, 5); ctx.lineTo(7, -6); ctx.stroke();
-    ctx.restore();
+    ritaSprite(SPELSPR, s.x, SPELARE_Y);
   }
 
   function ritaHud() {
-    ctx.textAlign = "left"; ctx.fillStyle = "#e8edf8"; ctx.font = "700 18px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "left"; ctx.fillStyle = "#e8edf8"; ctx.font = "700 18px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText("POÄNG " + s.poang, 16, 28);
     ctx.textAlign = "center"; ctx.fillText("VÅG " + Math.max(1, s.vag), W / 2, 28);
     ctx.textAlign = "right"; ctx.fillStyle = s.nyttRekord ? "#facc15" : "#8c9abb"; ctx.fillText("REKORD " + s.rekord, W - 16, 28);
     var i;
-    ctx.textAlign = "left"; ctx.fillStyle = "#8c9abb"; ctx.font = "600 12px system-ui, sans-serif";
+    ctx.textAlign = "left"; ctx.fillStyle = "#8c9abb"; ctx.font = "600 12px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText("INTEGRITET", W - 200, H - 13);
     for (i = 0; i < 3; i++) {
       ctx.save(); ctx.translate(W - 104 + i * 30, H - 18);
@@ -322,8 +357,17 @@
     }
   }
 
+  var vinjett = null;
+  function ritaSkarm() {                                                   // svaga skanlinjer och mörkare kanter, som en gammal skärm
+    ctx.fillStyle = "rgba(0,0,0,.16)";
+    for (var y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+    if (!vinjett) { vinjett = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.72); vinjett.addColorStop(0, "rgba(0,0,0,0)"); vinjett.addColorStop(1, "rgba(0,0,0,.35)"); }
+    ctx.fillStyle = vinjett; ctx.fillRect(0, 0, W, H);
+  }
+
   function rita() {
     var i;
+    ctx.imageSmoothingEnabled = false;
     ritaBakgrund();
     ctx.fillStyle = "#38bdf8"; ctx.globalAlpha = 0.9;
     for (i = 0; i < s.skold.length; i++) ctx.fillRect(s.skold[i].x + 0.5, s.skold[i].y + 0.5, CELL - 1, CELL - 1);
@@ -335,6 +379,7 @@
     if (s.skott) { ctx.fillStyle = "#facc15"; ctx.shadowColor = "#facc15"; ctx.shadowBlur = 8; ctx.fillRect(s.skott.x - 1.5, s.skott.y - 6, 3, 12); ctx.shadowBlur = 0; }
     if (s.lage !== "meny") ritaSpelare();
     ritaFx(); ritaHud();
+    ritaSkarm();
     if (s.lage === "spel" && s.bannerT > 0) {
       ctx.globalAlpha = Math.min(1, s.bannerT * 2); ctx.fillStyle = "#e8edf8"; ctx.font = "800 44px system-ui, sans-serif"; ctx.textAlign = "center";
       ctx.fillText(s.banner, W / 2, H / 2 + 40); ctx.globalAlpha = 1;
@@ -387,6 +432,7 @@
 
   var minskad = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   storlek();
+  byggSprites();
   byggSkold();
   visaOv("Bug Hunt",
     "Flytta kanonen med piltangenterna eller musen och skjut med mellanslag eller klick. På mobil drar du med fingret, och håller du kvar skjuter du hela tiden. Stoppa buggarna innan de når ned, men se upp: sköldarna skyddar dig och nöts bort av alla träffar." +

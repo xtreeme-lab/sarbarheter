@@ -28,7 +28,31 @@
     </div>
   </section>
   {% if sd %}{% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}{% set d = sd.diagram %}{% set k = sd.karta %}{% set t = sd.trend %}
-  <section class="box stat-bred" aria-labelledby="vk-rubrik">
+  <div class="stat-grid">
+  {% if sd.cwe %}
+  <section class="box stat-bred" aria-labelledby="cwe-rubrik">
+    <h2 class="box-rubrik" id="cwe-rubrik">Vanligaste sårbarhetstyperna</h2>
+    <p class="stat-not">Vilken sorts fel som ligger bakom de utnyttjade sårbarheterna som lagts till i CISA:s lista de senaste 12 månaderna. {{ sd.cwe.med }} av dem har en typ angiven, och en sårbarhet kan ha flera. Klicka på en typ för en förklaring och de senaste exemplen. Typerna kommer från CWE, som underhålls av MITRE.</p>
+    <ol class="cwe-lista">
+      {% for c in sd.cwe.rader %}<li>
+        <details class="cwe-post">
+          <summary>
+            <span class="cwe-rad"><span class="cwe-namn">{{ c.namn }} <span class="cwe-id">{{ c.id }}</span></span><b>{{ c.n }} <small>({{ c.pct }} %)</small></b><span class="r-chev" aria-hidden="true"></span></span>
+            <span class="bar cwe-bar"><span style="width:{{ c.bredd }}%"></span></span>
+          </summary>
+          <div class="cwe-info">
+            {% if c.forklaring %}<p>{{ c.forklaring }}</p>{% endif %}
+            {% if c.exempel %}<p class="cwe-ex-rub">Senaste exemplen</p>
+            <ul class="cwe-ex">{% for e in c.exempel %}<li><a href="{{ e.lank if e.extern else r ~ e.lank }}"{% if e.extern %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ e.cve }}</a> {{ e.vad }} <span class="cwe-dat">{{ e.datum }}</span></li>{% endfor %}</ul>{% endif %}
+            <p><a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">Läs mer om {{ c.id }} hos MITRE</a></p>
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  <section class="box stat-bred{{ ' stat-hel' if not sd.cwe }}" aria-labelledby="vk-rubrik">
     <h2 class="box-rubrik" id="vk-rubrik">Nya utnyttjade sårbarheter per vecka</h2>
     <p class="stat-not">Sårbarheter som CISA lagt till i sin lista, 26 veckor bakåt. Linjen visar genomsnittet för de senaste fyra veckorna. CISA lägger ofta till många på en gång, så enskilda veckor varierar mycket.</p>
     {% if t %}<p class="trend-rad"><b>Senaste fyra veckorna:</b> {{ t.senaste }} nya mot {{ t.fore }} de fyra veckorna före, {% if t.riktning == "lika" %}alltså ungefär lika många.{% elif t.riktning == "fler" %}alltså {{ t.pct }} % fler.{% else %}alltså {{ t.pct }} % färre.{% endif %}</p>{% endif %}
@@ -50,8 +74,7 @@
       {% endfor %}</tbody></table></div>
     </details>
   </section>
-
-  <section class="box stat-bred" aria-labelledby="kt-rubrik">
+  <section class="box stat-bred stat-hel" aria-labelledby="kt-rubrik">
     <h2 class="box-rubrik" id="kt-rubrik">Drabbade tillverkare</h2>
     <p class="stat-not">Tillverkare med utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter var tillverkaren har sitt huvudkontor. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan. Kartdata: Natural Earth.</p>
     <div class="karta-ram">
@@ -70,19 +93,7 @@
       {% endfor %}</tbody></table></div>
     </details>{% endif %}
   </section>
-  {% if sd.cwe %}
-  <section class="box stat-bred" aria-labelledby="cwe-rubrik">
-    <h2 class="box-rubrik" id="cwe-rubrik">Vanligaste sårbarhetstyperna</h2>
-    <p class="stat-not">Vilken sorts fel som ligger bakom de utnyttjade sårbarheterna som lagts till i CISA:s lista de senaste 12 månaderna. {{ sd.cwe.med }} av dem har en typ angiven, och en sårbarhet kan ha flera. Typerna kommer från CWE, som underhålls av MITRE.</p>
-    <ol class="cwe-lista">
-      {% for c in sd.cwe.rader %}<li>
-        <div class="cwe-rad"><span class="cwe-namn">{{ c.namn }} <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.id }}</a></span><b>{{ c.n }} <small>({{ c.pct }} %)</small></b></div>
-        <div class="bar cwe-bar"><div style="width:{{ c.bredd }}%"></div></div>
-      </li>
-      {% endfor %}
-    </ol>
-  </section>
-  {% endif %}
+  </div>
   {% endif %}
   <p>Så räknas nivåerna: <a href="{{ r }}kunskap/risknivaer/">Så räknas risknivån</a>.</p>
 </article>

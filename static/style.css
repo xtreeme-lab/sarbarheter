@@ -618,11 +618,35 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .hd-h1{font-size:26px;margin:0 0 6px}
 .hd-dag:first-of-type{margin-top:8px}
 
+/* Statistiksidan: bredare, två kolumner på stor skärm */
+.text.stat-sida{max-width:none}
+.stat-sida .ingress,.stat-sida .stat-lista{max-width:780px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}
+.stat-grid .stat-bred{margin-bottom:0}
+.stat-grid .stat-hel{grid-column:1/-1}
+@media(max-width:900px){.stat-grid{grid-template-columns:minmax(0,1fr)}}
+.karta-ram .karta-svg{max-height:560px}
+
 /* Vanligaste sårbarhetstyperna */
-.cwe-lista{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
-.cwe-rad{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:14px;margin-bottom:4px}
-.cwe-namn{min-width:0;overflow-wrap:anywhere;color:var(--text)}
-.cwe-namn a{margin-left:6px;font-size:12px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+.cwe-lista{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.cwe-post>summary{list-style:none;cursor:pointer;display:block;padding:8px 8px 9px;border-radius:10px;border:1px solid transparent}
+.cwe-post>summary::-webkit-details-marker{display:none}
+.cwe-post>summary:hover{background:var(--panel2)}
+.cwe-post>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cwe-post[open]>summary{background:var(--panel2);border-color:var(--line)}
+.cwe-rad{display:flex;align-items:baseline;gap:10px;font-size:14px;margin-bottom:5px}
+.cwe-namn{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--text)}
+.cwe-id{margin-left:6px;font-size:12px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
 .cwe-rad b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .cwe-rad small{color:var(--muted);font-weight:400}
-.cwe-bar{height:8px}
+.cwe-rad .r-chev{align-self:center;flex:none}
+.cwe-post[open]>summary .r-chev{transform:rotate(180deg)}
+.cwe-bar{display:block;height:8px}
+.cwe-bar span{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border-radius:6px}
+.cwe-info{padding:10px 10px 12px;font-size:14px;color:#c3cce2}
+.cwe-info p{margin:0 0 8px}
+.cwe-ex-rub{margin-top:4px;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+.cwe-ex{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.cwe-ex li{overflow-wrap:anywhere}
+.cwe-ex a{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.cwe-dat{color:var(--muted);font-size:12.5px;white-space:nowrap;margin-left:4px}

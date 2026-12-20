@@ -48,3 +48,52 @@ NAMN = {
 
 def namn(num):
     return NAMN.get(num, "Övrig typ")
+
+
+FORKLARING = {
+    20: "Programmet litar på indata utan att kontrollera den. Då kan en angripare skicka in något oväntat som får programmet att göra fel.",
+    22: "Angriparen kan ta sig utanför den mapp som programmet ska hålla sig till och läsa eller skriva filer var som helst på systemet.",
+    59: "Programmet följer en genväg eller länk till en annan fil än den som var tänkt, och kan då läsa eller ändra fel filer.",
+    77: "Text från användaren blir en del av ett kommando som körs, så en angripare kan lägga till egna kommandon.",
+    78: "Text från användaren hamnar i ett kommando som körs i operativsystemet, så en angripare kan köra egna kommandon på servern eller enheten.",
+    79: "En angripare får in egen skriptkod på en webbsida som sedan körs i andra besökares webbläsare.",
+    89: "Text från användaren blir en del av en databasfråga, så en angripare kan läsa, ändra eller radera uppgifter i databasen.",
+    94: "En angripare får programmet att köra kod som angriparen själv har skrivit.",
+    119: "Programmet läser eller skriver utanför det minne det fått, vilket kan krascha det eller ge angriparen kontroll.",
+    120: "Programmet kopierar in mer data än som ryms och skriver över minne bredvid.",
+    122: "Som buffertspill, men i den del av minnet som programmet reserverar medan det körs.",
+    125: "Programmet läser minne som det inte borde, vilket kan avslöja hemligheter eller krascha programmet.",
+    190: "En uträkning ger ett tal som är för stort för sitt utrymme, och resultatet blir fel på ett sätt som kan utnyttjas.",
+    200: "Information som borde vara skyddad blir synlig för någon som inte ska se den.",
+    264: "Reglerna för vem som får göra vad är felaktiga eller för svaga.",
+    269: "Programmet ger eller behåller högre behörigheter än det borde, så en angripare kan få mer rättigheter.",
+    284: "Kontrollen av vem som får komma åt en resurs saknas eller fungerar inte som den ska.",
+    287: "Programmet kontrollerar inte ordentligt att användaren är den hen säger sig vara.",
+    288: "Inloggningen går att gå runt genom att ta en annan väg in än den vanliga.",
+    306: "En viktig funktion går att använda utan att man loggat in.",
+    345: "Programmet kontrollerar inte att data verkligen kommer från den avsändare den utger sig för.",
+    352: "En angripare får en inloggad användares webbläsare att skicka ett anrop som användaren aldrig avsett.",
+    362: "Två saker händer samtidigt och ordningen mellan dem kan utnyttjas för att få programmet att göra fel.",
+    399: "Programmet hanterar minne, filer eller andra resurser fel, till exempel genom att aldrig frigöra dem.",
+    415: "Samma minne frigörs två gånger, vilket kan ge angriparen kontroll över minnet.",
+    416: "Programmet fortsätter använda minne som redan lämnats tillbaka, och en angripare kan fylla det med egna data.",
+    427: "Programmet letar efter filer i mappar som en angripare kan styra, och startar då fel program.",
+    434: "Det går att ladda upp en fil som sedan kan köras, till exempel ett skadligt skript.",
+    476: "Programmet försöker använda något som inte finns, vilket oftast kraschar det.",
+    502: "Programmet gör om mottagen data till objekt utan att kontrollera den, och en angripare kan få det att köra kod.",
+    601: "En länk på sajten kan skicka besökaren vidare till en angripares webbplats utan att det syns.",
+    611: "Programmet läser XML som kan peka på filer eller adresser och läcker då innehåll eller gör anrop åt angriparen.",
+    668: "Något som ska vara internt blir nåbart av fler än det borde.",
+    693: "Ett skydd som ska stoppa angrepp fungerar inte som det är tänkt.",
+    787: "Programmet skriver data utanför det minne det fått, vilket ofta ger angriparen kontroll över programmet.",
+    798: "Lösenord eller nycklar ligger fasta i programmet och kan hittas av vem som helst som tittar efter.",
+    843: "Programmet tror att något är en sak men det är en annan, och minnet hanteras då fel.",
+    862: "Programmet kontrollerar inte alls om användaren har rätt att göra det hen gör.",
+    863: "Programmet kontrollerar behörigheten men gör det fel, så fel personer släpps igenom.",
+    918: "Angriparen får servern att göra anrop åt sig, till exempel mot interna system som inte är nåbara utifrån.",
+    1321: "Angriparen kan ändra grundegenskaperna för alla objekt i programmet och på så vis påverka hur det beter sig.",
+}
+
+
+def forklaring(num):
+    return FORKLARING.get(num, "")

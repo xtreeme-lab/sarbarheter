@@ -168,10 +168,11 @@ def landkarta(kev, idag, dagar=365):
             "start_info": chips[0]["info"] if chips else ""}
 
 
-def cwe_topp(kev, idag, dagar=365, antal=8):
+def cwe_topp(kev, idag, dagar=365, antal=8, lokala=None):
     """Vanligaste svaghetstyperna (CWE) bland sårbarheter som lagts till senaste 12 månaderna.
     En sårbarhet kan ha flera typer och räknas då en gång för varje. Procenten är andelen av de sårbarheter som har en typ angiven."""
     r = Counter()
+    ex = defaultdict(list)
     med = 0
     for v in kev:
         try:
@@ -187,15 +188,31 @@ def cwe_topp(kev, idag, dagar=365, antal=8):
         if nummer:
             med += 1
             r.update(nummer)
+            for n in nummer:
+                ex[n].append((d, v))
     if not med:
         return None
     topp = r.most_common(antal)
     stor = topp[0][1]
-    rader = [{"num": n, "id": f"CWE-{n}", "namn": cwenamn.namn(n), "n": c, "pct": round(100 * c / med),
-              "bredd": round(100 * c / stor), "url": f"https://cwe.mitre.org/data/definitions/{n}.html"} for n, c in topp]
+    lokala = lokala or set()
+
+    def exempel(n):
+        ut = []
+        for d, v in sorted(ex[n], key=lambda x: x[0], reverse=True)[:5]:
+            cve = v.get("cveID") or ""
+            lank = f"cve/{cve}/" if cve in lokala else f"https://nvd.nist.gov/vuln/detail/{cve}"
+            ut.append({"cve": cve, "lank": lank, "extern": cve not in lokala,
+                       "vad": " ".join(x for x in (v.get("vendorProject"), v.get("product")) if x),
+                       "datum": f"{d.day} {MAN[d.month - 1]} {d.year}"})
+        return ut
+
+    rader = [{"num": n, "id": f"CWE-{n}", "namn": cwenamn.namn(n), "forklaring": cwenamn.forklaring(n), "n": c,
+              "pct": round(100 * c / med), "bredd": round(100 * c / stor), "exempel": exempel(n),
+              "url": f"https://cwe.mitre.org/data/definitions/{n}.html"} for n, c in topp]
     return {"rader": rader, "med": med}
 
 
-def bygg(kev, idag):
+def bygg(kev, idag, lokala=None):
     v = veckoserie(kev, idag)
-    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag), "cwe": cwe_topp(kev, idag)}
+    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag),
+            "cwe": cwe_topp(kev, idag, lokala=lokala)}

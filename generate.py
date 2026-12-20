@@ -947,7 +947,7 @@ def main():
     }
     try:
         import statdata
-        ctx["sd"] = statdata.bygg(kev, idag)
+        ctx["sd"] = statdata.bygg(kev, idag, lokala={i["cve"] for i in items})
     except Exception as e:      # diagram och karta är extra, ett fel där ska aldrig stoppa bygget
         logga(f"Statistik: diagram och karta hoppades över ({e})")
         ctx["sd"] = None
