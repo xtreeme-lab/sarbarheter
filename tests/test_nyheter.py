@@ -74,7 +74,9 @@ class Sidan(unittest.TestCase):
 
     def test_sidan_och_lank(self):
         html = (self.site / "nyheter" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Händelser i Sverige", html)
+        self.assertIn('>Sverige</h2>', html)
+        self.assertIn('>Världen</h2>', html)
+        self.assertIn("Example: Hospital hit by ransomware", html)
         self.assertIn("Nytt på Sårbarheter.se", html)
         self.assertIn("Computer Sweden", html)
         self.assertIn("inte bekräftade av oss", html)
@@ -96,11 +98,13 @@ class EngelskaKallor(unittest.TestCase):
     <item><title>Hackers breach Stockholm company</title><link>https://evil.example/x</link><pubDate>{d}</pubDate></item>
     </channel></rss>"""
 
-    def test_engelsk_kalla_kraver_sverige_och_ratt_doman(self):
+    def test_engelsk_kalla_delas_i_sverige_och_varlden(self):
         nu = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
         d = "Sun, 20 Dec 2026 08:00:00 GMT"
         r = nyheter.tolka(self.RSS.format(d=d).encode(), "BleepingComputer (engelska)", "bleepingcomputer.com", nu, "en")
-        self.assertEqual([x["titel"] for x in r], ["Swedish municipality hit by ransomware attack"])
+        per = {x["titel"]: x["region"] for x in r}
+        self.assertEqual(per, {"Swedish municipality hit by ransomware attack": "sverige",
+                               "Ransomware gang hits US hospital": "varlden"})   # fel domän och ingen kategori filtreras bort
         self.assertEqual(r[0]["kat"], "Ransomware")
 
     def test_kallor_har_giltig_form(self):
@@ -108,7 +112,7 @@ class EngelskaKallor(unittest.TestCase):
             self.assertGreaterEqual(len(k), 3)
             self.assertTrue(k[2])
             self.assertIn(k[3] if len(k) > 3 else "sv", ("sv", "en"))
-        self.assertGreaterEqual(len(nyheter.KALLOR), 8)
+        self.assertGreaterEqual(len(nyheter.KALLOR), 10)
 
 
 class EgnaNyheter(unittest.TestCase):

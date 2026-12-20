@@ -996,7 +996,7 @@ def main():
     ctx["hd_pa"] = las_handelser()
     import nyheter as _ny
     ctx["egna"] = _ny.egna(HERE / "nyheter_egna.json")
-    ctx["hd"] = {"lista": [], "grupper": [], "ok": 0}
+    ctx["hd"] = {"lista": [], "varlden": [], "grupper": [], "ok": 0}
     if ctx["hd_pa"]:
         try:
             import nyheter
@@ -1005,7 +1005,9 @@ def main():
             else:
                 lista, ok = nyheter.samla(lambda u: _hamta_bytes(u), nu_dt, TZ)
                 logga(f"Händelser: {len(lista)} rubriker från {ok} källor")
-            ctx["hd"] = {"lista": lista, "grupper": nyheter.grupper(lista), "ok": ok}
+            sv = [x for x in lista if x.get("region") != "varlden"]
+            ctx["hd"] = {"lista": sv, "varlden": [x for x in lista if x.get("region") == "varlden"],
+                         "grupper": nyheter.grupper(sv), "ok": ok}
         except Exception as e:
             logga(f"Händelser hoppades över ({type(e).__name__})")
     bygg_sajt(items, ctx, ut, args.demo)

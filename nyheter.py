@@ -20,7 +20,7 @@ MAX_RUBRIKER = 60
 MAX_LANGD = 200
 
 # (visningsnamn, domän som länken måste tillhöra, tänkbara flödesadresser, språk "sv" eller "en")
-# Engelska källor visas bara om rubriken eller ingressen nämner Sverige.
+# Engelska källor hamnar under Världen, utom rubriker som nämner Sverige (de hamnar under Sverige).
 KALLOR = [
     ("Computer Sweden", "computersweden.se",
      ["https://www.computersweden.se/feed/", "https://www.computersweden.se/rss/", "https://computersweden.se/feed/"]),
@@ -38,6 +38,10 @@ KALLOR = [
      ["https://www.bleepingcomputer.com/feed/"], "en"),
     ("The Record (engelska)", "therecord.media",
      ["https://therecord.media/feed", "https://therecord.media/feed/"], "en"),
+    ("The Hacker News (engelska)", "thehackernews.com",
+     ["https://feeds.feedburner.com/TheHackersNews", "https://thehackernews.com/feeds/posts/default"], "en"),
+    ("Krebs on Security (engelska)", "krebsonsecurity.com",
+     ["https://krebsonsecurity.com/feed/"], "en"),
 ]
 
 # Ordning spelar roll: första träffen avgör kategorin.
@@ -51,7 +55,7 @@ KATEGORIER = [
 ]
 _KAT = [(n, re.compile(rx, re.I)) for n, rx in KATEGORIER]
 
-# Engelska källor: samma kategorinamn, men bara om Sverige nämns.
+# Engelska källor: samma kategorinamn. Rubriker som nämner Sverige hamnar under Sverige, övriga under Världen.
 SVERIGE = re.compile(r"\bswed(?:en|ish|es)\b|\bsweden's\b|stockholm|gothenburg|g[öo]teborg|malm[öo]|uppsala", re.I)
 KATEGORIER_EN = [
     ("Ransomware", r"ransomware|ransom demand|extortion"),
@@ -64,9 +68,9 @@ KATEGORIER_EN = [
 _KAT_EN = [(n, re.compile(rx, re.I)) for n, rx in KATEGORIER_EN]
 
 
-def kategori_en(titel, ingress=""):
-    """Som kategori(), men för engelska rubriker. Kräver att Sverige nämns i rubriken eller ingressen."""
-    if not SVERIGE.search(titel or "") and not SVERIGE.search(ingress or ""):
+def kategori_en(titel, ingress="", krav_sverige=False):
+    """Som kategori(), men för engelska rubriker. Med krav_sverige måste Sverige nämnas i rubriken eller ingressen."""
+    if krav_sverige and not SVERIGE.search(titel or "") and not SVERIGE.search(ingress or ""):
         return None
     for text in (titel, ingress):
         for namn, rx in _KAT_EN:
@@ -137,8 +141,9 @@ def tolka(xml_bytes, namn, doman, nu, sprak="sv"):
         if not (0 <= (nu - d).total_seconds() <= DAGAR * 86400 + 3600):
             continue
         kat = (kategori_en if sprak == "en" else kategori)(titel, ingress)
+        region = "sverige" if sprak != "en" or SVERIGE.search(titel) or SVERIGE.search(ingress) else "varlden"
         if kat:
-            ut.append({"titel": titel, "kalla": namn, "lank": lank, "datum": d, "kat": kat})
+            ut.append({"titel": titel, "kalla": namn, "lank": lank, "datum": d, "kat": kat, "region": region})
     return ut
 
 
@@ -163,7 +168,9 @@ def samla(hamta, nu, tz):
             continue
         sett.update(nyckel)
         ut.append(dict(x, datum=x["datum"].astimezone(tz).date().isoformat()))
-    return ut[:MAX_RUBRIKER], ok
+    sv = [x for x in ut if x["region"] == "sverige"][:MAX_RUBRIKER]
+    vl = [x for x in ut if x["region"] == "varlden"][:MAX_RUBRIKER]
+    return sorted(sv + vl, key=lambda x: x["datum"], reverse=True), ok
 
 
 def grupper(lista):
@@ -178,9 +185,11 @@ def demo(idag):
     d = idag.isoformat()
     g = (idag - timedelta(days=1)).isoformat()
     return [
-        {"titel": "Exempel: Företag drabbat av dataintrång (demo)", "kalla": "Computer Sweden", "lank": "https://www.computersweden.se/", "datum": d, "kat": "Dataintrång"},
-        {"titel": "Exempel: Kommun utsatt för ransomware (demo)", "kalla": "DN", "lank": "https://www.dn.se/", "datum": d, "kat": "Ransomware"},
-        {"titel": "Exempel: Tjänsten nere efter DDoS (demo)", "kalla": "Aftonbladet", "lank": "https://www.aftonbladet.se/", "datum": g, "kat": "DDoS"},
+        {"titel": "Exempel: Företag drabbat av dataintrång (demo)", "kalla": "Computer Sweden", "lank": "https://www.computersweden.se/", "datum": d, "kat": "Dataintrång", "region": "sverige"},
+        {"titel": "Exempel: Kommun utsatt för ransomware (demo)", "kalla": "DN", "lank": "https://www.dn.se/", "datum": d, "kat": "Ransomware", "region": "sverige"},
+        {"titel": "Exempel: Tjänsten nere efter DDoS (demo)", "kalla": "Aftonbladet", "lank": "https://www.aftonbladet.se/", "datum": g, "kat": "DDoS", "region": "sverige"},
+        {"titel": "Example: Hospital hit by ransomware (demo)", "kalla": "BleepingComputer (engelska)", "lank": "https://www.bleepingcomputer.com/", "datum": d, "kat": "Ransomware", "region": "varlden"},
+        {"titel": "Example: Zero-day exploited in VPN appliances (demo)", "kalla": "The Record (engelska)", "lank": "https://therecord.media/", "datum": g, "kat": "Sårbarhet", "region": "varlden"},
     ]
 
 
