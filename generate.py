@@ -789,6 +789,9 @@ def bygg_sajt(items, ctx, ut, demo):
     skriv("nya-kritiska/index.html", "nya_kritiska.html", "../", sida_titel="Alla nya kritiska sårbarheter",
           sida_beskrivning="Alla nya kritiska sårbarheter (CVSS 9,0 eller högre) från NVD de senaste två veckorna som inte är bekräftat utnyttjade, med sök och sortering.",
           kanonisk="/nya-kritiska/", noindex=True, stats=stats)
+    skriv("spel/index.html", "spel.html", "../", sida_titel="Bug Hunt",
+          sida_beskrivning="Ett litet spel för en kafferast: skjut buggar och virus, slå ditt rekord.",
+          kanonisk="/spel/", noindex=True)
     skriv("statistik/index.html", "statistik.html", "../", sida_titel="Statistik: utnyttjade sårbarheter",
           sida_beskrivning="Fördelning av risknivåer, vanligaste tillverkare, nya utnyttjade sårbarheter per vecka med trend och var tillverkarna har sitt huvudkontor.",
           kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning)

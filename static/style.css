@@ -582,3 +582,20 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 @media(max-width:600px){
   .vk-svg .axel{font-size:17px}
 }
+
+/* Bug Hunt */
+#spel-ram{position:relative;max-width:900px;margin:14px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1224}
+#spel{display:block;width:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;outline:none}
+#spel:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+#spel-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(10,15,30,.86)}
+#spel-ov[hidden]{display:none}
+#spel-ov h2{margin:0;font-size:28px}
+#spel-ov p{max-width:520px;margin:0;color:var(--text);font-size:15px;line-height:1.5}
+.spel-knapp{background:var(--accent);color:#06101f;border:0;border-radius:10px;padding:10px 26px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.spel-knapp:hover{filter:brightness(1.1)}
+.spel-lista{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:6px}
+.spel-lista li{display:flex;align-items:center;gap:10px}
+.spel-lista i{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
+.spel-lista i.spel-sk{background:#38bdf8;border-radius:3px 3px 50% 50%}
+@media(max-width:600px){#spel-ov{gap:8px;padding:12px}#spel-ov h2{font-size:22px}#spel-ov p{font-size:13px}}
+.rast{margin:10px 0 0}
