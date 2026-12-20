@@ -126,6 +126,12 @@ def hamta_certse(idag):
         return []
 
 
+def _hamta_bytes(url):
+    r = requests.get(url, timeout=20, headers=HEADERS)
+    r.raise_for_status()
+    return r.content
+
+
 def hamta_epss(cves, datum=None):
     """Returnerar {cve: {"epss", "perc", "datum"}}. Fel ger tomt resultat, inte avbrott."""
     ut = {}
@@ -734,6 +740,13 @@ def las_veckobrev():
         return {"pa": False, "api": ""}
 
 
+def las_handelser():
+    try:
+        return bool(json.loads((HERE / "handelser.json").read_text(encoding="utf-8")).get("pa"))
+    except Exception:
+        return False
+
+
 def bygg_sajt(items, ctx, ut, demo):
     try:
         an = json.loads((HERE / "analys.json").read_text(encoding="utf-8"))
@@ -792,8 +805,13 @@ def bygg_sajt(items, ctx, ut, demo):
     skriv("spel/index.html", "spel.html", "../", sida_titel="Bug Hunt",
           sida_beskrivning="Ett litet spel för en kafferast: skjut buggar och virus, slå ditt rekord.",
           kanonisk="/spel/", noindex=True)
+    if ctx.get("hd_pa"):
+        skriv("handelser/index.html", "handelser.html", "../", sida_titel="Händelser i Sverige: it-attacker och dataintrång",
+              sida_beskrivning="Rubriker om dataintrång, ransomware och it-incidenter från svenska medier, med länk till originalet. "
+                               "Vi visar bara rubrik, källa och datum.",
+              kanonisk="/handelser/")
     skriv("statistik/index.html", "statistik.html", "../", sida_titel="Statistik: utnyttjade sårbarheter",
-          sida_beskrivning="Fördelning av risknivåer, vanligaste tillverkare, nya utnyttjade sårbarheter per vecka med trend och var tillverkarna har sitt huvudkontor.",
+          sida_beskrivning="Fördelning av risknivåer, vanligaste tillverkare, nya utnyttjade sårbarheter per vecka med trend och drabbade tillverkare på karta.",
           kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning)
     skriv("kunskap/index.html", "kunskap.html", "../", s=None, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
           sida_titel="Kunskap om sårbarheter", sida_beskrivning="Korta förklaringar på svenska av CVSS, EPSS, CISA:s lista över utnyttjade sårbarheter, ransomware och patchning.",
@@ -839,7 +857,7 @@ def bygg_sajt(items, ctx, ut, demo):
 
     # sitemap och robots
     if not demo:
-        urls = ["/", "/om/", "/integritet/", "/kunskap/", "/statistik/"] + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
+        urls = ["/", "/om/", "/integritet/", "/kunskap/", "/statistik/"] + (["/handelser/"] if ctx.get("hd_pa") else []) + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
         rader = [f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{idag_txt}</lastmod></url>" for u in urls]
         (ut / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -933,6 +951,20 @@ def main():
     except Exception as e:      # diagram och karta är extra, ett fel där ska aldrig stoppa bygget
         logga(f"Statistik: diagram och karta hoppades över ({e})")
         ctx["sd"] = None
+    # Händelser i Sverige: rubriker från svenska medier. Fel ger tom lista, aldrig avbrutet bygge.
+    ctx["hd_pa"] = las_handelser()
+    ctx["hd"] = {"lista": [], "grupper": [], "ok": 0}
+    if ctx["hd_pa"]:
+        try:
+            import nyheter
+            if args.demo:
+                lista, ok = nyheter.demo(idag), 1
+            else:
+                lista, ok = nyheter.samla(lambda u: _hamta_bytes(u), nu_dt, TZ)
+                logga(f"Händelser: {len(lista)} rubriker från {ok} källor")
+            ctx["hd"] = {"lista": lista, "grupper": nyheter.grupper(lista), "ok": ok}
+        except Exception as e:
+            logga(f"Händelser hoppades över ({type(e).__name__})")
     bygg_sajt(items, ctx, ut, args.demo)
     logga(f"Klart: {len(items)} sårbarheter, {ctx['saknar_cvss']} saknar CVSS ännu, skrivet till {ut}")
 

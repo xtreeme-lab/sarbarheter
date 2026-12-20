@@ -52,8 +52,8 @@
   </section>
 
   <section class="box stat-bred" aria-labelledby="kt-rubrik">
-    <h2 class="box-rubrik" id="kt-rubrik">Var tillverkarna har sitt huvudkontor</h2>
-    <p class="stat-not">Utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter tillverkarens huvudkontorsland. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan. Kartdata: Natural Earth.</p>
+    <h2 class="box-rubrik" id="kt-rubrik">Drabbade tillverkare</h2>
+    <p class="stat-not">Tillverkare med utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter var tillverkaren har sitt huvudkontor. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan. Kartdata: Natural Earth.</p>
     <svg class="karta-svg" viewBox="0 0 {{ k.vb[0] }} {{ k.vb[1] }}" role="group" aria-label="Världskarta över tillverkarnas länder. Tabell finns under kartan.">
       <path class="land-bas" d="{{ k.bas }}"/>
       {% for l in k.lander %}<path class="land{{ ' har' if l.n }}" d="{{ l.d }}"{% if l.n %} tabindex="0" role="button" data-land="{{ l.kod }}" data-info="{{ l.info }}" aria-label="{{ l.info }}" style="fill-opacity:{{ l.o }}"{% endif %}/>

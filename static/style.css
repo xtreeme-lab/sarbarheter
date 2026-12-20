@@ -599,3 +599,13 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .spel-lista i.spel-sk{background:#38bdf8;border-radius:3px 3px 50% 50%}
 @media(max-width:600px){#spel-ov{gap:8px;padding:12px}#spel-ov h2{font-size:22px}#spel-ov p{font-size:13px}}
 .rast{margin:10px 0 0}
+
+/* Händelser i Sverige */
+.hd-not{font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0 16px}
+.hd-dag{font-size:15px;margin:20px 0 6px;color:var(--muted);font-weight:600}
+.hd-lista{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hd-lista li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hd-lista a{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
+.hd-kat{font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.hd-kalla{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hd-tom{color:var(--muted)}

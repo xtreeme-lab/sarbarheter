@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block innehall %}
+<article class="text hd-sida">
+  <p class="brod"><a href="{{ r }}">Start</a> › Händelser i Sverige</p>
+  <h1>Händelser i Sverige</h1>
+  <p class="ingress">Rubriker om dataintrång, ransomware och it-incidenter från svenska medier de senaste två veckorna. Vi visar bara rubrik, källa och datum. Läs hela artikeln hos mediet via länken.</p>
+  <p class="hd-not">Det här är mediernas uppgifter, inte något vi har bekräftat. Listan sätts ihop automatiskt utifrån nyckelord i rubrikerna och kan därför innehålla fel eller missa händelser.</p>
+  {% if hd.grupper %}
+    {% for datum, poster in hd.grupper %}
+    <h2 class="hd-dag"><time datetime="{{ datum }}">{{ datum }}</time></h2>
+    <ul class="hd-lista">
+      {% for p in poster %}
+      <li>
+        <span class="hd-kat">{{ p.kat }}</span>
+        <a href="{{ p.lank }}" target="_blank" rel="noopener noreferrer">{{ p.titel }}</a>
+        <span class="hd-kalla">{{ p.kalla }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  {% else %}
+    <p class="hd-tom">Just nu hittar vi inga rubriker att visa{% if not hd.ok %}, eller så gick det inte att nå mediernas flöden. Försök igen om en stund{% endif %}.</p>
+  {% endif %}
+  <h2>Officiella källor</h2>
+  <p>För råd, vägledning och anmälan: <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a>,
+     <a href="https://www.msb.se/" target="_blank" rel="noopener noreferrer">MSB</a> och
+     <a href="https://www.imy.se/" target="_blank" rel="noopener noreferrer">IMY</a> (personuppgiftsincidenter).</p>
+  <p class="liten">Källor: Computer Sweden, DN, Aftonbladet och SweClockers. Rubrikerna tillhör respektive utgivare.</p>
+</article>
+{% endblock %}

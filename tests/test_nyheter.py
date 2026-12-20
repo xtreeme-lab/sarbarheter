@@ -1,0 +1,84 @@
+"""Händelser i Sverige: filter, tolkning av flöden, felhantering och sidan."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROT))
+import nyheter  # noqa: E402
+
+NU = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Dustin drabbat av dataintrång – nätbutiken stängd</title><link>https://www.computersweden.se/a/1</link><pubDate>Sun, 20 Dec 2026 08:00:00 +0100</pubDate><description>Brödtext som inte sparas</description></item>
+<item><title>Nu ska Chrome uppdateras varannan vecka</title><link>https://www.computersweden.se/a/2</link><pubDate>Sun, 20 Dec 2026 07:00:00 +0100</pubDate></item>
+<item><title>Kommun slagen av ransomware</title><link>https://evil.example/a/3</link><pubDate>Sun, 20 Dec 2026 07:00:00 +0100</pubDate></item>
+<item><title>Gammal hackerattack</title><link>https://www.computersweden.se/a/4</link><pubDate>Mon, 01 Jun 2026 07:00:00 +0100</pubDate></item>
+<item><title>Ransomware mot regionen</title><link>http://www.computersweden.se/a/5</link><pubDate>Sun, 20 Dec 2026 07:00:00 +0100</pubDate></item>
+<item><title>Ingen datum men dataintrång</title><link>https://www.computersweden.se/a/6</link></item>
+</channel></rss>"""
+
+
+class Filter(unittest.TestCase):
+    def test_traffar(self):
+        for t, k in [("Företag drabbat av dataintrång", "Dataintrång"), ("Sjukhus utsatt för ransomware", "Ransomware"),
+                     ("Bank nere efter DDoS-attack", "DDoS"), ("Kunduppgifter har läckt ut: dataläcka hos bolag", "Dataläcka"),
+                     ("Stor it-störning drabbar kommunen", "It-incident")]:
+            self.assertEqual(nyheter.kategori(t), k, t)
+
+    def test_traffar_inte(self):
+        for t in ["Nu ska Chrome uppdateras varannan vecka", "Tågen står still efter driftstörning",
+                  "Ny grafikkortsrecension", "Regeringen presenterar budget"]:
+            self.assertIsNone(nyheter.kategori(t), t)
+
+
+class Tolkning(unittest.TestCase):
+    def test_bara_giltiga_poster(self):
+        r = nyheter.tolka(RSS.encode(), "Computer Sweden", "computersweden.se", NU)
+        self.assertEqual([x["titel"] for x in r], ["Dustin drabbat av dataintrång – nätbutiken stängd"])
+        self.assertNotIn("Brödtext", str(r))
+
+    def test_samla_tal_fel_och_dubbletter(self):
+        def hamta(url):
+            if "computersweden.se/feed/" in url and "www" in url:
+                raise OSError("nere")
+            if "computersweden.se/rss/" in url:
+                return RSS.encode()
+            raise OSError("nere")
+        lista, ok = nyheter.samla(hamta, NU, ZoneInfo("Europe/Stockholm"))
+        self.assertEqual(ok, 1)
+        self.assertEqual(len(lista), 1)
+        self.assertEqual(lista[0]["datum"], "2026-12-20")
+
+    def test_allt_nere_ger_tom_lista(self):
+        def hamta(url):
+            raise OSError("nere")
+        self.assertEqual(nyheter.samla(hamta, NU, ZoneInfo("Europe/Stockholm")), ([], 0))
+
+
+class Sidan(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        r = subprocess.run([sys.executable, "generate.py", "--demo", "--ut", cls.tmp.name + "/site", "--cache", cls.tmp.name + "/cache"],
+                           cwd=ROT, capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, r.stderr
+        cls.site = Path(cls.tmp.name) / "site"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_sidan_och_lank(self):
+        html = (self.site / "handelser" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Händelser i Sverige", html)
+        self.assertIn("Computer Sweden", html)
+        self.assertIn("inte något vi har bekräftat", html)
+        self.assertIn('href="handelser/"', (self.site / "index.html").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
