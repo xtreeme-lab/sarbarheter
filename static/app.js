@@ -87,7 +87,7 @@
   function tillampa() {
     var harVal = Object.keys(val).length > 0;
     document.body.classList.toggle("har-val", harVal);
-    if (ui.niva === "mina" && !harVal) { ui.niva = "alla"; synkaKnappar(); sparaUi(); }   // "Berör er" kräver att något är valt
+    if (ui.niva === "mina" && !harVal) { ui.niva = "alla"; synkaKnappar(); sparaUi(); }   // "Era system" kräver att något är valt
     var lista = $("#lista"); if (!lista) { return; }
     var kort = $$("#lista .card");
     var synliga = 0, mina = 0;
@@ -257,7 +257,7 @@
     u.appendChild(el("li", pl(blev, "har", "har") + " lagts till i CISA:s lista över utnyttjade"));
     u.appendChild(el("li", pl(epss, "har", "har") + " fått tydligt högre EPSS senaste veckan (minst 10 procentenheter)"));
     sam.appendChild(u);
-    sam.appendChild(el("p", "Välj filtret \"Berör er\" för att se alla.", "mitt-not"));
+    sam.appendChild(el("p", "Välj filtret \"Era system\" för att se alla.", "mitt-not"));
   }
 
   /* Länk till sidan med alla nya kritiska när man söker: de flesta av dem visas inte i listan här */
@@ -267,7 +267,7 @@
     var a = p.querySelector("a"); if (a) a.href = ROOT + "nya-kritiska/" + (ui.q ? "?q=" + encodeURIComponent(ui.q) : "");
   }
   /* Rad med valda filter, var och en med × för att ta bort, och en knapp som rensar allt */
-  var NIVA_TXT = { mina: "Berör er", "1": "Kritisk", "2": "Hög", "3": "Medel", "4": "Lägre", utn: "Utnyttjas", ejutn: "Ej bekräftat utnyttjade",
+  var NIVA_TXT = { mina: "Era system", "1": "Kritisk", "2": "Hög", "3": "Medel", "4": "Lägre", utn: "Utnyttjas", ejutn: "Ej bekräftat utnyttjade",
                    ransom: "Ransomware", ny: "Nya (7 d)", idag: "Nya utnyttjade sedan igår", krithog: "Kritiska eller höga", nykrit: "Nya kritiska sedan igår" };
   var SORT_TXT = { pub: "Nyast CVE", datum: "Senast i CISA:s lista", niva: "Risknivå", cvss: "CVSS", epss: "EPSS" };
   function aktivaFilter() {

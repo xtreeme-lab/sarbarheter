@@ -33,7 +33,7 @@
       <button type="button" class="stat new" data-filter="idag" title="Visa bara dessa"><div class="n">{{ stats.idag }}</div><div class="l">Nya utnyttjade sedan igår</div></button>
       <button type="button" class="stat crit" data-filter="krithog" title="Visa bara dessa"><div class="n">{{ stats.kritisk_hog }}</div><div class="l">Kritiska eller höga, senaste 30 dagarna</div></button>
       <button type="button" class="stat" data-filter="nykrit" title="Visa nya kritiska, även de som inte syns i listan"><div class="n">{{ stats.nykrit }}</div><div class="l">Nya kritiska sedan igår</div></button>
-      <button type="button" class="stat beror-ruta" id="t-beror" data-filter="mina" title="Visa bara dessa" hidden><div class="n" id="t-beror-n">0</div><div class="l">Berör er</div></button>
+      <button type="button" class="stat beror-ruta" id="t-beror" data-filter="mina" title="Visa bara dessa" hidden><div class="n" id="t-beror-n">0</div><div class="l">Era system</div></button>
     </div>
   </section>
 
@@ -45,7 +45,7 @@
       <span class="r-chev" aria-hidden="true"></span>
     </summary>
     <div class="mitt-innehall">
-    <p class="mitt-intro">Välj era system, så visar vi bara det som berör er och markerar det med <span class="badge b-beror" style="display:inline-block">BERÖR ER</span>.
+    <p class="mitt-intro">Välj era system, så visar vi bara det som gäller dem och markerar det med <span class="badge b-beror" style="display:inline-block">ERA SYSTEM</span>.
       Valen sparas bara i din webbläsare och skickas ingenstans.</p>
     {% set snabb = [('Kontor med Microsoft', 'windows,m365,exchange,msedge,chrome'), ('Webbplats', 'wordpress,php,apache,openssl'), ('Egen server och backup', 'vmware,veeam,synology,linux')] %}
     {% set namnbyte = {'windows': 'Windows-datorer', 'm365': 'Microsoft 365 och Office', 'exchange': 'Exchange (egen e-postserver)', 'fortinet': 'Fortinet-brandvägg', 'veeam': 'Veeam (backup)', 'synology': 'Synology (NAS)', 'linux': 'Linux-servrar', 'wordpress': 'WordPress-sajt', 'apple': 'Apple (Mac, iPhone)', 'chrome': 'Chrome'} %}
@@ -90,7 +90,7 @@
     <input id="sok" type="search" placeholder="Sök CVE, tillverkare, produkt …" aria-label="Sök">
     <div class="chips" role="group" aria-label="Nivå">
       <button type="button" class="chip on" data-filter="alla">Alla</button>
-      <button type="button" class="chip" data-filter="mina" title="Välj först vilka system ni använder">Berör er</button>
+      <button type="button" class="chip" data-filter="mina" title="Välj först vilka system ni använder">Era system</button>
     </div>
     <details class="fler">
       <summary class="chip">Fler val</summary>
