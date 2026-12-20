@@ -911,3 +911,9 @@ body.rapport-oppen{overflow:hidden}
 .rapport-sida h1{background:none!important;color:#14213d!important;display:block!important;padding:0!important}
 /* Rubriken ovanför tillverkarchipsen, inte före dem */
 .tv-lbl{flex:0 0 100%;margin:0 0 2px}
+/* Mobil: Filter visas först när ett system är valt */
+@media(max-width:600px){
+  body:not(.har-val) .filter-knapp,
+  body:not(.har-val) .toolbar.visa-filter .chips,
+  body:not(.har-val) .toolbar.visa-filter .fler{display:none}
+}
