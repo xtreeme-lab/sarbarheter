@@ -721,3 +721,6 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .status,.tv-rad{display:none}
   body:not(.har-val):not(.visa-mitt) .mitt{display:none}
 }
+@media(max-width:600px){
+  .toolbar .chips,.toolbar .fler,#fall-alla{display:none}
+}
