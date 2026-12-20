@@ -956,3 +956,11 @@ html[data-tema="svartvit"] .mini-kort,html[data-tema="texttv"] .mini-kort{border
 html[data-tema="svartvit"] :is(.mk-score,.k-score,.mk-pill,.k-pill){color:#fff!important}
 html[data-tema="texttv"] :is(.mk-score,.k-score,.mk-pill,.k-pill){color:#ffff00!important}
 .k-radar svg text{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
+/* Logon har fast höjd så att sköldpaddan inte flyttar sig när textstilen byts */
+.logo{line-height:1;height:34px}
+.logo .logo-text{line-height:34px;height:34px;display:inline-block;white-space:nowrap}
+@media(max-width:600px){.logo{height:30px}.logo .logo-text{line-height:30px;height:30px}}
+/* Courier-text ligger högre i raden, så ikonen följer med upp */
+html[data-typ="skrivmaskin"] .logo-ikon,
+html[data-tema="retro"]:not([data-typ]) .logo-ikon,
+html[data-tema="texttv"]:not([data-typ]) .logo-ikon{transform:translateY(calc(-9% - 2px))}
