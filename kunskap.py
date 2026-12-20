@@ -138,6 +138,100 @@ SIDOR = [
         ],
         "rel": ["cvss", "epss", "cisa-kev"],
     },
+    {
+        "slug": "zero-day",
+        "titel": "Vad är en zero-day?",
+        "kort": "En sårbarhet som utnyttjas innan det finns en rättning.",
+        "beskrivning": "En zero-day är en sårbarhet som angripare utnyttjar innan tillverkaren hunnit släppa en rättning. Vad det betyder och vad du kan göra.",
+        "ingress": "En zero-day är en sårbarhet som utnyttjas av angripare <i>innan</i> tillverkaren har hunnit släppa en rättning. Tillverkaren har haft noll dagar på sig.",
+        "sektioner": [
+            ("Varför det är extra obehagligt", [
+                "Det finns ingen uppdatering att installera, så den vanliga lösningen, att patcha, räcker inte. Angripare som hittat en zero-day kan använda den en tid innan någon märker det.",
+                "Det mesta som drabbar företag är ändå <b>kända</b> sårbarheter där det finns en rättning som ännu inte installerats. Zero-days är färre, men de syns ofta på <a href=\"../cisa-kev/\">CISA:s lista över utnyttjade sårbarheter</a> eftersom de redan används i attacker.",
+            ]),
+            ("Vad kan ni göra?", [
+                "<b>Installera rättningen så fort den kommer.</b> När tillverkaren släppt en uppdatering är sårbarheten inte längre en zero-day, men den utnyttjas fortfarande tills ni har patchat.",
+                "<b>Begränsa det som är nåbart från internet.</b> Det som inte är exponerat kan inte angripas utifrån. Följ tillverkarens tillfälliga råd (till exempel att stänga av en funktion) när en rättning saknas.",
+                "<b>Ha backup och möjlighet att upptäcka intrång.</b> Loggar och en backup som angripare inte når gör att ni klarar en attack även när ni inte hunnit förebygga den. Läs mer om <a href=\"../patcha/\">patchning</a>.",
+            ]),
+            ("Källa", [
+                "Källa: <a href=\"https://www.cisa.gov/known-exploited-vulnerabilities-catalog\" target=\"_blank\" rel=\"noopener noreferrer\">CISA, Known Exploited Vulnerabilities Catalog</a>.",
+            ]),
+        ],
+        "rel": ["cisa-kev", "patcha", "rce"],
+    },
+    {
+        "slug": "rce",
+        "titel": "Vad är RCE (fjärrkodkörning)?",
+        "kort": "När en angripare kan köra egen kod på ert system utifrån.",
+        "beskrivning": "RCE, remote code execution, betyder att en angripare kan köra egen kod på ett system på distans. Varför det ofta är kritiskt och vad ni kan göra.",
+        "ingress": "RCE (remote code execution, fjärrkodkörning) betyder att en angripare på distans kan få ett system att köra kod som angriparen själv bestämmer.",
+        "sektioner": [
+            ("Varför det ofta är kritiskt", [
+                "Kan en angripare köra egen kod har hen i praktiken kontroll över systemet: läsa och ändra data, installera skadlig kod eller ta sig vidare i nätverket. Är sårbarheten nåbar utan inloggning är den extra allvarlig.",
+                "Därför får RCE ofta högt <a href=\"../cvss/\">CVSS</a>, och många av de sårbarheter som används i <a href=\"../ransomware/\">ransomware-attacker</a> är just RCE.",
+            ]),
+            ("Vanliga orsaker", [
+                "Fjärrkodkörning uppstår ofta genom injektion (text från användaren blir en del av ett kommando eller en kod som körs), osäker deserialisering eller minnesfel. Se vilka typer som är vanligast på <a href=\"../../statistik/\">statistiksidan</a>.",
+            ]),
+            ("Vad kan ni göra?", [
+                "<b>Patcha först det som är nåbart från internet.</b> Det är där en RCE utan inloggning gör mest skada. Se <a href=\"../patcha/\">patchning</a>.",
+                "<b>Begränsa åtkomsten.</b> Lägg administrationsgränssnitt bakom VPN eller IP-begränsning, och dela upp nätverket så att ett intrång inte når allt.",
+                "<b>Följ tillverkarens råd</b> när en rättning saknas, till exempel att stänga av en funktion tills uppdateringen kommer.",
+            ]),
+            ("Källa", [
+                "Källa: <a href=\"https://cwe.mitre.org/data/definitions/94.html\" target=\"_blank\" rel=\"noopener noreferrer\">MITRE, CWE-94 Code Injection</a>.",
+            ]),
+        ],
+        "rel": ["zero-day", "cvss", "ransomware"],
+    },
+    {
+        "slug": "xss",
+        "titel": "Vad är XSS (cross-site scripting)?",
+        "kort": "När en angripare får skript att köras på en betrodd webbsida.",
+        "beskrivning": "XSS, cross-site scripting, låter en angripare köra skript i andra besökares webbläsare på en sajt de litar på. Hur det fungerar och vad man gör.",
+        "ingress": "XSS (cross-site scripting) betyder att en angripare får in egen skriptkod på en webbsida, så att den körs i <i>andra besökares</i> webbläsare som om den kom från sajten själv.",
+        "sektioner": [
+            ("Hur det fungerar", [
+                "Webbsidan visar text som någon skickat in, till exempel en kommentar eller en sökfras, utan att rensa bort skriptkod. När en annan besökare öppnar sidan körs skriptet.",
+                "Skriptet kan stjäla inloggningar (sessionen), agera som besökaren eller visa falskt innehåll. Är offret en administratör kan det leda till att hela sajten tas över.",
+            ]),
+            ("Hur allvarligt är det?", [
+                "XSS får ofta ett medelhögt <a href=\"../cvss/\">CVSS</a>, men betyget säger inte allt. En XSS som träffar en administratör i ett publiceringssystem eller i ett tillägg på en <a href=\"../../kunskap/\">WordPress-sajt</a> kan vara mycket värre än siffran antyder.",
+            ]),
+            ("Vad kan ni göra?", [
+                "<b>Uppdatera</b> publiceringssystem och tillägg, eftersom de flesta XSS-sårbarheter rättas av tillverkaren.",
+                "<b>För utvecklare:</b> koda om all text som visas (output encoding) och använd en Content Security Policy som begränsar vilka skript som får köras.",
+                "<b>För användare:</b> var försiktig med länkar du inte litar på, särskilt när du är inloggad.",
+            ]),
+            ("Källa", [
+                "Källa: <a href=\"https://owasp.org/www-community/attacks/xss/\" target=\"_blank\" rel=\"noopener noreferrer\">OWASP, Cross Site Scripting</a> och <a href=\"https://cwe.mitre.org/data/definitions/79.html\" target=\"_blank\" rel=\"noopener noreferrer\">MITRE, CWE-79</a>.",
+            ]),
+        ],
+        "rel": ["sql-injektion", "cvss", "patcha"],
+    },
+    {
+        "slug": "sql-injektion",
+        "titel": "Vad är SQL-injektion?",
+        "kort": "När text från en användare ändrar databasfrågan och ger tillgång till data.",
+        "beskrivning": "SQL-injektion betyder att en angripare får text att bli en del av en databasfråga och kan läsa eller ändra data. Hur det fungerar och hur man skyddar sig.",
+        "ingress": "SQL-injektion betyder att text som en användare skriver in blir en <i>del av</i> en databasfråga, så att en angripare kan ändra vad frågan gör.",
+        "sektioner": [
+            ("Hur det fungerar", [
+                "Ett program bygger en databasfråga genom att klistra ihop text, till exempel ett användarnamn. Skriver angriparen in särskild text i fältet ändras frågan, och databasen gör något annat än det var tänkt.",
+                "Följden kan vara att angriparen läser uppgifter hen inte ska se, ändrar eller raderar data, kringgår en inloggning eller i vissa fall tar sig vidare till själva servern.",
+            ]),
+            ("Vad kan ni göra?", [
+                "<b>Uppdatera</b> program och tillägg som har rättats. SQL-injektion hittas ofta i webbapplikationer och tillägg.",
+                "<b>För utvecklare:</b> använd parametriserade frågor (prepared statements) i stället för att klistra ihop text, och ge databaskontot bara de rättigheter som behövs.",
+                "<b>Som extra skydd</b> kan en webbapplikationsbrandvägg (WAF) stoppa vanliga försök, men den ersätter inte en rättning.",
+            ]),
+            ("Källa", [
+                "Källa: <a href=\"https://owasp.org/www-community/attacks/SQL_Injection\" target=\"_blank\" rel=\"noopener noreferrer\">OWASP, SQL Injection</a> och <a href=\"https://cwe.mitre.org/data/definitions/89.html\" target=\"_blank\" rel=\"noopener noreferrer\">MITRE, CWE-89</a>.",
+            ]),
+        ],
+        "rel": ["xss", "rce", "patcha"],
+    },
 ]
 
 PER_SLUG = {s["slug"]: s for s in SIDOR}

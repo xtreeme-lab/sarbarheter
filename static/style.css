@@ -683,3 +683,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .drill-lev{font-size:13.5px;color:#c3cce2;margin:0 0 10px;line-height:1.7}
 .drill-lev b{color:#f0abfc}
 .drill-rub{margin:0 0 6px;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+
+.tv-lista li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tv-lista{max-height:none;overflow:visible}
+.tv-dat{color:#8fa0c4;font-size:13px;margin-left:auto}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import badges %}
+{% block innehall %}
+<article class="text">
+  <p class="brod"><a href="{{ r }}tillverkare/">Tillverkare</a>{% if t %} › {{ t.namn }}{% endif %}</p>
+  {% if t %}
+  <h1>Sårbarheter i {{ t.namn }}</h1>
+  <p class="ingress">{{ t.antal }} sårbarheter från {{ t.namn }} finns just nu på Sårbarheter.se, varav {{ t.utnyttjade }} bekräftat utnyttjade{% if t.ransom %} och {{ t.ransom }} som används av ransomware-grupper{% endif %}. {{ t.kritisk_hog }} har risknivån Kritisk eller Hög.</p>
+  {% if t.produkter %}<p>Produkter som förekommer: {% for p, n in t.produkter %}{{ p }} ({{ n }}){% if not loop.last %}, {% endif %}{% endfor %}.{% if t.land %} Tillverkaren har sitt huvudkontor i: {{ t.land }}.{% endif %}</p>{% endif %}
+  <ul class="drill-lista tv-lista">
+  {% for i in t.poster %}
+    <li><a href="{{ r }}cve/{{ i.cve }}/">{{ i.cve }}</a> <span class="drill-vad">{{ i.product }}{% if i.name %}: {{ i.name }}{% endif %}</span>
+      {{ badges(i) }} <span class="tv-dat">{{ i.date }}</span></li>
+  {% endfor %}
+  </ul>
+  <h2>Så ska du läsa listan</h2>
+  <p>Listan visar sårbarheter som finns i tillverkarens produkter, inte att tillverkaren har gjort något fel. Alla programvaror har sårbarheter, och det viktiga är att rättningar installeras. Se hur <a href="{{ r }}kunskap/risknivaer/">risknivån räknas ut</a> och vad <a href="{{ r }}kunskap/patcha/">patchning</a> innebär. Läs också <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a> för svenska råd och varningar.</p>
+  <p><a href="{{ r }}#system={{ ("v:" ~ t.namn|lower)|urlencode }}">Visa på startsidan</a></p>
+  {% else %}
+  <h1>Tillverkare</h1>
+  <p class="ingress">Tillverkare med flera sårbarheter på sajten. Välj en för att se alla deras sårbarheter samlade.</p>
+  <ul>
+  {% for x in tlista %}<li><a href="{{ r }}tillverkare/{{ x.slug }}/">{{ x.namn }}</a> ({{ x.antal }}{% if x.utnyttjade %}, {{ x.utnyttjade }} utnyttjade{% endif %})</li>{% endfor %}
+  </ul>
+  {% endif %}
+</article>
+{% endblock %}
