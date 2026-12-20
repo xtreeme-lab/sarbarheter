@@ -8,6 +8,7 @@
     <h2 class="cve-under">{% if i.vendor == "Okänd leverantör" %}Leverantör ej angiven ännu{% else %}{{ i.vendor }}{% if i.product and i.product != "–" %} – {{ i.product }}{% endif %}{% endif %}</h2>
     <div class="hero-namn">{{ i.name }}</div>
     {% if i.desc %}<p>{{ i.desc }}</p>{% endif %}
+    {% if i.typ %}<p class="typ-fel"><b>Typ av fel:</b> {{ i.typ.namn }} ({{ i.typ.id }}). {{ i.typ.text }}</p>{% endif %}
     <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
     {% if i.niva_hint %}<div class="skal-hint">{{ i.niva_hint }}</div>{% endif %}
     <div class="skal-hint">Förstå siffrorna: <a href="{{ r }}kunskap/cvss/">CVSS</a> · <a href="{{ r }}kunskap/epss/">EPSS</a> · <a href="{{ r }}kunskap/cisa-kev/">CISA:s lista</a> · <a href="{{ r }}kunskap/patcha/">Så patchar ni</a></div>

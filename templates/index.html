@@ -47,7 +47,7 @@
     <div class="mitt-innehall">
     <p class="mitt-intro">Välj era system, så visar vi bara det som gäller dem och markerar det med <span class="badge b-beror" style="display:inline-block">ERA SYSTEM</span>.
       Valen sparas bara i din webbläsare och skickas ingenstans.</p>
-    {% set snabb = [('Kontor med Microsoft', 'windows,m365,exchange,msedge,chrome'), ('Webbplats', 'wordpress,php,apache,openssl'), ('Egen server och backup', 'vmware,veeam,synology,linux')] %}
+    {% set snabb = [('Kontor med Microsoft', 'windows,m365,exchange,msedge,chrome'), ('Webbplats och e-handel', 'wordpress,php,apache,openssl'), ('Svenskt småföretag', 'windows,m365,fortinet,ubiquiti,chrome'), ('Egen server och backup', 'vmware,veeam,synology,linux')] %}
     {% set namnbyte = {'windows': 'Windows-datorer', 'm365': 'Microsoft 365 och Office', 'exchange': 'Exchange (egen e-postserver)', 'fortinet': 'Fortinet-brandvägg', 'veeam': 'Veeam (backup)', 'synology': 'Synology (NAS)', 'linux': 'Linux-servrar', 'wordpress': 'WordPress-sajt', 'apple': 'Apple (Mac, iPhone)', 'chrome': 'Chrome'} %}
     <div class="snabb"><span class="lbl">Snabbval:</span>
       {% for namn, ids in snabb %}<button type="button" class="chip preset" data-ids="{{ ids }}">+ {{ namn }}</button>{% endfor %}
@@ -160,6 +160,7 @@
         </summary>
         <div class="post-body">
           {% if i.desc %}<div class="desc">{{ i.desc }}</div>{% endif %}
+          {% if i.typ %}<p class="typ-fel"><b>Typ av fel:</b> {{ i.typ.namn }} ({{ i.typ.id }}). {{ i.typ.text }}</p>{% endif %}
           <div class="skal"><b>Varför {{ i.niva_text|lower }}:</b> {{ i.niva_skal|join(' · ') }}</div>
           {% if i.niva_hint %}<div class="skal-hint">{{ i.niva_hint }}</div>{% endif %}
           {{ minikort(i) }}
@@ -173,7 +174,7 @@
             <div><small>CVE publicerad</small>{{ i.pub or ('~' ~ i.cve_ar) }}</div>
             {% if i.kev %}<div><small>Tillagd i CISA:s lista</small>{{ i.date }}{% if i.dagar_sedan is not none %} <span class="dim">({{ i.dagar_sedan }} d sedan)</span>{% endif %}</div>{% else %}<div><small>Status</small>Finns inte i CISA:s lista över utnyttjade</div>{% endif %}
             {% if i.due %}<div><small>CISA:s tidsfrist (gäller amerikanska myndigheter)</small>
-              {% if i.dagar_kvar is not none and i.dagar_kvar < 0 %}<span class="badge b-over">PASSERAD {{ i.due }}</span>
+              {% if i.dagar_kvar is not none and i.dagar_kvar < 0 %}<span class="badge b-over">USA-frist passerad {{ i.due }}</span>
               {% else %}<span class="badge b-due">{{ i.due }}{% if i.dagar_kvar is not none %} · {{ i.dagar_kvar }} d kvar{% endif %}</span>{% endif %}
             </div>{% endif %}
           </div>

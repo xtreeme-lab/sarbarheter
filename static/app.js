@@ -196,12 +196,59 @@
   }
   function pl(n, en, flera) { return n + " " + (n === 1 ? en : flera); }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  /* Kopiera lägesbild: en kort svensk text om det som berör de valda systemen, att klistra in i mejl eller Teams. */
+  function lagesbildText(mina_kort) {
+    var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    var dag = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+    var namn = Object.keys(val).map(snyggtNamn).join(", ");
+    var utn = mina_kort.filter(function (c) { return c.dataset.utn === "1" && (c.dataset.niva === "1" || c.dataset.niva === "2"); });
+    utn.sort(function (a, b) {
+      if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
+      return a.dataset.kev < b.dataset.kev ? 1 : a.dataset.kev > b.dataset.kev ? -1 : 0;
+    });
+    var krit = utn.filter(function (c) { return c.dataset.niva === "1"; }).length;
+    var rader = ["Lägesbild från Sårbarheter.se, " + dag, "Gäller de valda systemen: " + namn, ""];
+    if (!utn.length) {
+      rader.push("Just nu finns inga kritiska eller höga, bekräftat utnyttjade sårbarheter i vår lista som berör dem.");
+    } else {
+      rader.push(pl(utn.length, "kritisk eller hög sårbarhet", "kritiska eller höga sårbarheter") + " som bekräftats utnyttjade berör era system (" + krit + " av dem kritiska).");
+      rader.push("Ta tag i dem i den här ordningen:");
+      utn.slice(0, 10).forEach(function (c, i) {
+        var t = c.querySelector(".r-titel"), n = c.querySelector(".r-niva");
+        rader.push((i + 1) + ". " + (t ? t.textContent.replace(/\s+/g, " ").trim() : c.id.slice(2)) + " (" + c.id.slice(2) + "), " +
+          (n ? n.textContent.trim().toLowerCase() : "") + (c.dataset.ransom === "1" ? ", används av ransomware" : ""));
+      });
+      if (utn.length > 10) rader.push("… och " + (utn.length - 10) + " till.");
+      rader.push("", "Åtgärd: installera tillverkarens uppdatering eller följ deras råd. Är det inte möjligt direkt, begränsa åtkomsten tills det går.");
+    }
+    rader.push("", "Källa: CISA:s lista över utnyttjade sårbarheter, via " + location.origin + "/. Bedömningen är en vägledning och ersätter inte egen riskanalys.");
+    return rader.join("\n");
+  }
+  function kopieraText(t, klar) {
+    function reserv() {
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta); klar(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { klar(true); }, reserv);
+    else reserv();
+  }
+  function lagesbildKnapp(sam, mina_kort) {
+    var rad = el("div", "", "lagesbild"), kn = el("button", "Kopiera lägesbild", "lb-knapp"), st = el("span", "", "lb-status");
+    kn.type = "button"; st.setAttribute("aria-live", "polite");
+    kn.title = "Kopierar en kort sammanfattning på svenska för era valda system, att klistra in i mejl eller Teams";
+    kn.addEventListener("click", function () {
+      kopieraText(lagesbildText(mina_kort), function (ok) { st.textContent = ok ? "Kopierat" : "Kunde inte kopiera, markera och kopiera manuellt"; setTimeout(function () { st.textContent = ""; }, 3500); });
+    });
+    rad.appendChild(kn); rad.appendChild(st); sam.appendChild(rad);
+  }
   function mittSammanfattning(sam, harVal, kort, mina) {
     if (!sam) return;
     while (sam.firstChild) sam.removeChild(sam.firstChild);
     if (!harVal) return;
-    if (!mina) { sam.appendChild(el("p", "Inga av sårbarheterna i listan berör era valda system just nu.")); return; }
     var mina_kort = kort.filter(function (c) { return beror(c); });
+    if (!mina) { sam.appendChild(el("p", "Inga av sårbarheterna i listan berör era valda system just nu.")); lagesbildKnapp(sam, mina_kort); return; }
     var utn = mina_kort.filter(function (c) { return c.dataset.utn === "1"; });
     var ej = mina_kort.filter(function (c) { return c.dataset.utn === "0"; });
     var krit = utn.filter(function (c) { return c.dataset.niva === "1"; }).length;
@@ -258,6 +305,7 @@
     u.appendChild(el("li", pl(epss, "har", "har") + " fått tydligt högre EPSS senaste veckan (minst 10 procentenheter)"));
     sam.appendChild(u);
     sam.appendChild(el("p", "Välj filtret \"Era system\" för att se alla.", "mitt-not"));
+    lagesbildKnapp(sam, mina_kort);
   }
 
   /* Länk till sidan med alla nya kritiska när man söker: de flesta av dem visas inte i listan här */

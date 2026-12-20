@@ -93,7 +93,7 @@ h1 span{color:var(--accent)}
 .b-new{background:var(--accent);color:#04121f}
 .b-ransom{background:#7f1d1d;color:#fecaca}
 .b-due{background:rgba(255,255,255,.07);color:#cbd5e1}
-.b-over{background:#7f1d1d;color:#fecaca}
+.b-over{background:var(--panel2);color:#c3cce2;border:1px solid var(--line)}
 .b-old{background:rgba(168,85,247,.18);color:#e9d5ff;border:1px solid rgba(168,85,247,.5)}
 .lbl{font-size:12px;color:var(--muted)}
 
@@ -650,3 +650,11 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .cwe-ex li{overflow-wrap:anywhere}
 .cwe-ex a{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .cwe-dat{color:var(--muted);font-size:12.5px;white-space:nowrap;margin-left:4px}
+
+/* Kopiera lägesbild, typ av fel på korten */
+.lagesbild{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0 2px}
+.lb-knapp{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.lb-knapp:hover{border-color:var(--accent)}
+.lb-status{font-size:13px;color:var(--ok)}
+.typ-fel{font-size:13.5px;color:#c3cce2;margin:0 0 8px;line-height:1.5}
+.typ-fel b{color:var(--text)}

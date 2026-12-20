@@ -32,6 +32,7 @@ from markupsafe import Markup
 
 import catalog
 import cvss
+import cwenamn
 
 HERE = Path(__file__).resolve().parent
 
@@ -615,6 +616,16 @@ def rekommendation(v, item):
     return steg
 
 
+def typ_av_fel(nvd_cwe, kev_cwe):
+    """Första svaghetstypen (CWE) som vi har en svensk förklaring för, annars None."""
+    for w in list(nvd_cwe or []) + list(kev_cwe or []):
+        m = re.match(r"CWE-(\d+)$", w) if isinstance(w, str) else None
+        if m and cwenamn.forklaring(int(m.group(1))):
+            n = int(m.group(1))
+            return {"id": w, "namn": cwenamn.namn(n), "text": cwenamn.forklaring(n)}
+    return None
+
+
 def bygg_item(v, nvd, epss, bas, idag):
     cve = v["cveID"]
     c = nvd.get(cve) or {}
@@ -667,6 +678,7 @@ def bygg_item(v, nvd, epss, bas, idag):
         "taggar": taggar, "taggar_namn": [namnmap[t] for t in taggar if t in namnmap],
         "lankar": lankar(v),
     }
+    p["typ"] = typ_av_fel(c.get("cwe"), v.get("cwes"))
     p.update(riskniva(ransom, e_val, score, kev))
     p["rek"] = rekommendation(v, p)
     p["rek_lankar"] = hjalplankar(v, taggar, p["lankar"])
