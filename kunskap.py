@@ -250,10 +250,14 @@ SIDOR = [
                 "Inne i raden finns en förklaring av vad felet är, varför nivån blev som den blev och ett avsnitt <b>Vad ska jag göra?</b> med enkla steg. Orden förklaras i <a href=\"../ordlista/\">ordlistan</a>.",
             ]),
             ("3. Skicka vidare", [
-                "Osäker på vad ni ska göra? Välj era system och tryck på <b>Kopiera lägesbild</b>. Då får ni en färdig sammanfattning att klistra in i ett mejl eller en chatt till den som sköter er IT.",
+                "Osäker på vad ni ska göra? Välj era system och öppna rutan Era system. Tryck på <b>Kopiera lägesbild</b> för en kort sammanfattning att klistra in i ett mejl eller en chatt till den som sköter er IT.",
+                "Vill ni ha något att skriva ut eller skicka som fil? Tryck på <b>Skapa rapport</b>. Rapporten visar det som berör era system och vad ni ska göra, och kan skrivas ut eller sparas som PDF. Den skapas i er webbläsare och skickas ingenstans.",
             ]),
             ("4. Följ utan att besöka sidan", [
                 "Det finns flöden (RSS, CSV och JSON) som ni kan koppla till era egna verktyg. Se <a href=\"../../om/#floden\">Om tjänsten</a>. På <a href=\"../../nyheter/\">Nyheter</a> finns rubriker om it-attacker i Sverige och världen, och <a href=\"../../statistik/\">Hotbild och statistik</a> visar hur läget ser ut över tid.",
+            ]),
+            ("Utseende och inställningar", [
+                "Kugghjulet uppe till höger öppnar Inställningar. Under <b>Utseende</b> väljer ni färg (Standardläge, Ljust, Retro, Svart-vitt eller Text-TV) och text (Standardtext, med seriffer, skrivmaskin, militär 1950-tal eller stor och tydlig). Valen sparas bara i er egen webbläsare.",
             ]),
             ("Mobilen", [
                 "På mobil är sidan förenklad. Knappen <b>Filter</b> visar fler val, och <b>Förklaringar</b> ovanför listan förklarar de vanligaste orden.",
