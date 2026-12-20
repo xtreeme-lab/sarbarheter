@@ -2,9 +2,7 @@
 {% block innehall %}
 <article class="text hd-sida">
   <p class="brod"><a href="{{ r }}">Start</a> › Händelser i Sverige</p>
-  <h1>Händelser i Sverige</h1>
-  <p class="ingress">Rubriker om dataintrång, ransomware och it-incidenter från svenska medier de senaste två veckorna. Vi visar bara rubrik, källa och datum. Läs hela artikeln hos mediet via länken.</p>
-  <p class="hd-not">Det här är mediernas uppgifter, inte något vi har bekräftat. Listan sätts ihop automatiskt utifrån nyckelord i rubrikerna och kan därför innehålla fel eller missa händelser.</p>
+  <h1 class="hd-h1">Händelser i Sverige</h1>
   {% if hd.grupper %}
     {% for datum, poster in hd.grupper %}
     <h2 class="hd-dag"><time datetime="{{ datum }}">{{ datum }}</time></h2>
@@ -25,6 +23,6 @@
   <p>För råd, vägledning och anmälan: <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a>,
      <a href="https://www.msb.se/" target="_blank" rel="noopener noreferrer">MSB</a> och
      <a href="https://www.imy.se/" target="_blank" rel="noopener noreferrer">IMY</a> (personuppgiftsincidenter).</p>
-  <p class="liten">Källor: Computer Sweden, DN, Aftonbladet och SweClockers. Rubrikerna tillhör respektive utgivare.</p>
+  <p class="liten">Källor: Computer Sweden, DN, Aftonbladet och SweClockers. Rubrikerna tillhör respektive utgivare och är mediernas uppgifter, inte bekräftade av oss. Listan sätts ihop automatiskt utifrån nyckelord och kan innehålla fel.</p>
 </article>
 {% endblock %}

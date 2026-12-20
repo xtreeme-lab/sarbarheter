@@ -76,7 +76,7 @@ class Sidan(unittest.TestCase):
         html = (self.site / "handelser" / "index.html").read_text(encoding="utf-8")
         self.assertIn("Händelser i Sverige", html)
         self.assertIn("Computer Sweden", html)
-        self.assertIn("inte något vi har bekräftat", html)
+        self.assertIn("inte bekräftade av oss", html)
         self.assertIn('href="handelser/"', (self.site / "index.html").read_text(encoding="utf-8"))
 
 
