@@ -142,7 +142,8 @@
   <div class="aktiva" id="aktiva" hidden aria-live="polite"></div>
 
   <p class="liten siffer-forklaring">Siffrorna på raderna: <b>CVSS</b> (0–10) säger hur allvarlig sårbarheten är tekniskt. <b>EPSS</b> är sannolikheten i procent att den utnyttjas inom 30 dagar. <a href="{{ r }}kunskap/cvss/">Förklaring</a></p>
-  <details class="forklaringar">
+  <template id="forkl-mall">
+  <details class="kort-forkl">
     <summary>Förklaringar</summary>
     <ul>
       <li><b>CVSS</b> (0–10): hur allvarlig sårbarheten är tekniskt. <a href="{{ r }}kunskap/cvss/">Mer</a></li>
@@ -151,6 +152,7 @@
       <li><b>Risknivå</b>: vår egen sammanfattning, från Kritisk till Lägre. <a href="{{ r }}kunskap/risknivaer/">Så räknas den</a></li>
     </ul>
   </details>
+  </template>
   <div id="lista">
   {% for i in lista %}
     <article class="card {{ i.niva_klass }}{{ ' senast' if loop.first else '' }}" id="c-{{ i.cve }}" data-sig="{{ i.sig }}"

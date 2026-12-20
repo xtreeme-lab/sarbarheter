@@ -550,3 +550,15 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && fler.open) { fler.open = false; var s = fler.querySelector("summary"); if (s) s.focus(); } });
   })();
 })();
+
+/* Mobil: förklaringarna (CVSS, EPSS, Utnyttjas, Risknivå) ligger som en dropdown i varje kort i stället för ovanför listan. */
+(function () {
+  var mall = document.getElementById("forkl-mall");
+  if (!mall || !mall.content) return;
+  var kort = document.querySelectorAll(".post-body");
+  for (var n = 0; n < kort.length; n++) {
+    var kopia = mall.content.cloneNode(true);
+    var plats = kort[n].querySelector(".rek");
+    if (plats) kort[n].insertBefore(kopia, plats); else kort[n].appendChild(kopia);
+  }
+})();
