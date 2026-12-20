@@ -715,3 +715,9 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 
 .siffer-forklaring{margin:6px 0 10px}
 
+
+/* Mobil: en renare startsida. Statusrad och tillverkarrad döljs; systemvalet visas när man valt system eller tryckt på Ert företag. */
+@media(max-width:600px){
+  .status,.tv-rad{display:none}
+  body:not(.har-val):not(.visa-mitt) .mitt{display:none}
+}

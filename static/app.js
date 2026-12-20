@@ -457,7 +457,7 @@
   /* länken "Ert företag" i menyn fäller ut rutan */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href$="#mitt"]');
-    if (a) { var mr = $("#mitt-ruta"); if (mr) { mr.open = true; } rensaMittHash(); }
+    if (a) { var mr = $("#mitt-ruta"); if (mr) { mr.open = true; } document.body.classList.add("visa-mitt"); rensaMittHash(); }
   });
   /* "#mitt" i adressen ska bara öppna rutan en gång, annars öppnas den igen vid varje omladdning */
   function rensaMittHash() {
@@ -469,7 +469,7 @@
   boxar().forEach(function (b) { b.checked = !!val[b.value]; });
   ritaValda();
   if (Object.keys(val).length && boxar().length) { var d = $("#mitt-details");  }
-  if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; rensaMittHash(); }
+  if (location.hash === "#mitt") { var mr0 = $("#mitt-ruta"); if (mr0) mr0.open = true; document.body.classList.add("visa-mitt"); rensaMittHash(); }
   if (PROV && $("#lista")) { var pb = document.createElement("p"); pb.className = "prov-not";
     pb.textContent = "Provversion av sorteringen: det som lades till i CISA:s lista de senaste " + NYTT_DAGAR + " dagarna ligger överst. Ta bort ?prov=nytt ur adressen för den vanliga sidan.";
     $("#lista").parentNode.insertBefore(pb, $("#lista")); }
