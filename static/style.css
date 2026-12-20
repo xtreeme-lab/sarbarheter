@@ -732,5 +732,9 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .toolbar.visa-filter #fall-alla{display:inline-flex}
 }
 @media(max-width:600px){ .siffer-forklaring{display:none} }
-.siffer-botten{display:none}
-@media(max-width:600px){ .siffer-botten{display:block} }
+.forklaringar{display:none}
+@media(max-width:600px){
+  .forklaringar{display:block;margin:6px 0 10px;font-size:14px}
+  .forklaringar>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
+  .forklaringar ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;color:#c3cce2}
+}
