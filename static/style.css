@@ -711,3 +711,11 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .hd-fler{margin-top:10px}
 .hd-fler>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0}
 .hd-fler>.ny-lista,.hd-fler>.hd-lista{margin-top:6px}
+
+.kort-svar{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:14px 18px;margin:0 0 18px;background:rgba(56,189,248,.05)}
+.kort-svar h2{font-size:17px;margin:0 0 8px}
+.ks-lage{font-size:17px;line-height:1.45;margin:0 0 10px}
+.ks-steg{margin:0 0 8px;padding-left:22px;display:grid;gap:6px;line-height:1.45}
+.ks-not{color:var(--muted);font-size:14px;margin:8px 0 6px}
+.kort-svar .lagesbild{margin-top:6px}
+@media(max-width:600px){.kort-svar{padding:12px 14px}.ks-lage{font-size:16px}}

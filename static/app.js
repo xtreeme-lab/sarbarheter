@@ -185,6 +185,7 @@
     var ma = $("#mitt-antal"); if (ma) ma.textContent = harVal ? "· " + Object.keys(val).length + " valda, " + mina + " berör er" : "";
     arkLank();
     mittSammanfattning($("#mitt-sammanfattning"), harVal, kort, mina);
+    kortSvar(harVal, kort, mina);
   }
 
   /* Sammanfattning för valda system: antal, "Gör detta först" (högst tre) och vad som hänt de senaste 30 dagarna.
@@ -243,6 +244,16 @@
     });
     rad.appendChild(kn); rad.appendChild(st); sam.appendChild(rad);
   }
+  function sorteraForst(mina_kort) {
+    return mina_kort.slice().sort(function (a, b) {
+      if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
+      if (a.dataset.utn === "1") {
+        if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
+        return a.dataset.kev < b.dataset.kev ? 1 : a.dataset.kev > b.dataset.kev ? -1 : 0;
+      }
+      return a.dataset.pub < b.dataset.pub ? 1 : a.dataset.pub > b.dataset.pub ? -1 : 0;
+    }).slice(0, 3);
+  }
   function mittSammanfattning(sam, harVal, kort, mina) {
     if (!sam) return;
     while (sam.firstChild) sam.removeChild(sam.firstChild);
@@ -262,14 +273,7 @@
     sam.appendChild(p1);
 
     /* Gör detta först: utnyttjade med högst nivå och senast tillagda, därefter nya kritiska */
-    var forst = mina_kort.slice().sort(function (a, b) {
-      if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
-      if (a.dataset.utn === "1") {
-        if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
-        return a.dataset.kev < b.dataset.kev ? 1 : a.dataset.kev > b.dataset.kev ? -1 : 0;
-      }
-      return a.dataset.pub < b.dataset.pub ? 1 : a.dataset.pub > b.dataset.pub ? -1 : 0;
-    }).slice(0, 3);
+    var forst = sorteraForst(mina_kort);
     sam.appendChild(el("h4", "Gör detta först", "mitt-rubrik"));
     sam.appendChild(el("p", "Föreslagen ordning att ta tag i dem: utnyttjade först, därefter högst risknivå, därefter senast tillagd. Klicka för att öppna posten.", "mitt-not"));
     var ol = el("ol", "", "mitt-forst");
@@ -306,6 +310,47 @@
     sam.appendChild(u);
     sam.appendChild(el("p", "Välj filtret \"Era system\" för att se alla.", "mitt-not"));
     lagesbildKnapp(sam, mina_kort);
+  }
+
+  /* "Kort svar" överst: utan val ett allmänt svar (finns i HTML), med val ett personligt svar i vardagsspråk. */
+  var ksOrig = null;
+  function kortSvar(harVal, kort, mina) {
+    var ks = $("#ks-innehall"); if (!ks) return;
+    if (ksOrig === null) ksOrig = ks.innerHTML;
+    if (!harVal) { if (ks.getAttribute("data-pers")) { ks.innerHTML = ksOrig; ks.removeAttribute("data-pers"); } return; }
+    ks.setAttribute("data-pers", "1");
+    while (ks.firstChild) ks.removeChild(ks.firstChild);
+    var mina_kort = kort.filter(function (c) { return beror(c); });
+    if (!mina) {
+      var p0 = el("p", "Inget i listan berör era system just nu. Fortsätt låta allt uppdatera sig automatiskt, så är ni i bra läge.", "ks-lage");
+      ks.appendChild(p0); lagesbildKnapp(ks, mina_kort); return;
+    }
+    var utn = mina_kort.filter(function (c) { return c.dataset.utn === "1"; }).length;
+    var p = el("p", "", "ks-lage");
+    p.appendChild(document.createTextNode(utn
+      ? "Ja, något behöver göras. "
+      : "Inget används av angripare ännu, men håll koll. "));
+    p.appendChild(el("b", String(utn || mina)));
+    p.appendChild(document.createTextNode(utn
+      ? (utn === 1 ? " av sårbarheterna som berör era system används redan av angripare." : " av sårbarheterna som berör era system används redan av angripare.")
+      : " nya kritiska sårbarheter berör era system."));
+    ks.appendChild(p);
+    ks.appendChild(el("p", "Börja med de här. Klicka för att se vad som ska göras:", "ks-not"));
+    var ol = el("ol", "", "ks-steg");
+    sorteraForst(mina_kort).forEach(function (c) {
+      var li = el("li"), a = el("a", (c.querySelector(".r-titel") ? c.querySelector(".r-titel").textContent.replace(/\s+/g, " ").trim() : c.id.slice(2)));
+      a.href = "#" + c.id;
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        ui.niva = "mina"; synkaKnappar(); sparaUi(); tillampa();
+        var m = document.getElementById(c.id);
+        if (m) { var d = m.querySelector(".post"); if (d) d.open = true; m.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+      li.appendChild(a); ol.appendChild(li);
+    });
+    ks.appendChild(ol);
+    ks.appendChild(el("p", "Osäker? Skicka sammanfattningen till den som sköter er IT:", "ks-not"));
+    lagesbildKnapp(ks, mina_kort);
   }
 
   /* Länk till sidan med alla nya kritiska när man söker: de flesta av dem visas inte i listan här */

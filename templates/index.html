@@ -25,6 +25,19 @@
     </div>
   </section>
 
+  <section class="kort-svar" id="kort-svar" aria-labelledby="ks-rubrik">
+    <h2 id="ks-rubrik">Kort svar: vad ska vi göra?</h2>
+    <div id="ks-innehall">
+      <p class="ks-lage">Enligt CISA används <b>{{ stats.totalt }}</b> sårbarheter som lagts till de senaste 30 dagarna redan av angripare, <b>{{ stats.kritisk_hog }}</b> av dem är kritiska eller höga.</p>
+      <ol class="ks-steg">
+        <li><b>Låt allt uppdatera sig automatiskt.</b> Datorer, telefoner, routrar och program. Det stoppar de flesta attackerna.</li>
+        <li><b>Se om något gäller just er.</b> <a href="#mitt">Välj vad ni använder</a>, till exempel Windows, Microsoft 365 eller en brandvägg, så visar vi bara det som berör er.</li>
+        <li><b>Osäker?</b> Skicka vidare till den som sköter er IT. När ni valt system finns en knapp som kopierar en färdig sammanfattning.</li>
+      </ol>
+      <p class="ks-not">En sårbarhet är en svag punkt i ett program eller en enhet som angripare kan utnyttja. <a href="{{ r }}kunskap/">Läs mer under Kunskap</a>.</p>
+    </div>
+  </section>
+
   <div id="banners"></div>
 
   <section class="laget" aria-label="Läget idag">
@@ -37,7 +50,7 @@
     </div>
   </section>
   {% if topp %}
-  <p class="tv-rad"><span class="tv-lbl">Vanligaste tillverkare, senaste 30 dagarna:</span>
+  <p class="tv-rad"><span class="tv-lbl">Drabbade tillverkare, senaste 30 dagarna:</span>
       {% for namn, n in topp %}<a class="chip tv-chip" href="{{ r }}{{ 'tillverkare/' ~ tv_slug[namn] ~ '/' if namn in tv_slug else 'statistik/' }}" data-sok="{{ namn }}" title="Visa sårbarheter från {{ namn }}">{{ namn }} <b>{{ n }}</b></a>{% endfor %}
       <a class="tv-alla" href="{{ r }}statistik/">Se statistik →</a></p>
   {% endif %}
