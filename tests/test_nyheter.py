@@ -88,6 +88,29 @@ class Sidan(unittest.TestCase):
 
 
 
+class EngelskaKallor(unittest.TestCase):
+    RSS = """<?xml version="1.0"?><rss><channel>
+    <item><title>Swedish municipality hit by ransomware attack</title><link>https://www.bleepingcomputer.com/news/a/</link><pubDate>{d}</pubDate></item>
+    <item><title>Ransomware gang hits US hospital</title><link>https://www.bleepingcomputer.com/news/b/</link><pubDate>{d}</pubDate></item>
+    <item><title>New iPhone released</title><link>https://www.bleepingcomputer.com/news/c/</link><pubDate>{d}</pubDate><description>Sweden gets it first</description></item>
+    <item><title>Hackers breach Stockholm company</title><link>https://evil.example/x</link><pubDate>{d}</pubDate></item>
+    </channel></rss>"""
+
+    def test_engelsk_kalla_kraver_sverige_och_ratt_doman(self):
+        nu = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+        d = "Sun, 20 Dec 2026 08:00:00 GMT"
+        r = nyheter.tolka(self.RSS.format(d=d).encode(), "BleepingComputer (engelska)", "bleepingcomputer.com", nu, "en")
+        self.assertEqual([x["titel"] for x in r], ["Swedish municipality hit by ransomware attack"])
+        self.assertEqual(r[0]["kat"], "Ransomware")
+
+    def test_kallor_har_giltig_form(self):
+        for k in nyheter.KALLOR:
+            self.assertGreaterEqual(len(k), 3)
+            self.assertTrue(k[2])
+            self.assertIn(k[3] if len(k) > 3 else "sv", ("sv", "en"))
+        self.assertGreaterEqual(len(nyheter.KALLOR), 8)
+
+
 class EgnaNyheter(unittest.TestCase):
     def test_ogiltiga_poster_hoppas_over_och_nyast_forst(self):
         import json, tempfile

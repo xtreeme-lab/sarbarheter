@@ -19,7 +19,8 @@ DAGAR = 14          # visa händelser som är högst så här gamla
 MAX_RUBRIKER = 60
 MAX_LANGD = 200
 
-# (visningsnamn, domän som länken måste tillhöra, tänkbara flödesadresser)
+# (visningsnamn, domän som länken måste tillhöra, tänkbara flödesadresser, språk "sv" eller "en")
+# Engelska källor visas bara om rubriken eller ingressen nämner Sverige.
 KALLOR = [
     ("Computer Sweden", "computersweden.se",
      ["https://www.computersweden.se/feed/", "https://www.computersweden.se/rss/", "https://computersweden.se/feed/"]),
@@ -29,6 +30,14 @@ KALLOR = [
      ["https://www.aftonbladet.se/nyheter/rss.xml", "https://www.aftonbladet.se/rss/nyheter.xml"]),
     ("SweClockers", "sweclockers.com",
      ["https://www.sweclockers.com/feeds/nyheter"]),
+    ("SVT Nyheter", "svt.se",
+     ["https://www.svt.se/nyheter/om/cyberattacker/rss.xml", "https://www.svt.se/nyheter/inrikes/rss.xml", "https://www.svt.se/nyheter/rss.xml"]),
+    ("Dagens Samhälle", "dagenssamhalle.se",
+     ["https://www.dagenssamhalle.se/rss.xml", "https://www.dagenssamhalle.se/feed/", "https://www.dagenssamhalle.se/rss"]),
+    ("BleepingComputer (engelska)", "bleepingcomputer.com",
+     ["https://www.bleepingcomputer.com/feed/"], "en"),
+    ("The Record (engelska)", "therecord.media",
+     ["https://therecord.media/feed", "https://therecord.media/feed/"], "en"),
 ]
 
 # Ordning spelar roll: första träffen avgör kategorin.
@@ -41,6 +50,29 @@ KATEGORIER = [
     ("Sårbarhet", r"s[åa]rbarhet(?:en)?\b.{0,40}(?:utnyttj|attack|hacker)|zero-?day|nolldagars"),
 ]
 _KAT = [(n, re.compile(rx, re.I)) for n, rx in KATEGORIER]
+
+# Engelska källor: samma kategorinamn, men bara om Sverige nämns.
+SVERIGE = re.compile(r"\bswed(?:en|ish|es)\b|\bsweden's\b|stockholm|gothenburg|g[öo]teborg|malm[öo]|uppsala", re.I)
+KATEGORIER_EN = [
+    ("Ransomware", r"ransomware|ransom demand|extortion"),
+    ("Dataläcka", r"data (?:breach|leak)|leaked|stolen data|exposed (?:data|records)|personal data"),
+    ("Dataintrång", r"cyber ?attack|hack(?:ed|ers?|ing)?\b|breach|intrusion|compromis"),
+    ("DDoS", r"\bddos\b|denial[- ]of[- ]service"),
+    ("Sårbarhet", r"zero-?day|vulnerabilit|actively exploited"),
+    ("It-incident", r"outage|it incident|cyber incident"),
+]
+_KAT_EN = [(n, re.compile(rx, re.I)) for n, rx in KATEGORIER_EN]
+
+
+def kategori_en(titel, ingress=""):
+    """Som kategori(), men för engelska rubriker. Kräver att Sverige nämns i rubriken eller ingressen."""
+    if not SVERIGE.search(titel or "") and not SVERIGE.search(ingress or ""):
+        return None
+    for text in (titel, ingress):
+        for namn, rx in _KAT_EN:
+            if rx.search(text or ""):
+                return namn
+    return None
 
 
 def kategori(titel, ingress=""):
@@ -82,7 +114,7 @@ def _lank_ok(lank, doman):
     return p.scheme == "https" and (host == doman or host.endswith("." + doman))
 
 
-def tolka(xml_bytes, namn, doman, nu):
+def tolka(xml_bytes, namn, doman, nu, sprak="sv"):
     """Plockar ut [{titel, kalla, lank, datum, kat}] ur ett RSS- eller Atom-flöde. Ogiltiga poster hoppas över."""
     root = ET.fromstring(xml_bytes)
     ut = []
@@ -104,7 +136,7 @@ def tolka(xml_bytes, namn, doman, nu):
             continue
         if not (0 <= (nu - d).total_seconds() <= DAGAR * 86400 + 3600):
             continue
-        kat = kategori(titel, ingress)
+        kat = (kategori_en if sprak == "en" else kategori)(titel, ingress)
         if kat:
             ut.append({"titel": titel, "kalla": namn, "lank": lank, "datum": d, "kat": kat})
     return ut
@@ -114,10 +146,12 @@ def samla(hamta, nu, tz):
     """hamta(url) -> bytes (kastar vid fel). Returnerar (lista, antal_fungerande_kallor).
     Dubbletter (samma länk eller samma rubrik) tas bort, nyast först."""
     alla, ok = [], 0
-    for namn, doman, urls in KALLOR:
+    for kalla in KALLOR:
+        namn, doman, urls = kalla[:3]
+        sprak = kalla[3] if len(kalla) > 3 else "sv"
         for url in urls:
             try:
-                alla += tolka(hamta(url), namn, doman, nu)
+                alla += tolka(hamta(url), namn, doman, nu, sprak)
                 ok += 1
                 break
             except Exception:     # nät, tom svar, trasig XML: pröva nästa adress

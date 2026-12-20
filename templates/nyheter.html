@@ -21,7 +21,7 @@
   {% else %}
   <p class="hd-tom">Just nu hittar vi inga rubriker att visa{% if not hd.ok %}, eller så gick det inte att nå mediernas flöden. Försök igen om en stund{% endif %}.</p>
   {% endif %}
-  <p class="liten">Källor: Computer Sweden, DN, Aftonbladet och SweClockers. Rubrikerna tillhör respektive utgivare och är mediernas uppgifter, inte bekräftade av oss. Listan sätts ihop automatiskt utifrån nyckelord och kan innehålla fel.</p>
+  <p class="liten">Källor i listan: {{ hd.lista|map(attribute='kalla')|unique|join(', ') or 'inga just nu' }}. Rubrikerna tillhör respektive utgivare och är mediernas uppgifter, inte bekräftade av oss. Listan sätts ihop automatiskt utifrån nyckelord och kan innehålla fel.</p>
   {% endif %}
 
   {% if egna %}
