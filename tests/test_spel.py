@@ -26,9 +26,9 @@ class Spel(unittest.TestCase):
         self.assertIn('id="spel"', html)
         self.assertIn('content="noindex, nofollow"', html)
 
-    def test_lankas_fran_sidfoten_med_rubrik(self):
+    def test_lankas_fran_sidfoten(self):
         html = (self.site / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Rast för SOC:en", html)
+        self.assertIn(">Bug Hunt</a>", html)
         self.assertIn('href="spel/"', html)
 
     def test_inte_i_sitemap(self):
