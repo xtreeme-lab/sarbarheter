@@ -87,6 +87,7 @@
   function tillampa() {
     var harVal = Object.keys(val).length > 0;
     document.body.classList.toggle("har-val", harVal);
+    if (ui.niva === "mina" && !harVal) { ui.niva = "alla"; synkaKnappar(); sparaUi(); }   // "Berör er" kräver att något är valt
     var lista = $("#lista"); if (!lista) { return; }
     var kort = $$("#lista .card");
     var synliga = 0, mina = 0;
@@ -367,6 +368,11 @@
     if (!b) return;
     var tile = b.classList.contains("stat");
     if (tile && b.dataset.filter === "nykrit") { location.href = ROOT + "nya-kritiska/?nya=1"; return; }
+    if (b.dataset.filter === "mina" && !Object.keys(val).length) {              // inget valt än: visa valet av system i stället för en tom lista
+      var mr = $("#mitt-ruta");
+      if (mr) { mr.open = true; if (mr.scrollIntoView) mr.scrollIntoView({ behavior: "smooth", block: "start" }); var ss = $("#sys-sok"); if (ss) ss.focus({ preventScroll: true }); }
+      return;
+    }
     if (b.dataset.filter) ui.niva = (tile && ui.niva === b.dataset.filter) ? "alla" : b.dataset.filter;
     else if (b.dataset.age) ui.age = +b.dataset.age;
     else if (b.dataset.sort) ui.sort = b.dataset.sort;
