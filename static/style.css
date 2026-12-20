@@ -869,3 +869,11 @@ html[data-tema="svartvit"]{--logo-kropp:#fff;--logo-karna:#000}
 html[data-tema="texttv"]{--logo-kropp:#ff0000;--logo-karna:#ffff00}
 header.topp nav{align-items:center}
 .instal-meny{display:inline-flex;align-items:center;line-height:1}
+/* Utseende ska se ut som övriga rader i inställningsmenyn */
+.instal-sub{margin:0 0 6px;padding:0;border:0}
+.instal-sub>summary,.instal-sub2>summary{font-weight:400;color:var(--accent);padding:3px 8px;border-radius:6px;font-size:inherit}
+.instal-sub>summary::after,.instal-sub2>summary::after{color:var(--accent);font-size:12px}
+.instal-sub2{margin:2px 0 0 10px}
+.instal-sub[open]>summary,.instal-sub2[open]>summary{background:var(--tint)}
+.val-nu{color:var(--muted)}
+.instal-lankar{gap:6px}
