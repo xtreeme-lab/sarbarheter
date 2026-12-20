@@ -241,7 +241,104 @@
     kn.addEventListener("click", function () {
       kopieraText(lagesbildText(mina_kort), function (ok) { st.textContent = ok ? "Kopierat" : "Kunde inte kopiera, markera och kopiera manuellt"; setTimeout(function () { st.textContent = ""; }, 3500); });
     });
-    rad.appendChild(kn); rad.appendChild(st); sam.appendChild(rad);
+    var rp = el("button", "Skapa rapport", "lb-knapp lb-rapport");
+    rp.type = "button";
+    rp.title = "Öppnar en rapport för era valda system som ni kan skriva ut eller spara som PDF";
+    rp.addEventListener("click", function () { visaRapport(mina_kort); });
+    rad.appendChild(kn); rad.appendChild(rp); rad.appendChild(st); sam.appendChild(rad);
+  }
+
+  /* Rapport: en utskriftsvänlig sida med det som berör de valda systemen. Byggs i webbläsaren, inget skickas någonstans. */
+  function rapportSortera(kort) {
+    return kort.slice().sort(function (a, b) {
+      if (a.dataset.utn !== b.dataset.utn) return +b.dataset.utn - +a.dataset.utn;
+      if (a.dataset.niva !== b.dataset.niva) return (+a.dataset.niva) - (+b.dataset.niva);
+      var da = a.dataset.utn === "1" ? a.dataset.kev : a.dataset.pub, db = b.dataset.utn === "1" ? b.dataset.kev : b.dataset.pub;
+      return da < db ? 1 : da > db ? -1 : 0;
+    });
+  }
+  function stangRapport() {
+    var r = document.getElementById("rapport"); if (r) r.parentNode.removeChild(r);
+    document.body.classList.remove("rapport-oppen");
+    document.removeEventListener("keydown", rapportTangent);
+    if (rapportTillbaka && rapportTillbaka.focus) rapportTillbaka.focus();
+  }
+  var rapportTillbaka = null;
+  function rapportTangent(e) { if (e.key === "Escape") stangRapport(); }
+  function visaRapport(mina_kort) {
+    var gammal = document.getElementById("rapport"); if (gammal) gammal.parentNode.removeChild(gammal);
+    rapportTillbaka = document.activeElement;
+    var MAXP = 40, lista = rapportSortera(mina_kort), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    var nu = new Date(), dag = nu.getFullYear() + "-" + z(nu.getMonth() + 1) + "-" + z(nu.getDate());
+    var gen = document.querySelector('meta[name="generated"]'); var uppd = gen ? gen.getAttribute("content").slice(0, 16).replace("T", " ") : "";
+    var system = Object.keys(val).map(snyggtNamn);
+    var utn = lista.filter(function (c) { return c.dataset.utn === "1"; });
+    var krit = utn.filter(function (c) { return c.dataset.niva === "1"; }).length;
+    var ransom = utn.filter(function (c) { return c.dataset.ransom === "1"; }).length;
+
+    var r = el("div", "", "rapport"); r.id = "rapport"; r.setAttribute("role", "dialog"); r.setAttribute("aria-modal", "true"); r.setAttribute("aria-label", "Rapport");
+    var vt = el("div", "", "rapport-verktyg");
+    var skriv = el("button", "Skriv ut eller spara som PDF", "rapport-knapp primar"); skriv.type = "button";
+    skriv.addEventListener("click", function () { window.print(); });
+    var stang = el("button", "Stäng", "rapport-knapp"); stang.type = "button"; stang.addEventListener("click", stangRapport);
+    vt.appendChild(skriv); vt.appendChild(stang); vt.appendChild(el("span", "Tips: välj \"Spara som PDF\" som skrivare.", "rapport-tips"));
+    r.appendChild(vt);
+
+    var s = el("article", "", "rapport-sida");
+    s.appendChild(el("p", "Sårbarheter.se", "rapport-lbl"));
+    s.appendChild(el("h1", "Rapport om sårbarheter för era system"));
+    s.appendChild(el("p", "Skapad " + dag + (uppd ? ". Uppgifterna uppdaterades " + uppd + "." : "."), "rapport-meta"));
+    var sh = el("h2", "System som rapporten gäller"); s.appendChild(sh);
+    s.appendChild(el("p", system.length ? system.join(", ") : "Inga system valda."));
+
+    s.appendChild(el("h2", "Sammanfattning"));
+    if (!lista.length) {
+      s.appendChild(el("p", "Just nu finns inga sårbarheter i vår lista som berör de valda systemen."));
+    } else {
+      s.appendChild(el("p", pl(lista.length, "sårbarhet", "sårbarheter") + " i vår lista berör systemen. " + pl(utn.length, "är", "är") + " bekräftat utnyttjade av angripare" +
+        (utn.length ? " (" + krit + " av dem kritiska" + (ransom ? ", " + ransom + " används av ransomware-grupper" : "") + ")" : "") + ". " +
+        (lista.length - utn.length) + " är nya kritiska som ännu inte bekräftats utnyttjade."));
+      s.appendChild(el("h2", "Det här gör ni först"));
+      var steg = el("ol");
+      [ "Åtgärda det som är bekräftat utnyttjat och nåbart från internet först. Installera tillverkarens uppdatering eller följ tillverkarens råd.",
+        "Kan ni inte uppdatera direkt: begränsa åtkomsten från internet, stäng av berörd funktion eller ta bort systemet från nätet tills det går.",
+        "Kontrollera efteråt att versionen är uppdaterad och titta i loggarna efter ovanliga inloggningar. Hör av er till er IT-leverantör om ni misstänker intrång.",
+        "Gå därefter igenom de nya kritiska sårbarheterna och planera uppdatering."
+      ].forEach(function (t) { steg.appendChild(el("li", t)); });
+      s.appendChild(steg);
+
+      s.appendChild(el("h2", "Sårbarheter, i föreslagen ordning"));
+      lista.slice(0, MAXP).forEach(function (c, i) {
+        var cve = c.id.slice(2), t = c.querySelector(".r-titel"), n = c.querySelector(".r-niva"), sc = c.querySelector(".r-cvss"), ep = c.querySelector(".r-epss");
+        var d = c.querySelector(".desc"), rek = c.querySelectorAll(".rek ol li");
+        var post = el("section", "", "rapport-post");
+        var h = el("h3", (i + 1) + ". " + (t ? t.textContent.replace(/\s+/g, " ").trim() : cve)); post.appendChild(h);
+        var m = [cve, n ? n.textContent.trim() : "", c.dataset.utn === "1" ? "Utnyttjas redan" : "Ej bekräftat utnyttjad"];
+        if (c.dataset.ransom === "1") m.push("Används av ransomware");
+        if (sc) m.push("CVSS " + sc.textContent.trim());
+        if (ep) m.push("EPSS " + ep.textContent.replace("EPSS", "").trim());
+        var dd = c.dataset.utn === "1" ? c.dataset.kev : c.dataset.pub;
+        if (dd) m.push((c.dataset.utn === "1" ? "Tillagd i CISA:s lista " : "Publicerad ") + dd);
+        post.appendChild(el("p", m.join(" · "), "rapport-rad"));
+        if (d) post.appendChild(el("p", d.textContent.replace(/\s+/g, " ").trim()));
+        if (rek.length) {
+          post.appendChild(el("p", "Så åtgärdar ni:", "rapport-rad"));
+          var ul = el("ul"); for (var k = 0; k < rek.length; k++) ul.appendChild(el("li", rek[k].textContent.replace(/\s+/g, " ").trim()));
+          post.appendChild(ul);
+        }
+        post.appendChild(el("p", location.origin + "/cve/" + cve + "/", "rapport-lank"));
+        s.appendChild(post);
+      });
+      if (lista.length > MAXP) s.appendChild(el("p", "… och " + (lista.length - MAXP) + " till. Se alla på " + location.origin + "/ med era system valda."));
+    }
+
+    s.appendChild(el("h2", "Om rapporten"));
+    s.appendChild(el("p", "Rapporten bygger på CISA:s lista över sårbarheter som bekräftats utnyttjade, NVD och FIRST EPSS, och är sammanställd automatiskt på " + location.host + ". " +
+      "Matchningen mellan era system och sårbarheterna är förenklad och kan missa eller ta med fel poster. Rapporten är allmän vägledning och ersätter inte egen riskanalys eller tillverkarens anvisningar. Kontrollera alltid mot era faktiska versioner.", "rapport-sma"));
+    r.appendChild(s);
+    document.body.appendChild(r); document.body.classList.add("rapport-oppen");
+    document.addEventListener("keydown", rapportTangent);
+    skriv.focus();
   }
   function sorteraForst(mina_kort) {
     return mina_kort.slice().sort(function (a, b) {
