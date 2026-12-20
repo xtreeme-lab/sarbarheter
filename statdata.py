@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
+import cwenamn
 import leverantorer as L
 
 MAN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
@@ -167,6 +168,34 @@ def landkarta(kev, idag, dagar=365):
             "start_info": chips[0]["info"] if chips else ""}
 
 
+def cwe_topp(kev, idag, dagar=365, antal=8):
+    """Vanligaste svaghetstyperna (CWE) bland sårbarheter som lagts till senaste 12 månaderna.
+    En sårbarhet kan ha flera typer och räknas då en gång för varje. Procenten är andelen av de sårbarheter som har en typ angiven."""
+    r = Counter()
+    med = 0
+    for v in kev:
+        try:
+            d = _dag(v.get("dateAdded"))
+        except ValueError:
+            continue
+        if not 0 <= (idag - d).days <= dagar:
+            continue
+        nummer = set()
+        for c in v.get("cwes") or []:
+            if isinstance(c, str) and c.startswith("CWE-") and c[4:].isdigit():
+                nummer.add(int(c[4:]))
+        if nummer:
+            med += 1
+            r.update(nummer)
+    if not med:
+        return None
+    topp = r.most_common(antal)
+    stor = topp[0][1]
+    rader = [{"num": n, "id": f"CWE-{n}", "namn": cwenamn.namn(n), "n": c, "pct": round(100 * c / med),
+              "bredd": round(100 * c / stor), "url": f"https://cwe.mitre.org/data/definitions/{n}.html"} for n, c in topp]
+    return {"rader": rader, "med": med}
+
+
 def bygg(kev, idag):
     v = veckoserie(kev, idag)
-    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag)}
+    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag), "cwe": cwe_topp(kev, idag)}

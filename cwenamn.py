@@ -1,0 +1,50 @@
+"""Svenska kortnamn för de vanligaste svaghetstyperna (CWE, underhålls av MITRE).
+Okända nummer visas ändå, som "Övrig typ", med länk till MITRE:s beskrivning."""
+
+NAMN = {
+    20: "Bristfällig kontroll av indata",
+    22: "Sökvägsmanipulation (path traversal)",
+    59: "Följer länk till fel fil",
+    77: "Kommandoinjektion",
+    78: "Kommandoinjektion i operativsystemet",
+    79: "Skript i webbsidor (XSS)",
+    89: "SQL-injektion",
+    94: "Kodinjektion",
+    119: "Minnesfel, buffertgränser överskrids",
+    120: "Klassiskt buffertspill",
+    122: "Buffertspill i heapen",
+    125: "Läsning utanför minnesgränser",
+    190: "Heltalsspill",
+    200: "Information läcker ut",
+    264: "Behörigheter och åtkomstkontroll",
+    269: "Felaktig hantering av behörigheter",
+    284: "Bristfällig åtkomstkontroll",
+    287: "Bristfällig inloggningskontroll",
+    288: "Inloggning kan förbigås via annan väg",
+    306: "Inloggning saknas för viktig funktion",
+    345: "Ursprung verifieras inte",
+    352: "Förfalskade anrop (CSRF)",
+    362: "Race condition",
+    399: "Felaktig resurshantering",
+    415: "Dubbel frigörning av minne",
+    416: "Minne används efter frigörande",
+    427: "Okontrollerad sökväg för program",
+    434: "Farliga filer kan laddas upp",
+    476: "Nollpekare",
+    502: "Osäker deserialisering",
+    601: "Öppen omdirigering",
+    611: "Externa XML-entiteter (XXE)",
+    668: "Resurs exponeras för fel mottagare",
+    693: "Skyddsmekanism fungerar inte",
+    787: "Skrivning utanför minnesgränser",
+    798: "Hårdkodade lösenord",
+    843: "Typförväxling",
+    862: "Behörighetskontroll saknas",
+    863: "Felaktig behörighetskontroll",
+    918: "Serversidans förfalskade anrop (SSRF)",
+    1321: "Prototypförorening",
+}
+
+
+def namn(num):
+    return NAMN.get(num, "Övrig typ")

@@ -98,5 +98,28 @@ class Karta(unittest.TestCase):
         S.bygg([], IDAG)
 
 
+
+class Cwe(unittest.TestCase):
+    def test_raknar_och_hoppar_over_saknade_och_gamla(self):
+        kev = [dict(post(IDAG - timedelta(days=3)), cwes=["CWE-79", "CWE-20"]),
+               dict(post(IDAG - timedelta(days=9)), cwes=["CWE-79"]),
+               dict(post(IDAG - timedelta(days=9)), cwes=["NVD-CWE-noinfo"]),
+               dict(post(IDAG - timedelta(days=9)), cwes=[]),
+               dict(post(IDAG - timedelta(days=500)), cwes=["CWE-79"]),
+               dict(post(IDAG - timedelta(days=1)), cwes=["CWE-79", "CWE-79"])]
+        r = S.cwe_topp(kev, IDAG)
+        self.assertEqual(r["med"], 3)                                   # tre med giltig typ i perioden
+        self.assertEqual(r["rader"][0]["id"], "CWE-79")
+        self.assertEqual(r["rader"][0]["n"], 3)                         # dubblett på samma post räknas en gång
+        self.assertEqual(r["rader"][0]["pct"], 100)
+        self.assertEqual(r["rader"][1]["id"], "CWE-20")
+        self.assertTrue(r["rader"][0]["url"].startswith("https://cwe.mitre.org/"))
+
+    def test_okand_typ_och_tomt(self):
+        r = S.cwe_topp([dict(post(IDAG), cwes=["CWE-99999"])], IDAG)
+        self.assertEqual(r["rader"][0]["namn"], "Övrig typ")
+        self.assertIsNone(S.cwe_topp([], IDAG))
+
+
 if __name__ == "__main__":
     unittest.main()
