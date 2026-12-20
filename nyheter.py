@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
+from pathlib import Path
 from urllib.parse import urlparse
 
 DAGAR = 14          # visa händelser som är högst så här gamla
@@ -147,3 +148,22 @@ def demo(idag):
         {"titel": "Exempel: Kommun utsatt för ransomware (demo)", "kalla": "DN", "lank": "https://www.dn.se/", "datum": d, "kat": "Ransomware"},
         {"titel": "Exempel: Tjänsten nere efter DDoS (demo)", "kalla": "Aftonbladet", "lank": "https://www.aftonbladet.se/", "datum": g, "kat": "DDoS"},
     ]
+
+
+def egna(sokvag):
+    """Våra egna nyheter ur nyheter_egna.json: [{datum, rubrik, text, lank}], nyast först. Ogiltiga poster hoppas över."""
+    import json
+    try:
+        rader = json.loads(Path(sokvag).read_text(encoding="utf-8")).get("poster") or []
+    except Exception:
+        return []
+    ut = []
+    for p in rader:
+        try:
+            datetime.strptime(p["datum"], "%Y-%m-%d")
+            if not p.get("rubrik") or not p.get("text"):
+                continue
+        except (KeyError, ValueError, TypeError):
+            continue
+        ut.append({"datum": p["datum"], "rubrik": p["rubrik"], "text": p["text"], "lank": p.get("lank") or ""})
+    return sorted(ut, key=lambda x: x["datum"], reverse=True)   # stabilt: lika datum behåller filens ordning

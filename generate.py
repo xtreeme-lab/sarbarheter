@@ -821,11 +821,17 @@ def bygg_sajt(items, ctx, ut, demo):
     skriv("spel/index.html", "spel.html", "../", sida_titel="Bug Hunt",
           sida_beskrivning="Ett litet spel för en kafferast: skjut buggar och virus, slå ditt rekord.",
           kanonisk="/spel/", noindex=True)
-    if ctx.get("hd_pa"):
-        skriv("handelser/index.html", "handelser.html", "../", sida_titel="Händelser i Sverige: it-attacker och dataintrång",
-              sida_beskrivning="Rubriker om dataintrång, ransomware och it-incidenter från svenska medier, med länk till originalet. "
-                               "Vi visar bara rubrik, källa och datum.",
-              kanonisk="/handelser/")
+    skriv("nyheter/index.html", "nyheter.html", "../", sida_titel="Nyheter om sårbarheter och it-säkerhet",
+          sida_beskrivning="Nytt på Sårbarheter.se och rubriker om dataintrång, ransomware och it-incidenter från svenska medier, "
+                           "med länk till originalet.",
+          kanonisk="/nyheter/")
+    # den gamla adressen skickar vidare
+    gammal = ut / "handelser" / "index.html"
+    gammal.parent.mkdir(parents=True, exist_ok=True)
+    gammal.write_text('<!doctype html><html lang="sv"><meta charset="utf-8"><title>Nyheter</title>'
+                      '<meta name="robots" content="noindex"><link rel="canonical" href="' + SITE_URL + '/nyheter/">'
+                      '<meta http-equiv="refresh" content="0; url=../nyheter/">'
+                      '<p>Sidan har flyttat: <a href="../nyheter/">Nyheter</a>.</p></html>', encoding="utf-8")
     def _lpost(i):
         d = datetime.strptime(i["date"][:10], "%Y-%m-%d").date() if i.get("date") else idag_dt
         return statdata.post({"cveID": i["cve"], "vendorProject": i["vendor"], "product": i["product"],
@@ -890,7 +896,7 @@ def bygg_sajt(items, ctx, ut, demo):
 
     # sitemap och robots
     if not demo:
-        urls = ["/", "/om/", "/integritet/", "/kunskap/", "/statistik/", "/tillverkare/"] + [f"/tillverkare/{t['slug']}/" for t in tlista] + (["/handelser/"] if ctx.get("hd_pa") else []) + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
+        urls = ["/", "/om/", "/integritet/", "/kunskap/", "/statistik/", "/tillverkare/"] + [f"/tillverkare/{t['slug']}/" for t in tlista] + ["/nyheter/"] + [f"/kunskap/{k['slug']}/" for k in kunskap.SIDOR] + [f"/cve/{i['cve']}/" for i in items]
         rader = [f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{idag_txt}</lastmod></url>" for u in urls]
         (ut / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -986,6 +992,8 @@ def main():
         ctx["sd"] = None
     # Händelser i Sverige: rubriker från svenska medier. Fel ger tom lista, aldrig avbrutet bygge.
     ctx["hd_pa"] = las_handelser()
+    import nyheter as _ny
+    ctx["egna"] = _ny.egna(HERE / "nyheter_egna.json")
     ctx["hd"] = {"lista": [], "grupper": [], "ok": 0}
     if ctx["hd_pa"]:
         try:

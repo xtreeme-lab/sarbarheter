@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set topp_antal = 5 %}
+{% block innehall %}
+<article class="text hd-sida">
+  <p class="brod"><a href="{{ r }}">Start</a> › Nyheter</p>
+  <h1 class="hd-h1">Nyheter</h1>
+
+  {% if egna %}
+  <h2 class="ny-rub">Nytt på Sårbarheter.se</h2>
+  <ul class="ny-lista">
+    {% for p in egna[:topp_antal] %}
+    <li><time datetime="{{ p.datum }}">{{ p.datum }}</time>
+      <b>{% if p.lank %}<a href="{{ r }}{{ p.lank }}">{{ p.rubrik }}</a>{% else %}{{ p.rubrik }}{% endif %}</b>
+      <span>{{ p.text }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if egna|length > topp_antal %}
+  <details class="hd-fler"><summary>Visa alla ({{ egna|length - topp_antal }} till)</summary>
+    <ul class="ny-lista">
+      {% for p in egna[topp_antal:] %}
+      <li><time datetime="{{ p.datum }}">{{ p.datum }}</time>
+        <b>{% if p.lank %}<a href="{{ r }}{{ p.lank }}">{{ p.rubrik }}</a>{% else %}{{ p.rubrik }}{% endif %}</b>
+        <span>{{ p.text }}</span></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% endif %}
+
+  {% if hd_pa %}
+  <h2 class="ny-rub">Händelser i Sverige</h2>
+  {% macro hd_rad(p) %}<li><time datetime="{{ p.datum }}">{{ p.datum }}</time>
+        <span class="hd-kat">{{ p.kat }}</span>
+        <a href="{{ p.lank }}" target="_blank" rel="noopener noreferrer">{{ p.titel }}</a>
+        <span class="hd-kalla">{{ p.kalla }}</span></li>{% endmacro %}
+  {% if hd.lista %}
+  <ul class="hd-lista">{% for p in hd.lista[:topp_antal] %}{{ hd_rad(p) }}{% endfor %}</ul>
+  {% if hd.lista|length > topp_antal %}
+  <details class="hd-fler"><summary>Visa alla ({{ hd.lista|length - topp_antal }} till)</summary>
+    <ul class="hd-lista">{% for p in hd.lista[topp_antal:] %}{{ hd_rad(p) }}{% endfor %}</ul>
+  </details>
+  {% endif %}
+  {% else %}
+  <p class="hd-tom">Just nu hittar vi inga rubriker att visa{% if not hd.ok %}, eller så gick det inte att nå mediernas flöden. Försök igen om en stund{% endif %}.</p>
+  {% endif %}
+  <p class="liten">Källor: Computer Sweden, DN, Aftonbladet och SweClockers. Rubrikerna tillhör respektive utgivare och är mediernas uppgifter, inte bekräftade av oss. Listan sätts ihop automatiskt utifrån nyckelord och kan innehålla fel.</p>
+  {% endif %}
+
+  <h2>Officiella källor</h2>
+  <p>För råd, vägledning och anmälan: <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE</a>,
+     <a href="https://www.msb.se/" target="_blank" rel="noopener noreferrer">MSB</a> och
+     <a href="https://www.imy.se/" target="_blank" rel="noopener noreferrer">IMY</a> (personuppgiftsincidenter).</p>
+</article>
+{% endblock %}

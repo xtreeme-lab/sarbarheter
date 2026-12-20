@@ -1,0 +1,28 @@
+{
+  "poster": [
+    {
+      "datum": "2026-12-20",
+      "rubrik": "Ny sida: Hotbild och statistik",
+      "text": "Statistiksidan har fått karta överst, en ruta som sammanfattar vad som sticker ut just nu och klickbara kort: klicka på ett land, en risknivå, en tillverkare eller en vecka för att se vilka sårbarheter det gäller.",
+      "lank": "statistik/"
+    },
+    {
+      "datum": "2026-12-20",
+      "rubrik": "Fler guider i Kunskap",
+      "text": "Fyra nya förklaringar på svenska: vad en zero-day är, vad RCE (fjärrkodkörning) betyder, hur XSS fungerar och vad SQL-injektion är.",
+      "lank": "kunskap/"
+    },
+    {
+      "datum": "2026-12-20",
+      "rubrik": "Sårbarheter per tillverkare",
+      "text": "Tillverkare med flera sårbarheter har fått egna sidor, och startsidan visar vilka tillverkare som är mest aktuella just nu.",
+      "lank": "tillverkare/"
+    },
+    {
+      "datum": "2026-12-20",
+      "rubrik": "Kopiera lägesbild",
+      "text": "Välj era system på startsidan och tryck på Kopiera lägesbild för en färdig sammanfattning att klistra in i mejl eller chatt.",
+      "lank": ""
+    }
+  ]
+}

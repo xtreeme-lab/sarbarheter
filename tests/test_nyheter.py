@@ -73,11 +73,34 @@ class Sidan(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_sidan_och_lank(self):
-        html = (self.site / "handelser" / "index.html").read_text(encoding="utf-8")
+        html = (self.site / "nyheter" / "index.html").read_text(encoding="utf-8")
         self.assertIn("Händelser i Sverige", html)
+        self.assertIn("Nytt på Sårbarheter.se", html)
         self.assertIn("Computer Sweden", html)
         self.assertIn("inte bekräftade av oss", html)
-        self.assertIn('href="handelser/"', (self.site / "index.html").read_text(encoding="utf-8"))
+        self.assertIn('href="nyheter/"', (self.site / "index.html").read_text(encoding="utf-8"))
+        gammal = (self.site / "handelser" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('url=../nyheter/', gammal)
+
+    def test_visa_alla_efter_fem(self):
+        html = (self.site / "nyheter" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("Visa alla", html)   # demo och datafil har högst fem av varje
+
+
+
+class EgnaNyheter(unittest.TestCase):
+    def test_ogiltiga_poster_hoppas_over_och_nyast_forst(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "n.json"
+            f.write_text(json.dumps({"poster": [
+                {"datum": "2026-01-01", "rubrik": "Gammal", "text": "a"},
+                {"datum": "2026-12-01", "rubrik": "Ny", "text": "b", "lank": "x/"},
+                {"datum": "fel", "rubrik": "Trasig", "text": "c"},
+                {"datum": "2026-06-01", "rubrik": "", "text": "d"}]}), encoding="utf-8")
+            r = nyheter.egna(f)
+        self.assertEqual([x["rubrik"] for x in r], ["Ny", "Gammal"])
+        self.assertEqual(nyheter.egna(Path("/finns/inte.json")), [])
 
 
 if __name__ == "__main__":
