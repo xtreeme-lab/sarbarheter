@@ -724,3 +724,10 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 @media(max-width:600px){
   .toolbar .chips,.toolbar .fler,#fall-alla{display:none}
 }
+.filter-knapp{display:none}
+@media(max-width:600px){
+  .filter-knapp{display:inline-flex;align-items:center;margin:8px 0 0}
+  .toolbar.visa-filter .chips{display:flex}
+  .toolbar.visa-filter .fler{display:block}
+  .toolbar.visa-filter #fall-alla{display:inline-flex}
+}

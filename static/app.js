@@ -440,6 +440,13 @@
     fall.classList.toggle("on", oppna);
   });
   var ar = $("#ar"); if (ar) ar.addEventListener("change", function () { ui.ar = ar.value; sparaUi(); tillampa(); });
+  /* Mobil: knappen "Filter" fäller ut filterknapparna (de är dolda i stilarket på smal skärm) */
+  var fk = $("#filter-knapp");
+  if (fk) fk.addEventListener("click", function () {
+    var tb = $("#toolbar"); if (!tb) return;
+    var on = tb.classList.toggle("visa-filter");
+    fk.setAttribute("aria-expanded", on ? "true" : "false"); fk.classList.toggle("on", on);
+  });
   var sok = $("#sok"); if (sok) sok.addEventListener("input", function () { ui.q = sok.value.trim().toLowerCase(); sparaUi(); tillampa(); });
   /* tillverkarchips under "Läget idag": fyller sökrutan (andra klicket rensar). Utan JavaScript är de vanliga länkar. */
   Array.prototype.forEach.call(document.querySelectorAll(".tv-chip[data-sok]"), function (c) {
