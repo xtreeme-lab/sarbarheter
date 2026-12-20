@@ -1,0 +1,158 @@
+"""Data till statistiksidan: veckodiagram med trend och rutnätskarta över tillverkarnas land.
+
+Allt räknas på CISA:s hela lista (inte bara de poster som visas på startsidan). Ritningen (SVG-koordinater)
+görs här så att mallen blir enkel. Inget i den här filen hämtar något från nätet.
+"""
+import math
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+
+import leverantorer as L
+
+MAN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+
+def _dag(s):
+    return date.fromisoformat((s or "")[:10])
+
+
+def _kort(d):
+    return f"{d.day} {MAN[d.month - 1]}"
+
+
+def _spann(a, b):
+    return f"{a.day}–{b.day} {MAN[b.month - 1]}" if a.month == b.month else f"{_kort(a)}–{_kort(b)}"
+
+
+def _stapel(x, y, w, h, r=4):
+    """Stapel med rundade toppar och rak botten (mot basen)."""
+    if h <= 0:
+        return ""
+    r = min(r, h, w / 2)
+    return (f"M{x:.1f},{y + h:.1f}V{y + r:.1f}Q{x:.1f},{y:.1f} {x + r:.1f},{y:.1f}H{x + w - r:.1f}"
+            f"Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + r:.1f}V{y + h:.1f}Z")
+
+
+def veckoserie(kev, idag, antal=26):
+    """Nya utnyttjade per vecka (måndag till söndag) och glidande medelvärde över fyra veckor."""
+    mandag = idag - timedelta(days=idag.weekday())
+    forsta = mandag - timedelta(weeks=antal + 2)          # tre veckor extra för medelvärdet
+    n = [0] * (antal + 3)
+    ransom = [0] * (antal + 3)
+    for v in kev:
+        try:
+            d = _dag(v.get("dateAdded"))
+        except ValueError:
+            continue
+        i = (d - forsta).days // 7
+        if 0 <= i < len(n) and d <= idag:
+            n[i] += 1
+            if v.get("knownRansomwareCampaignUse") == "Known":
+                ransom[i] += 1
+    ut = []
+    for i in range(3, antal + 3):
+        start = forsta + timedelta(weeks=i)
+        slut = start + timedelta(days=6)
+        pagar = idag < slut
+        ut.append({"start": start, "slut": slut, "n": n[i], "ransom": ransom[i], "pagar": pagar,
+                   "snitt": sum(n[i - 3:i + 1]) / 4, "vecka": start.isocalendar()[1]})
+    return ut
+
+
+def trend(veckor):
+    """Senaste fyra hela veckorna mot de fyra före. None om det inte går att jämföra."""
+    v = [w for w in veckor if not w["pagar"]]
+    senaste, fore = sum(w["n"] for w in v[-4:]), sum(w["n"] for w in v[-8:-4])
+    if len(v) < 8 or fore == 0:
+        return None
+    pct = round((senaste - fore) / fore * 100)
+    riktning = "lika" if abs(pct) < 10 else ("fler" if pct > 0 else "färre")
+    return {"senaste": senaste, "fore": fore, "pct": abs(pct), "riktning": riktning}
+
+
+def diagram(veckor, bredd=640, hojd=230):
+    """SVG-geometri för stapeldiagrammet med trendlinje."""
+    vanster, hoger, topp, botten = 34, 8, 12, 26
+    pb, ph = bredd - vanster - hoger, hojd - topp - botten
+    maxv = max([w["n"] for w in veckor] + [w["snitt"] for w in veckor] + [1])
+    ymax = max(10, int(math.ceil(maxv / 10.0) * 10))
+    slot = pb / len(veckor)
+    bw = slot * 0.66
+    y = lambda v: topp + ph - v / ymax * ph
+    staplar, punkter, mandader = [], [], []
+    senaste_man = None
+    for i, w in enumerate(veckor):
+        x = vanster + i * slot + (slot - bw) / 2
+        h = w["n"] / ymax * ph
+        info = f"Vecka {w['vecka']} ({_spann(w['start'], w['slut'])}): {w['n']} nya utnyttjade"
+        if w["ransom"]:
+            info += f", varav {w['ransom']} med ransomware"
+        snitt = f"{w['snitt']:.1f}".replace(".", ",")
+        info += f". Snitt fyra veckor: {snitt}"
+        if w["pagar"]:
+            info += " (veckan pågår)"
+        staplar.append({"path": _stapel(x, topp + ph - h, bw, h), "x": vanster + i * slot, "w": slot,
+                        "info": info, "pagar": w["pagar"], "n": w["n"]})
+        punkter.append(f"{vanster + i * slot + slot / 2:.1f},{y(w['snitt']):.1f}")
+        if w["start"].day <= 7 and (senaste_man != w["start"].month):
+            mandader.append({"x": vanster + i * slot + slot / 2, "t": MAN[w["start"].month - 1]})
+            senaste_man = w["start"].month
+    rutor = [{"y": y(v), "t": str(int(v))} for v in (0, ymax / 2, ymax)]
+    return {"w": bredd, "h": hojd, "vanster": vanster, "hoger": bredd - hoger, "botten_y": topp + ph + 16,
+            "staplar": staplar, "linje": " ".join(punkter), "rutor": rutor, "manader": mandader,
+            "ymax": ymax, "slut": punkter[-1].split(",") if punkter else None,
+            "slutvarde": f"{veckor[-1]['snitt']:.1f}".replace(".", ",") if veckor else ""}
+
+
+def landkarta(kev, idag, dagar=365):
+    """Antal utnyttjade per tillverkarens land de senaste 12 månaderna, som rutor i ett rutnät."""
+    per = defaultdict(lambda: {"n": 0, "ransom": 0, "lev": Counter()})
+    oppen = oklart = totalt = 0
+    for v in kev:
+        try:
+            d = _dag(v.get("dateAdded"))
+        except ValueError:
+            continue
+        if not 0 <= (idag - d).days <= dagar:
+            continue
+        totalt += 1
+        k = L.land_for(v.get("vendorProject"))
+        if k == "oppen":
+            oppen += 1
+        elif k is None:
+            oklart += 1
+        else:
+            p = per[k]
+            p["n"] += 1
+            p["ransom"] += 1 if v.get("knownRansomwareCampaignUse") == "Known" else 0
+            p["lev"][v.get("vendorProject")] += 1
+    stor = max([p["n"] for p in per.values()] + [1])
+    T, S = 46, 50
+    kol = max(c for c, _r in L.RUTNAT.values()) + 1
+    rad = max(r for _c, r in L.RUTNAT.values()) + 1
+    rutor = []
+    for kod, (c, r) in L.RUTNAT.items():
+        p = per.get(kod)
+        n = p["n"] if p else 0
+        namn = L.LANDNAMN[kod]
+        if p:
+            lev = ", ".join(f"{a} ({b})" for a, b in p["lev"].most_common(3))
+            info = f"{namn}: {n} utnyttjade senaste 12 månaderna"
+            info += f", varav {p['ransom']} med ransomware. " if p["ransom"] else ". "
+            info += f"Vanligast: {lev}."
+        else:
+            info = f"{namn}: inga tillverkare med utnyttjade sårbarheter senaste 12 månaderna i vår lista."
+        o = round(0.2 + 0.8 * math.sqrt(n / stor), 2) if n else 0
+        rutor.append({"kod": kod, "x": c * S, "y": r * S, "t": T, "n": n, "o": o, "info": info, "mork": o > 0.6})
+    tabell = [{"namn": L.LANDNAMN[k], "n": p["n"], "ransom": p["ransom"],
+               "lev": ", ".join(f"{a} ({b})" for a, b in p["lev"].most_common(3))}
+              for k, p in sorted(per.items(), key=lambda kv: -kv[1]["n"])]
+    forst = max(rutor, key=lambda r: r["n"]) if rutor and stor > 0 and per else None
+    return {"w": kol * S - (S - T), "h": rad * S - (S - T), "rutor": rutor, "tabell": tabell, "totalt": totalt,
+            "oppen": oppen, "oklart": oklart, "karta_n": totalt - oppen - oklart,
+            "start_info": forst["info"] if forst else ""}
+
+
+def bygg(kev, idag):
+    v = veckoserie(kev, idag)
+    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag)}

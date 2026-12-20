@@ -790,7 +790,7 @@ def bygg_sajt(items, ctx, ut, demo):
           sida_beskrivning="Alla nya kritiska sårbarheter (CVSS 9,0 eller högre) från NVD de senaste två veckorna som inte är bekräftat utnyttjade, med sök och sortering.",
           kanonisk="/nya-kritiska/", noindex=True, stats=stats)
     skriv("statistik/index.html", "statistik.html", "../", sida_titel="Statistik: utnyttjade sårbarheter",
-          sida_beskrivning="Fördelning av risknivåer och vanligaste tillverkare bland de sårbarheter som bekräftats utnyttjade de senaste 30 dagarna.",
+          sida_beskrivning="Fördelning av risknivåer, vanligaste tillverkare, nya utnyttjade sårbarheter per vecka med trend och var tillverkarna har sitt huvudkontor.",
           kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning)
     skriv("kunskap/index.html", "kunskap.html", "../", s=None, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
           sida_titel="Kunskap om sårbarheter", sida_beskrivning="Korta förklaringar på svenska av CVSS, EPSS, CISA:s lista över utnyttjade sårbarheter, ransomware och patchning.",
@@ -924,6 +924,12 @@ def main():
         "bygg_id": nu_dt.strftime("%Y%m%d%H%M"), "ar": idag.year,
         "arkiv": arkiv, "certse_bm": certse, "antal_katalog": len(kev), "saknar_cvss": sum(1 for i in items if i["score"] is None),
     }
+    try:
+        import statdata
+        ctx["sd"] = statdata.bygg(kev, idag)
+    except Exception as e:      # diagram och karta är extra, ett fel där ska aldrig stoppa bygget
+        logga(f"Statistik: diagram och karta hoppades över ({e})")
+        ctx["sd"] = None
     bygg_sajt(items, ctx, ut, args.demo)
     logga(f"Klart: {len(items)} sårbarheter, {ctx['saknar_cvss']} saknar CVSS ännu, skrivet till {ut}")
 

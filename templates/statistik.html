@@ -27,6 +27,46 @@
       {% endfor %}
     </div>
   </section>
+  {% if sd %}{% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}{% set d = sd.diagram %}{% set k = sd.karta %}{% set t = sd.trend %}
+  <section class="box stat-bred" aria-labelledby="vk-rubrik">
+    <h2 class="box-rubrik" id="vk-rubrik">Nya utnyttjade sårbarheter per vecka</h2>
+    <p class="stat-not">Sårbarheter som CISA lagt till i sin lista, 26 veckor bakåt. Linjen visar genomsnittet för de senaste fyra veckorna. CISA lägger ofta till många på en gång, så enskilda veckor varierar mycket.</p>
+    {% if t %}<p class="trend-rad"><b>Senaste fyra veckorna:</b> {{ t.senaste }} nya mot {{ t.fore }} de fyra veckorna före, {% if t.riktning == "lika" %}alltså ungefär lika många.{% elif t.riktning == "fler" %}alltså {{ t.pct }} % fler.{% else %}alltså {{ t.pct }} % färre.{% endif %}</p>{% endif %}
+    <div class="legend"><span><i class="lg-stapel"></i>Nya per vecka</span><span><i class="lg-linje"></i>Snitt, fyra veckor</span></div>
+    <svg class="vk-svg" viewBox="0 0 {{ d.w }} {{ d.h }}" role="img" aria-label="Stapeldiagram: nya utnyttjade sårbarheter per vecka, senaste 26 veckorna. Tabell finns under diagrammet.">
+      {% for g in d.rutor %}<line class="rutlinje" x1="{{ d.vanster }}" x2="{{ d.hoger }}" y1="{{ g.y|round(1) }}" y2="{{ g.y|round(1) }}"/><text class="axel" x="{{ d.vanster - 6 }}" y="{{ (g.y + 4)|round(1) }}" text-anchor="end">{{ g.t }}</text>
+      {% endfor %}
+      {% for s in d.staplar %}<g class="vk-stapel{{ ' pagar' if s.pagar }}" tabindex="0" data-info="{{ s.info }}" aria-label="{{ s.info }}"><rect class="traff" x="{{ s.x|round(1) }}" y="0" width="{{ s.w|round(1) }}" height="{{ d.botten_y - 16 }}"/>{% if s.path %}<path d="{{ s.path }}"/>{% endif %}</g>
+      {% endfor %}
+      <polyline class="vk-linje" points="{{ d.linje }}"/>
+      {% if d.slut %}<circle class="vk-prick" cx="{{ d.slut[0] }}" cy="{{ d.slut[1] }}" r="4"/>{% endif %}
+      {% for m in d.manader %}<text class="axel" x="{{ m.x|round(1) }}" y="{{ d.botten_y }}" text-anchor="middle">{{ m.t }}</text>
+      {% endfor %}
+    </svg>
+    <p class="diagram-info" id="vk-info" aria-live="polite">{{ d.staplar[-1].info }}</p>
+    <details class="tabellvy"><summary>Visa som tabell</summary>
+      <div class="rullning"><table><thead><tr><th>Vecka</th><th>Period</th><th>Nya</th><th title="Varav kopplade till ransomware">Ransomware</th><th>Snitt, fyra veckor</th></tr></thead><tbody>
+      {% for w in sd.veckor|reverse %}<tr><td>{{ w.vecka }}</td><td>{{ w.start.day }} {{ manad[w.start.month] }} – {{ w.slut.day }} {{ manad[w.slut.month] }}{{ ' (pågår)' if w.pagar }}</td><td>{{ w.n }}</td><td>{{ w.ransom }}</td><td>{{ ('%.1f'|format(w.snitt))|replace('.', ',') }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    </details>
+  </section>
+
+  <section class="box stat-bred" aria-labelledby="kt-rubrik">
+    <h2 class="box-rubrik" id="kt-rubrik">Var tillverkarna har sitt huvudkontor</h2>
+    <p class="stat-not">Utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter tillverkarens huvudkontorsland. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan.</p>
+    <svg class="karta-svg" viewBox="-3 -3 {{ k.w + 6 }} {{ k.h + 6 }}" role="group" aria-label="Rutnätskarta över tillverkarnas länder. Tabell finns under kartan.">
+      {% for r in k.rutor %}<g class="ruta{{ ' har' if r.n }}" tabindex="0" role="button" transform="translate({{ r.x }} {{ r.y }})" data-info="{{ r.info }}" aria-label="{{ r.info }}"><rect width="{{ r.t }}" height="{{ r.t }}" rx="6"{% if r.n %} style="fill-opacity:{{ r.o }}"{% endif %}/><text x="{{ r.t // 2 }}" y="{{ r.t // 2 + 5 }}" text-anchor="middle"{% if r.mork %} class="mork"{% endif %}>{{ r.kod }}</text></g>
+      {% endfor %}
+    </svg>
+    <p class="diagram-info" id="kt-info" aria-live="polite">{{ k.start_info }}</p>
+    {% if k.tabell %}<details class="tabellvy"><summary>Visa som tabell</summary>
+      <div class="rullning"><table><thead><tr><th>Land</th><th>Antal</th><th title="Varav kopplade till ransomware">Ransomware</th><th>Vanligaste tillverkare</th></tr></thead><tbody>
+      {% for r in k.tabell %}<tr><td>{{ r.namn }}</td><td>{{ r.n }}</td><td>{{ r.ransom }}</td><td>{{ r.lev }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    </details>{% endif %}
+  </section>
+  {% endif %}
   <p>Så räknas nivåerna: <a href="{{ r }}kunskap/risknivaer/">Så räknas risknivån</a>.</p>
 </article>
 {% endblock %}
+{% block skript %}<script src="{{ r }}static/statistik.js?v={{ bygg_id }}" defer></script>{% endblock %}

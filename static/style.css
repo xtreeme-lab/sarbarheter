@@ -542,3 +542,42 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .laget-lank{float:right;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent);text-decoration:none}
 
 .prov-not{margin:0 0 12px;padding:8px 12px;border:1px dashed var(--accent);border-radius:8px;color:var(--text);font-size:13px}
+
+/* Statistik: veckodiagram och rutnätskarta */
+.stat-bred{margin-bottom:14px}
+.stat-not{color:var(--muted);font-size:13.5px;margin:4px 0 10px;line-height:1.5}
+.trend-rad{margin:0 0 10px;font-size:15px}
+.legend .lg-stapel{background:var(--accent)}
+.legend .lg-linje{height:3px;border-radius:2px;background:var(--text);vertical-align:middle;margin-bottom:2px}
+.vk-svg,.karta-svg{display:block;width:100%;height:auto;margin-top:8px}
+.vk-svg .rutlinje{stroke:var(--line);stroke-width:1}
+.vk-svg .axel{fill:var(--muted);font-size:11px}
+.vk-stapel{cursor:pointer;outline:none}
+.vk-stapel path{fill:var(--accent)}
+.vk-stapel.pagar path{fill-opacity:.55}
+.vk-stapel .traff{fill:transparent;stroke:none}
+.vk-stapel:hover .traff,.vk-stapel.vald .traff{fill:rgba(56,189,248,.1)}
+.vk-stapel:focus-visible .traff{stroke:var(--accent);stroke-width:1.5}
+.vk-linje{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.vk-prick{fill:var(--text);stroke:var(--panel);stroke-width:2;pointer-events:none}
+.diagram-info{margin:8px 0 0;min-height:2.6em;font-size:14px;color:var(--text)}
+.ruta{cursor:pointer;outline:none}
+.ruta rect{fill:none;stroke:var(--line);stroke-width:1.5}
+.ruta.har rect{fill:var(--accent);stroke:var(--accent)}
+.ruta text{fill:var(--muted);font-size:14px;font-weight:600;pointer-events:none}
+.ruta.har text{fill:var(--text)}
+.ruta.har text.mork{fill:var(--bg)}
+.ruta:hover rect,.ruta.vald rect{stroke:var(--text)}
+.ruta:focus-visible rect{stroke:var(--text);stroke-width:3}
+.tabellvy{margin-top:10px;font-size:13.5px}
+.tabellvy summary{cursor:pointer;color:var(--accent)}
+.tabellvy table{width:100%;border-collapse:collapse;margin-top:8px}
+.tabellvy th,.tabellvy td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabellvy th{color:var(--muted);font-weight:600}
+.tabellvy th,.tabellvy td{white-space:nowrap}
+.tabellvy td:last-child{white-space:normal;min-width:190px}
+.tabellvy .rullning{overflow-x:auto}
+@media(max-width:600px){
+  .vk-svg .axel{font-size:17px}
+  .ruta text{font-size:19px}
+}
