@@ -17,6 +17,7 @@
 <meta name="theme-color" content="#0a0f1e">
 {% if demo or noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="icon" href="{{ r }}static/favicon.svg" type="image/svg+xml">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("sb_tema");if(t&&/^(morkt|ljust|retro|svartvit|texttv)$/.test(t)&&t!=="morkt")d.setAttribute("data-tema",t)}catch(e){}})()</script>
 <link rel="stylesheet" href="{{ r }}static/style.css?v={{ bygg_id }}">
 </head>
 <body>
@@ -32,6 +33,28 @@
       <a href="{{ r }}statistik/">Statistik</a>
       <a href="{{ r }}kunskap/">Kunskap</a>
       <a href="https://www.cert.se/" target="_blank" rel="noopener noreferrer">CERT-SE ↗</a>
+          <details class="instal-meny" id="instal">
+        <summary aria-label="Inställningar" title="Inställningar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></summary>
+        <div class="instal-panel">
+          <b class="instal-rubrik">Inställningar</b>
+          <fieldset class="tema-val">
+            <legend>Utseende</legend>
+            <label><input type="radio" name="tema" value="morkt" checked><span class="sw sw-morkt"></span>Mörkt</label>
+            <label><input type="radio" name="tema" value="ljust"><span class="sw sw-ljust"></span>Ljust</label>
+            <label><input type="radio" name="tema" value="retro"><span class="sw sw-retro"></span>Retro</label>
+            <label><input type="radio" name="tema" value="svartvit"><span class="sw sw-svartvit"></span>Svart-vitt</label>
+            <label><input type="radio" name="tema" value="texttv"><span class="sw sw-texttv"></span>Text-TV</label>
+          </fieldset>
+          <div class="instal-lankar">
+            <a href="{{ r }}om/">Om Sårbarheter.se</a>
+            <a href="{{ r }}kunskap/kom-igang/">Så använder ni sajten</a>
+            <a href="{{ r }}kunskap/ordlista/">Ordlista</a>
+            <a href="{{ r }}integritet/">Integritet och cookies</a>
+            <a href="{{ r }}om/#floden">Flöden och RSS</a>
+            <a href="{{ r }}spel/">Bug Hunt</a>
+          </div>
+        </div>
+      </details>
     </nav>
   </header>
 
@@ -83,6 +106,7 @@
   <div class="innehall"><button class="stang" type="button" aria-label="Stäng">×</button><div id="zoom-kort"></div></div>
 </div>
 
+<script src="{{ r }}static/tema.js?v={{ bygg_id }}" defer></script>
 <script src="{{ r }}static/app.js?v={{ bygg_id }}" defer></script>
 {% block skript %}{% endblock %}
 {% if cf_token %}<!-- Cloudflare Web Analytics -->

@@ -1,0 +1,33 @@
+import re
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+TEMAN = ["morkt", "ljust", "retro", "svartvit", "texttv"]
+
+
+class Teman(unittest.TestCase):
+    def test_alla_teman_finns_i_css_och_meny(self):
+        css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+        html = (HERE / "templates" / "base.html").read_text(encoding="utf-8")
+        js = (HERE / "static" / "tema.js").read_text(encoding="utf-8")
+        for t in TEMAN:
+            self.assertIn(f'value="{t}"', html, t)
+            self.assertIn(f'"{t}"', js, t)
+            if t != "morkt":
+                self.assertIn(f'html[data-tema="{t}"]', css, t)
+        # tema.js och startskriptet ska kunna läsa samma lista
+        self.assertIn("(morkt|ljust|retro|svartvit|texttv)", html)
+
+    def test_varje_tema_satter_samma_variabler_som_mork(self):
+        css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+        rot = re.search(r":root\{(.*?)\}", css, re.S).group(1)
+        namn = set(re.findall(r"(--[a-z0-9-]+):", rot)) - {"--font"}
+        for t in TEMAN[1:]:
+            blk = re.search(r'html\[data-tema="%s"\]\{(.*?)\}' % t, css, re.S).group(1)
+            saknas = namn - set(re.findall(r"(--[a-z0-9-]+):", blk))
+            self.assertEqual(saknas, set(), f"{t} saknar {sorted(saknas)}")
+
+
+if __name__ == "__main__":
+    unittest.main()
