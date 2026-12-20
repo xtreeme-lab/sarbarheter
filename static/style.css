@@ -721,3 +721,9 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 @media(max-width:600px){.kort-svar{padding:12px 14px}.ks-lage{font-size:16px}}
 
 .siffer-forklaring{margin:6px 0 10px}
+
+#ks-innehall:not([data-pers]) .ks-steg{list-style:none;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;counter-reset:ks}
+#ks-innehall:not([data-pers]) .ks-steg li{counter-increment:ks;position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 38px;background:rgba(255,255,255,.02);font-size:15px}
+#ks-innehall:not([data-pers]) .ks-steg li::before{content:counter(ks);position:absolute;left:11px;top:10px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#06111f;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+@media(max-width:800px){#ks-innehall:not([data-pers]) .ks-steg{grid-template-columns:1fr}}
+.kort-svar .ks-not{margin:4px 0 0}
