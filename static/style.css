@@ -690,3 +690,15 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .slutsats{border-left:4px solid #e879f9;margin-bottom:18px}
 .slutsats ul{margin:6px 0 10px;padding-left:20px;display:grid;gap:7px;line-height:1.45}
 .slutsats .stat-not{margin:0}
+
+.tv-rad{margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px}
+.tv-lbl{color:#8fa0c4;margin-right:2px}
+.tv-chip{text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.tv-chip b{color:#e879f9}
+.tv-chip.on{border-color:#e879f9;background:#2a1b4d}
+.tv-alla{margin-left:2px}
+@media(max-width:600px){
+  .tv-rad{flex-wrap:nowrap;overflow-x:auto;margin:0 -2px 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .tv-lbl,.tv-alla{display:none}
+  .tv-chip{flex:0 0 auto}
+}

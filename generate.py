@@ -796,11 +796,13 @@ def bygg_sajt(items, ctx, ut, demo):
     import kunskap
     import statdata
     import tillverkare
+    tlista = tillverkare.bygg(items)
+    tv_slug = {t['namn']: t['slug'] for t in tlista}
     def _ld(d):
         d = {"@context": "https://schema.org", "inLanguage": "sv", **d}
         return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
     skriv("index.html", "index.html", "", lista=items, hero=items[0] if items else None, stats=stats,
-          topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning, ar_lista=ar_lista,
+          topp=topp, tv_slug=tv_slug, max_topp=topp[0][1] if topp else 1, fordelning=fordelning, ar_lista=ar_lista,
           grupper=catalog.GRUPPER, sysdata=sysdata, sida_titel="De allvarligaste sårbarheterna just nu, i klartext",
           sida_beskrivning="Svensk översikt över bekräftat utnyttjade och nya kritiska sårbarheter. Välj vilka system ni "
                            "använder och se bara det som berör er. Med CVSS, EPSS och länkar till CERT-SE.",
@@ -844,7 +846,6 @@ def bygg_sajt(items, ctx, ut, demo):
               schema=_ld({"@type": "Article", "headline": ks["titel"], "description": ks["beskrivning"],
                           "mainEntityOfPage": f"{SITE_URL}/kunskap/{ks['slug']}/",
                           "publisher": {"@type": "Organization", "name": "Sårbarheter.se", "url": SITE_URL}}))
-    tlista = tillverkare.bygg(items)
     skriv("tillverkare/index.html", "tillverkare.html", "../", t=None, tlista=tlista, sida_titel="Tillverkare och deras sårbarheter",
           sida_beskrivning="Tillverkare med flera allvarliga sårbarheter, till exempel utnyttjade eller kritiska, samlade på ett ställe.",
           kanonisk="/tillverkare/")

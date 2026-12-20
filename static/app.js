@@ -438,6 +438,18 @@
   });
   var ar = $("#ar"); if (ar) ar.addEventListener("change", function () { ui.ar = ar.value; sparaUi(); tillampa(); });
   var sok = $("#sok"); if (sok) sok.addEventListener("input", function () { ui.q = sok.value.trim().toLowerCase(); sparaUi(); tillampa(); });
+  /* tillverkarchips under "Läget idag": fyller sökrutan (andra klicket rensar). Utan JavaScript är de vanliga länkar. */
+  Array.prototype.forEach.call(document.querySelectorAll(".tv-chip[data-sok]"), function (c) {
+    c.addEventListener("click", function (e) {
+      if (!sok) return;
+      e.preventDefault();
+      var namn = c.getAttribute("data-sok"), av = sok.value.trim().toLowerCase() === namn.toLowerCase();
+      sok.value = av ? "" : namn;
+      sok.dispatchEvent(new Event("input"));
+      Array.prototype.forEach.call(document.querySelectorAll(".tv-chip"), function (x) { x.classList.toggle("on", !av && x === c); });
+      if (!av && sok.scrollIntoView) sok.scrollIntoView({ block: "center", behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  });
 
   /* länken "Ert företag" i menyn fäller ut rutan */
   document.addEventListener("click", function (e) {

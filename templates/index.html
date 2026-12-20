@@ -36,6 +36,11 @@
       <button type="button" class="stat beror-ruta" id="t-beror" data-filter="mina" title="Visa bara dessa" hidden><div class="n" id="t-beror-n">0</div><div class="l">Era system</div></button>
     </div>
   </section>
+  {% if topp %}
+  <p class="tv-rad"><span class="tv-lbl">Vanligaste tillverkare, senaste 30 dagarna:</span>
+      {% for namn, n in topp %}<a class="chip tv-chip" href="{{ r }}{{ 'tillverkare/' ~ tv_slug[namn] ~ '/' if namn in tv_slug else 'statistik/' }}" data-sok="{{ namn }}" title="Visa sårbarheter från {{ namn }}">{{ namn }} <b>{{ n }}</b></a>{% endfor %}
+      <a class="tv-alla" href="{{ r }}statistik/">Se statistik →</a></p>
+  {% endif %}
 
   <section class="mitt" id="mitt">
    <details class="mitt-ruta" id="mitt-ruta">

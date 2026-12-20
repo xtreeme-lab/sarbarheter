@@ -41,6 +41,10 @@ class Sidan(unittest.TestCase):
         self.assertIn("Typ av fel:", self.html)
         self.assertIn("Svenskt småföretag", self.html)
 
+    def test_tillverkarrad_pa_startsidan(self):
+        self.assertIn("Vanligaste tillverkare, senaste 30 dagarna", self.html)
+        self.assertIn('class="chip tv-chip"', self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
