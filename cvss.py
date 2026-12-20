@@ -199,3 +199,15 @@ def cwe_info(kod):
     return {"kod": kod,
             "namn": CWE_NAMN.get(int(m.group(1))) if m else None,
             "url": f"https://cwe.mitre.org/data/definitions/{m.group(1)}.html" if m else ""}
+
+
+# Svenska ord för det som visas på korten. Radardiagrammet och rådatan behåller CVSS-specifikationens engelska namn.
+SV_SEV = {"Critical": "Kritisk", "High": "Hög", "Medium": "Medel", "Low": "Låg", "None": "Ingen"}
+SV_KORT = {"Vector": "Åtkomst", "Complexity": "Svårighet", "Privileges": "Behörighet", "User int.": "Användare",
+           "Confid.": "Sekretess", "Integrity": "Integritet", "Avail.": "Tillgänglighet", "Requires": "Krav",
+           "Auth.": "Inloggning", "Scope": "Räckvidd", "Vuln C": "Sekretess", "Vuln I": "Integritet", "Vuln A": "Tillgänglighet",
+           "Sub C": "Följd: sekretess", "Sub I": "Följd: integritet", "Sub A": "Följd: tillgänglighet"}
+SV_VARDE = {"Network": "Nätverk", "Adjacent": "Närnät", "Local": "Lokal", "Physical": "Fysisk", "Low": "Låg", "High": "Hög",
+            "Medium": "Medel", "None": "Ingen", "Required": "Krävs", "Changed": "Ändrad", "Unchanged": "Oförändrad",
+            "Complete": "Fullständig", "Partial": "Delvis", "Single": "En", "Multiple": "Flera", "Present": "Finns",
+            "Passive": "Passiv", "Active": "Aktiv"}

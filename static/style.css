@@ -719,3 +719,5 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .ks-not{color:var(--muted);font-size:14px;margin:8px 0 6px}
 .kort-svar .lagesbild{margin-top:6px}
 @media(max-width:600px){.kort-svar{padding:12px 14px}.ks-lage{font-size:16px}}
+
+.siffer-forklaring{margin:6px 0 10px}

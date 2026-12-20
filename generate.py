@@ -666,7 +666,9 @@ def bygg_item(v, nvd, epss, bas, idag):
         "vsrc": cvss.vektorkalla(c.get("src", ""), c.get("typ", "")),
         "cwe": [cvss.cwe_info(w) for w in c.get("cwe", [])],
         "sev_en": sev_en, "sev_farg": sev_farg,
-        "chips": [{"k": cvss.KORTNAMN.get(nm, nm), "v": tx, "c": "hi" if f >= 0.7 else "mid" if f >= 0.35 else "lo"}
+        "sev_sv": cvss.SV_SEV.get(sev_en, sev_en),
+        "chips": [{"k": cvss.SV_KORT.get(cvss.KORTNAMN.get(nm, nm), cvss.KORTNAMN.get(nm, nm)), "v": cvss.SV_VARDE.get(tx, tx),
+                   "c": "hi" if f >= 0.7 else "mid" if f >= 0.35 else "lo"}
                   for nm, tx, f in axes],
         "radar_not": ("Axlarna visar CVSS-specifikationens vikter för varje värde, 100 % = mest gynnsamt för en angripare. "
                       + ("För CVSS 4.0 är värdena ungefärliga. " if ver == "4.0" else "")
