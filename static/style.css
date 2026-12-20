@@ -732,3 +732,5 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
   .toolbar.visa-filter #fall-alla{display:inline-flex}
 }
 @media(max-width:600px){ .siffer-forklaring{display:none} }
+.siffer-botten{display:none}
+@media(max-width:600px){ .siffer-botten{display:block} }
