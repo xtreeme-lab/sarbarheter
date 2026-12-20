@@ -42,9 +42,9 @@ class Sidan(unittest.TestCase):
         self.assertIn("Svenskt småföretag", self.html)
 
     def test_kort_svar_overst_i_vardagsspraak(self):
-        self.assertIn("Kort svar: vad ska vi göra?", self.html)
+        self.assertIn("Så här gör ni", self.html)
         self.assertIn("Låt allt uppdatera sig automatiskt", self.html)
-        self.assertLess(self.html.index("Kort svar"), self.html.index("Läget idag"))
+        self.assertLess(self.html.index("Så här gör ni"), self.html.index("Läget idag"))
 
     def test_tillverkarrad_pa_startsidan(self):
         self.assertIn("Drabbade tillverkare, senaste 30 dagarna", self.html)
