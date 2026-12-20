@@ -867,3 +867,5 @@ html[data-typ="militar"] :is(.card,.stat,.mini,.cert,.mitt-ruta,.instal-panel){b
 html[data-tema="retro"]{--logo-karna:#f8efd5}
 html[data-tema="svartvit"]{--logo-kropp:#fff;--logo-karna:#000}
 html[data-tema="texttv"]{--logo-kropp:#ff0000;--logo-karna:#ffff00}
+header.topp nav{align-items:center}
+.instal-meny{display:inline-flex;align-items:center;line-height:1}
