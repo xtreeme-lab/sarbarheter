@@ -137,5 +137,38 @@ class Detaljlistor(unittest.TestCase):
         self.assertEqual(v[-1]["key"], v[-1]["start"].isoformat())
 
 
+
+class Slutsatser(unittest.TestCase):
+    def _kev(self, per_vecka):
+        """per_vecka: lista (antal_av_X, antal_av_andra) för varje vecka, senaste sist."""
+        kev, mandag = [], IDAG - timedelta(days=IDAG.weekday())
+        n = len(per_vecka)
+        for k, (x, y) in enumerate(per_vecka):
+            dag = mandag - timedelta(weeks=n - 1 - k) + timedelta(days=1)
+            for j in range(x):
+                kev.append({"cveID": f"CVE-2026-1{k}{j:03d}", "vendorProject": "Mitel", "product": "A", "dateAdded": dag.isoformat()})
+            for j in range(y):
+                kev.append({"cveID": f"CVE-2026-2{k}{j:03d}", "vendorProject": f"Lev{j % 5}", "product": "B", "dateAdded": dag.isoformat()})
+        return kev
+
+    def test_leverans_fran_en_tillverkare_pekas_ut_och_raknas_bort(self):
+        kev = self._kev([(0, 5)] * 8 + [(0, 5), (0, 5), (0, 5), (20, 2)])
+        v = S.veckoserie(kev, IDAG)
+        rader = S.slutsatser(kev, v, IDAG)
+        batch = [r for r in rader if "gäller 20 av 22" in r]
+        self.assertEqual(len(batch), 1)
+        self.assertIn("Mitel", batch[0])
+        self.assertIn("Räknar man bort dem", batch[0])
+
+    def test_jamn_takt_ger_ingen_leveransrad(self):
+        kev = self._kev([(0, 6)] * 12)
+        rader = S.slutsatser(kev, S.veckoserie(kev, IDAG), IDAG)
+        self.assertFalse(any("En enskild tillverkare" in r for r in rader))
+        self.assertTrue(any("ungefär detsamma" in r for r in rader))
+
+    def test_tom_lista_kraschar_inte(self):
+        self.assertEqual(S.slutsatser([], S.veckoserie([], IDAG), IDAG), [])
+
+
 if __name__ == "__main__":
     unittest.main()

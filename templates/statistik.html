@@ -10,6 +10,13 @@
     <li><b>{{ stats.kritisk_hog }}</b> av dem är Kritiska eller Höga</li>
     <li><b>{{ stats.ransom }}</b> används av ransomware</li>
   </ul>
+  {% if sd and sd.slutsatser %}
+  <section class="box slutsats" aria-labelledby="sl-rubrik">
+    <h2 class="box-rubrik" id="sl-rubrik">Det här sticker ut just nu</h2>
+    <ul>{% for rad in sd.slutsatser %}<li>{{ rad }}</li>{% endfor %}</ul>
+    <p class="stat-not">Sammanställt automatiskt ur CISA:s lista med fasta regler. CISA lägger ofta till flera sårbarheter på en gång, så en topp i antal betyder inte alltid att något nytt hänt.</p>
+  </section>
+  {% endif %}
   {% if sd %}
 {% if sd %}{% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}{% set d = sd.diagram %}{% set k = sd.karta %}{% set t = sd.trend %}{% endif %}
   <section class="box stat-bred" aria-labelledby="kt-rubrik">

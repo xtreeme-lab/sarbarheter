@@ -686,3 +686,7 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .tv-lista li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .tv-lista{max-height:none;overflow:visible}
 .tv-dat{color:#8fa0c4;font-size:13px;margin-left:auto}
+
+.slutsats{border-left:4px solid #e879f9;margin-bottom:18px}
+.slutsats ul{margin:6px 0 10px;padding-left:20px;display:grid;gap:7px;line-height:1.45}
+.slutsats .stat-not{margin:0}

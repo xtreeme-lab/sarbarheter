@@ -33,7 +33,7 @@ def post(v, d, lokala=None):
     lokal = bool(lokala) and cve in lokala
     return {"cve": cve, "lank": f"cve/{cve}/" if lokal else f"https://nvd.nist.gov/vuln/detail/{cve}", "extern": not lokal,
             "vad": " ".join(x for x in (v.get("vendorProject"), v.get("product")) if x), "datum": f"{d.day} {MAN[d.month - 1]} {d.year}",
-            "ransom": v.get("knownRansomwareCampaignUse") == "Known"}
+            "ransom": v.get("knownRansomwareCampaignUse") == "Known", "lev": v.get("vendorProject") or ""}
 
 
 def _stapel(x, y, w, h, r=4):
@@ -221,7 +221,59 @@ def cwe_topp(kev, idag, dagar=365, antal=8, lokala=None):
     return {"rader": rader, "med": med}
 
 
+def slutsatser(kev, veckor, idag, cwe=None):
+    """Fyra, fem korta meningar om vad som sticker ut just nu. Bara fasta regler på siffrorna, inga bedömningar."""
+    ut = []
+    t = trend(veckor)
+    hela = [w for w in veckor if not w["pagar"]]
+    if t:
+        if t["riktning"] == "lika":
+            ut.append(f"Antalet nya utnyttjade sårbarheter är ungefär detsamma som tidigare: {t['senaste']} de senaste fyra veckorna "
+                      f"mot {t['fore']} veckorna före.")
+        else:
+            ut.append(f"{t['senaste']} nya utnyttjade sårbarheter de senaste fyra veckorna mot {t['fore']} veckorna före, "
+                      f"alltså {t['pct']} % {t['riktning']}.")
+    # en enda tillverkare som står för det mesta av en vecka (en leverans från CISA)
+    for w in reversed(veckor[-6:]):
+        if w["n"] < 8:
+            continue
+        per = Counter()
+        for p in w["poster"]:
+            per[p["lev"]] += 1
+        (namn, antal), = per.most_common(1) or [("", 0)]
+        if namn and antal / w["n"] >= 0.5:
+            rad = (f"Vecka {w['vecka']} ({_spann(w['start'], w['slut'])}) gäller {antal} av {w['n']} nya {namn}. "
+                   "En enskild tillverkare kan ge en topp, så siffran behöver inte betyda en ny våg.")
+            if t and w["key"] in {x["key"] for x in hela[-4:]} and t["riktning"] != "lika":
+                utan = t["senaste"] - antal
+                rad += f" Räknar man bort dem är jämförelsen {utan} mot {t['fore']}."
+            ut.append(rad)
+            break
+    senaste30 = Counter()
+    ransom90 = 0
+    for v in kev:
+        try:
+            dagar = (idag - _dag(v.get("dateAdded"))).days
+        except ValueError:
+            continue
+        if 0 <= dagar <= 30:
+            senaste30[v.get("vendorProject") or "Okänd leverantör"] += 1
+        if 0 <= dagar <= 90 and v.get("knownRansomwareCampaignUse") == "Known":
+            ransom90 += 1
+    if senaste30:
+        (namn, antal), = senaste30.most_common(1)
+        ut.append(f"Senaste 30 dagarna lades {sum(senaste30.values())} till, fördelade på {len(senaste30)} tillverkare. "
+                  f"Flest gäller {namn} ({antal}).")
+    if ransom90:
+        ut.append(f"{ransom90} av dem som lagts till senaste 90 dagarna används av ransomware-grupper.")
+    if cwe and cwe.get("rader"):
+        r = cwe["rader"][0]
+        ut.append(f"Vanligaste felet senaste 12 månaderna är {r['namn'].lower()} ({r['pct']} % av dem med angiven typ).")
+    return ut
+
+
 def bygg(kev, idag, lokala=None):
     v = veckoserie(kev, idag, lokala=lokala)
+    cwe = cwe_topp(kev, idag, lokala=lokala)
     return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag, lokala=lokala),
-            "cwe": cwe_topp(kev, idag, lokala=lokala)}
+            "cwe": cwe, "slutsatser": slutsatser(kev, v, idag, cwe)}
