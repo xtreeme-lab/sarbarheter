@@ -37,7 +37,7 @@
     </div>
   </section>
   {% if topp %}
-  <p class="tv-rad"><span class="tv-lbl">Drabbade tillverkare, senaste 30 dagarna:</span>
+  <p class="tv-rad"><span class="tv-lbl">Drabbade tillverkare, senaste 30 dagarna</span>
       {% for namn, n in topp %}<a class="chip tv-chip" href="{{ r }}{{ 'tillverkare/' ~ tv_slug[namn] ~ '/' if namn in tv_slug else 'statistik/' }}" data-sok="{{ namn }}" title="Visa sårbarheter från {{ namn }}">{{ namn }} <b>{{ n }}</b></a>{% endfor %}
 </p>
   {% endif %}

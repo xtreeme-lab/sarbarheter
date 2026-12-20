@@ -909,3 +909,5 @@ body.rapport-oppen{overflow:hidden}
   @page{margin:16mm}
 }
 .rapport-sida h1{background:none!important;color:#14213d!important;display:block!important;padding:0!important}
+/* Rubriken ovanför tillverkarchipsen, inte före dem */
+.tv-lbl{flex:0 0 100%;margin:0 0 2px}
