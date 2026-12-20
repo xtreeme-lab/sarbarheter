@@ -86,7 +86,9 @@ class Sidan(unittest.TestCase):
 
     def test_visa_alla_efter_fem(self):
         html = (self.site / "nyheter" / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("Visa alla", html)   # demo och datafil har högst fem av varje
+        # Sverige och Världen har högst fem rubriker i demon. "Nytt på Sårbarheter.se" kan ha fler (egna inlägg) och får då Visa alla.
+        extern = html.split("Nytt på Sårbarheter.se</h2>")[0]
+        self.assertNotIn("Visa alla", extern)
 
 
 
