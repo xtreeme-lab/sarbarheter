@@ -148,26 +148,26 @@ def radar_svg(axes):
          f'aria-label="CVSS-vektor som radardiagram" style="width:100%;max-width:{W}px;height:auto">']
     for f in (0.25, 0.5, 0.75, 1.0):
         pts = " ".join(f"{pt(k, f)[0]:.1f},{pt(k, f)[1]:.1f}" for k in range(n))
-        s.append(f'<polygon points="{pts}" fill="none" stroke="#e3e8ee" stroke-width="1"/>')
+        s.append(f'<polygon class="rd-grid" points="{pts}" fill="none" stroke="#e3e8ee" stroke-width="1"/>')
     for k in range(n):
         x, y, _, _ = pt(k, 1.0)
-        s.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#e3e8ee" stroke-width="1"/>')
+        s.append(f'<line class="rd-grid" x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#e3e8ee" stroke-width="1"/>')
     for f, txt in ((0.5, "50%"), (1.0, "100%")):
-        s.append(f'<text x="{cx + 8}" y="{cy - R * f + 14:.1f}" font-size="11" fill="#8a97a6">{txt}</text>')
+        s.append(f'<text x="{cx + 8}" y="{cy - R * f + 14:.1f}" font-size="11" class="rd-faint" fill="#8a97a6">{txt}</text>')
     poly = " ".join(f"{pt(k, a[2])[0]:.1f},{pt(k, a[2])[1]:.1f}" for k, a in enumerate(axes))
-    s.append(f'<polygon points="{poly}" fill="rgba(31,95,138,.14)" stroke="#1f5f8a" stroke-width="{SW}" '
+    s.append(f'<polygon class="rd-poly" points="{poly}" fill="rgba(31,95,138,.14)" stroke="#1f5f8a" stroke-width="{SW}" '
              f'stroke-linejoin="round"/>')
     for k, (namn, text, f) in enumerate(axes):
         x, y, _, _ = pt(k, f)
-        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}" fill="#1f5f8a"/>')
+        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{DOT}" class="rd-dot" fill="#1f5f8a"/>')
     for k, (namn, text, f) in enumerate(axes):
         x, y, cs, sn = pt(k, 1.0)
         lx, ly = x + cs * OFF, y + sn * OFF
         anchor = "start" if cs > 0.3 else "end" if cs < -0.3 else "middle"
         dn, dv = (-17, -2) if sn < -0.5 else (8, 23) if sn > 0.5 else (-4, 12)
-        s.append(f'<text x="{lx:.1f}" y="{ly + dn:.1f}" text-anchor="{anchor}" font-size="{F1}" fill="#6b7a89">{namn}</text>')
+        s.append(f'<text x="{lx:.1f}" y="{ly + dn:.1f}" text-anchor="{anchor}" font-size="{F1}" class="rd-muted" fill="#6b7a89">{namn}</text>')
         s.append(f'<text x="{lx:.1f}" y="{ly + dv:.1f}" text-anchor="{anchor}" font-size="{F2}" '
-                 f'font-weight="700" fill="#1b2733">{text}</text>')
+                 f'font-weight="700" class="rd-text" fill="#1b2733">{text}</text>')
     s.append("</svg>")
     return "".join(s)
 

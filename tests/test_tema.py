@@ -22,7 +22,7 @@ class Teman(unittest.TestCase):
     def test_varje_tema_satter_samma_variabler_som_mork(self):
         css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
         rot = re.search(r":root\{(.*?)\}", css, re.S).group(1)
-        namn = set(re.findall(r"(--[a-z0-9-]+):", rot)) - {"--font", "--logo-kropp", "--logo-karna"}
+        namn = {n for n in re.findall(r"(--[a-z0-9-]+):", rot) if not n.startswith(("--kort-", "--kc-"))} - {"--font", "--logo-kropp", "--logo-karna"}
         for t in TEMAN[1:]:
             blk = re.search(r'html\[data-tema="%s"\]\{(.*?)\}' % t, css, re.S).group(1)
             saknas = namn - set(re.findall(r"(--[a-z0-9-]+):", blk))

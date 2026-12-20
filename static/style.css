@@ -8,6 +8,10 @@
   --hero1:#1a1030; --cert1:#0c2a3d; --cert-line:#1e5f86; --hover-line:#3b4e7a; --senast-line:#4b6aa8; --glow:rgba(56,189,248,.10);
   --map-line:#1d2a5a; --map-bg1:#070c1e; --map-bg2:#0b1332; --land:#16255a; --land-line:#2c3f86;
   --logo-kropp:var(--crit); --logo-karna:var(--accent);
+  --kort-bg:#fff; --kort-text:#1b2733; --kort-muted:#6b7a89; --kort-line:#dde3ea; --kort-accent:#1f5f8a; --kort-track:#e6ebf1;
+  --kort-up:#b42318; --kort-down:#2e7d32; --kort-faint:#8a97a6; --kort-sub:#4b5a6a; --kort-grid:#e3e8ee;
+  --kc-hi-bg:#fdecea; --kc-hi-t:#a3271b; --kc-hi-l:#f3b8b2; --kc-mid-bg:#fdf2dc; --kc-mid-t:#855608; --kc-mid-l:#ecd29b;
+  --kc-lo-bg:#eef2f6; --kc-lo-t:#4b5a6a; --kc-lo-l:#d3dbe4;
   --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
@@ -107,33 +111,33 @@ h1 span{color:var(--accent)}
 /* Detaljkort (ljust kort med CVSS, EPSS och radar) */
 /* Liten klickbar version */
 .mini-kort{position:relative;display:grid;grid-template-columns:150px 270px;gap:14px;align-items:center;width:max-content;
-  max-width:100%;margin-top:14px;background:#fff;color:#1b2733;border-radius:12px;padding:12px 14px;cursor:zoom-in;
+  max-width:100%;margin-top:14px;background:var(--kort-bg);color:var(--kort-text);border-radius:12px;padding:12px 14px;cursor:zoom-in;
   border:2px solid transparent;transition:border-color .12s,box-shadow .12s}
 .mini-kort:hover,.mini-kort:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.25);outline:none}
-.mk-eyebrow{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;color:#6b7a89}
+.mk-eyebrow{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;color:var(--kort-muted)}
 .mk-score{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-1.5px}
 .mk-pill{display:inline-flex;align-items:center;gap:6px;border:2px solid currentColor;border-radius:8px;padding:1px 9px;
          font-weight:800;font-size:13px;margin-top:2px}
 .mk-pill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.mk-line{border-top:1px solid #dde3ea;margin:9px 0 7px}
-.mk-epss{font-size:28px;font-weight:800;color:#1f5f8a;line-height:1.1;letter-spacing:-.5px}
+.mk-line{border-top:1px solid var(--kort-line);margin:9px 0 7px}
+.mk-epss{font-size:28px;font-weight:800;color:var(--kort-accent);line-height:1.1;letter-spacing:-.5px}
 .mk-delta{font-size:12px;font-weight:800;margin-left:6px;letter-spacing:0;vertical-align:middle}
-.mk-delta.up{color:#b42318} .mk-delta.down{color:#2e7d32}
-.mk-track{height:7px;background:#e6ebf1;border-radius:4px;overflow:hidden;margin:6px 0 4px}
-.mk-track div{height:100%;background:#1f5f8a;border-radius:4px;min-width:7px}
-.mk-sub{font-size:11.5px;color:#6b7a89;min-height:14px}
+.mk-delta.up{color:var(--kort-up)} .mk-delta.down{color:var(--kort-down)}
+.mk-track{height:7px;background:var(--kort-track);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.mk-track div{height:100%;background:var(--kort-accent);border-radius:4px;min-width:7px}
+.mk-sub{font-size:11.5px;color:var(--kort-muted);min-height:14px}
 .mk-right{width:270px}
 .mk-chips{display:flex;flex-wrap:wrap;gap:5px}
 .mk-chip{display:inline-block;border:1px solid;border-radius:7px;padding:3px 8px;font-size:12px;line-height:1.3;white-space:nowrap}
 .mk-chip b{font-weight:700}
-.mk-chip.hi{background:#fdecea;color:#a3271b;border-color:#f3b8b2}
-.mk-chip.mid{background:#fdf2dc;color:#855608;border-color:#ecd29b}
-.mk-chip.lo{background:#eef2f6;color:#4b5a6a;border-color:#d3dbe4}
-.mk-leg{font-size:11px;color:#6b7a89;margin-top:8px}
+.mk-chip.hi{background:var(--kc-hi-bg);color:var(--kc-hi-t);border-color:var(--kc-hi-l)}
+.mk-chip.mid{background:var(--kc-mid-bg);color:var(--kc-mid-t);border-color:var(--kc-mid-l)}
+.mk-chip.lo{background:var(--kc-lo-bg);color:var(--kc-lo-t);border-color:var(--kc-lo-l)}
+.mk-leg{font-size:11px;color:var(--kort-muted);margin-top:8px}
 .mk-leg .mk-chip{padding:0 6px;font-size:11px}
-.mk-wait{color:#8a97a6;font-size:12px;text-align:center;padding:60px 0}
-.k-note{font-size:12px;color:#6b7a89;line-height:1.5;margin:6px 4px 0;max-width:520px}
-.mk-zoom{position:absolute;right:10px;bottom:6px;font-size:11px;color:#1f5f8a;opacity:.75}
+.mk-wait{color:var(--kort-faint);font-size:12px;text-align:center;padding:60px 0}
+.k-note{font-size:12px;color:var(--kort-muted);line-height:1.5;margin:6px 4px 0;max-width:520px}
+.mk-zoom{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--kort-accent);opacity:.75}
 @media(max-width:520px){.mini-kort{grid-template-columns:1fr;width:auto}.mk-right{width:100%}}
 
 /* Förstoring (overlay) */
@@ -144,35 +148,35 @@ h1 span{color:var(--accent)}
 #zoom .kort{margin-top:0}
 #zoom .k-right{padding-right:46px}
 @media(max-width:820px){ #zoom .k-right{padding-right:0;padding-top:30px} }
-#zoom .stang{position:absolute;top:8px;right:12px;z-index:2;border:0;background:#e6ebf1;color:#1b2733;width:34px;height:34px;
+#zoom .stang{position:absolute;top:8px;right:12px;z-index:2;border:0;background:var(--kort-track);color:var(--kort-text);width:34px;height:34px;
       border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
-#zoom .stang:hover{background:#cfd8e3}
-.kort{background:#fff;color:#1b2733;border-radius:14px;padding:26px 30px 0;margin-top:14px;overflow:hidden}
-.kort a{color:#1f5f8a}
+#zoom .stang:hover{background:var(--kort-line)}
+.kort{background:var(--kort-bg);color:var(--kort-text);border-radius:14px;padding:26px 30px 0;margin-top:14px;overflow:hidden}
+.kort a{color:var(--kort-accent)}
 .kort-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.25fr);gap:24px}
 @media(max-width:820px){.kort-grid{grid-template-columns:1fr}.k-right{text-align:left}}
-.k-eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#6b7a89}
+.k-eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--kort-muted)}
 .k-norm{letter-spacing:0;text-transform:none;font-weight:500;margin-left:6px}
 .k-score{font-size:clamp(64px,9vw,104px);font-weight:800;line-height:1.05;letter-spacing:-3px;margin-top:6px}
 .k-pill{display:inline-flex;align-items:center;gap:8px;border:2px solid currentColor;border-radius:10px;
         padding:5px 14px;font-weight:800;font-size:18px}
 .k-pill i{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
-.k-sub{color:#4b5a6a;font-size:16px;margin:16px 0 0;min-height:22px}
-.k-line{border-top:1px solid #dde3ea;margin:20px 0}
-.k-epss{font-size:clamp(56px,8vw,88px);font-weight:800;color:#1f5f8a;line-height:1.05;letter-spacing:-2px;margin-top:4px}
+.k-sub{color:var(--kort-sub);font-size:16px;margin:16px 0 0;min-height:22px}
+.k-line{border-top:1px solid var(--kort-line);margin:20px 0}
+.k-epss{font-size:clamp(56px,8vw,88px);font-weight:800;color:var(--kort-accent);line-height:1.05;letter-spacing:-2px;margin-top:4px}
 .k-delta{font-size:18px;font-weight:800;letter-spacing:0;margin-left:12px;vertical-align:middle}
-.k-delta.up{color:#b42318} .k-delta.down{color:#2e7d32}
-.k-track{height:12px;background:#e6ebf1;border-radius:7px;overflow:hidden;margin:12px 0 10px}
-.k-track div{height:100%;background:#1f5f8a;border-radius:7px;min-width:12px;transition:width .6s ease}
+.k-delta.up{color:var(--kort-up)} .k-delta.down{color:var(--kort-down)}
+.k-track{height:12px;background:var(--kort-track);border-radius:7px;overflow:hidden;margin:12px 0 10px}
+.k-track div{height:100%;background:var(--kort-accent);border-radius:7px;min-width:12px;transition:width .6s ease}
 .k-right{text-align:right}
 .k-cve{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:800}
-.k-meta{color:#6b7a89;font-size:16px;margin-top:6px}
+.k-meta{color:var(--kort-muted);font-size:16px;margin-top:6px}
 .k-radar{margin-top:10px;display:flex;justify-content:center}
-.k-wait{color:#8a97a6;font-size:14px;padding:70px 0}
-.k-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #dde3ea;
-        margin:18px -30px 0;padding:16px 30px;color:#6b7a89;font-size:14px;line-height:1.7}
+.k-wait{color:var(--kort-faint);font-size:14px;padding:70px 0}
+.k-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--kort-line);
+        margin:18px -30px 0;padding:16px 30px;color:var(--kort-muted);font-size:14px;line-height:1.7}
 .k-foot-r{text-align:right;display:flex;flex-direction:column;justify-content:space-between}
-.k-vec{font-family:ui-monospace,Menlo,Consolas,monospace;color:#1b2733;font-size:14px;word-break:break-all}
+.k-vec{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--kort-text);font-size:14px;word-break:break-all}
 @keyframes flash{0%{box-shadow:0 0 0 2px var(--accent),0 0 26px rgba(56,189,248,.55)}100%{box-shadow:0 0 0 0 transparent}}
 .card.flash{animation:flash 2.6s ease-out}
 select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:10px;font-size:13px}
@@ -923,3 +927,32 @@ body.rapport-oppen{overflow:hidden}
   header.topp nav .instal-meny{position:absolute;top:2px;right:0;margin:0}
 }
 .logo-ikon{transform:translateY(-9%)}
+
+/* Radarn i detaljkortet följer kortets färger (standardvärdena är desamma som attributen i SVG:n) */
+.rd-grid{stroke:var(--kort-grid)} .rd-faint{fill:var(--kort-faint)} .rd-muted{fill:var(--kort-muted)} .rd-text{fill:var(--kort-text)}
+.rd-poly{stroke:var(--kort-accent);fill:var(--kort-accent);fill-opacity:.14} .rd-dot{fill:var(--kort-accent)}
+
+/* Detaljkorten i övriga teman (standardläget, Mörkt, behåller de ljusa korten) */
+html[data-tema="ljust"]{--kort-accent:#0b6aa8}
+html[data-tema="retro"]{
+  --kort-bg:#fdf6e0; --kort-text:#2b1d0a; --kort-muted:#6e5326; --kort-line:#c9ac72; --kort-accent:#b23a0e; --kort-track:#e6d6a8;
+  --kort-up:#a4160a; --kort-down:#2f6b1f; --kort-faint:#8a6d3b; --kort-sub:#43310f; --kort-grid:#d8c28a;
+  --kc-hi-bg:#f6cfc6; --kc-hi-t:#7a0f06; --kc-hi-l:#d49a8e; --kc-mid-bg:#f2e0a8; --kc-mid-t:#6b4700; --kc-mid-l:#c9a85a;
+  --kc-lo-bg:#efe3c2; --kc-lo-t:#4d3f27; --kc-lo-l:#c9b78a;
+}
+html[data-tema="svartvit"]{
+  --kort-bg:#000; --kort-text:#fff; --kort-muted:#cfcfcf; --kort-line:#fff; --kort-accent:#fff; --kort-track:#444;
+  --kort-up:#fff; --kort-down:#fff; --kort-faint:#aaa; --kort-sub:#eee; --kort-grid:#555;
+  --kc-hi-bg:#000; --kc-hi-t:#fff; --kc-hi-l:#fff; --kc-mid-bg:#000; --kc-mid-t:#fff; --kc-mid-l:#fff; --kc-lo-bg:#000; --kc-lo-t:#fff; --kc-lo-l:#fff;
+}
+html[data-tema="texttv"]{
+  --kort-bg:#000; --kort-text:#fff; --kort-muted:#00ffff; --kort-line:#3355ff; --kort-accent:#ffff00; --kort-track:#00007a;
+  --kort-up:#ff5050; --kort-down:#00ff00; --kort-faint:#00ffff; --kort-sub:#fff; --kort-grid:#3355ff;
+  --kc-hi-bg:#a00000; --kc-hi-t:#fff; --kc-hi-l:#ff0000; --kc-mid-bg:#6b5d00; --kc-mid-t:#ffff00; --kc-mid-l:#ffff00;
+  --kc-lo-bg:#00007a; --kc-lo-t:#00ffff; --kc-lo-l:#3355ff;
+}
+html[data-tema="svartvit"] .kort,html[data-tema="svartvit"] .mini-kort,html[data-tema="texttv"] .kort,html[data-tema="texttv"] .mini-kort{border:1px solid var(--kort-line)}
+html[data-tema="svartvit"] .mini-kort,html[data-tema="texttv"] .mini-kort{border-width:2px}
+html[data-tema="svartvit"] :is(.mk-score,.k-score,.mk-pill,.k-pill){color:#fff!important}
+html[data-tema="texttv"] :is(.mk-score,.k-score,.mk-pill,.k-pill){color:#ffff00!important}
+.k-radar svg text{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
