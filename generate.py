@@ -794,6 +794,7 @@ def bygg_sajt(items, ctx, ut, demo):
     sysdata = {"cat": {sid: snamn for _g, rader in catalog.GRUPPER for sid, snamn, _rx in rader},
                "lev": [n for n, _ in levraknare.most_common(400)]}
     import kunskap
+    import statdata
     def _ld(d):
         d = {"@context": "https://schema.org", "inLanguage": "sv", **d}
         return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
@@ -822,9 +823,17 @@ def bygg_sajt(items, ctx, ut, demo):
               sida_beskrivning="Rubriker om dataintrång, ransomware och it-incidenter från svenska medier, med länk till originalet. "
                                "Vi visar bara rubrik, källa och datum.",
               kanonisk="/handelser/")
-    skriv("statistik/index.html", "statistik.html", "../", sida_titel="Statistik: utnyttjade sårbarheter",
-          sida_beskrivning="Fördelning av risknivåer, vanligaste tillverkare, nya utnyttjade sårbarheter per vecka med trend och drabbade tillverkare på karta.",
-          kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning)
+    def _lpost(i):
+        d = datetime.strptime(i["date"][:10], "%Y-%m-%d").date() if i.get("date") else idag_dt
+        return statdata.post({"cveID": i["cve"], "vendorProject": i["vendor"], "product": i["product"],
+                              "knownRansomwareCampaignUse": "Known" if i["ransom"] else ""}, d, {i["cve"]})
+    sorterade = sorted(urval, key=lambda i: (i.get("date") or "", i["cve"]), reverse=True)
+    drill_niva = {n: [_lpost(i) for i in sorterade if i["niva"] == n] for n in (1, 2, 3, 4)}
+    drill_lev = {namn: [_lpost(i) for i in sorterade if i["vendor"] == namn] for namn, _ in topp}
+    skriv("statistik/index.html", "statistik.html", "../", sida_titel="Hotbild och statistik",
+          sida_beskrivning="Hotbild och statistik: nya utnyttjade sårbarheter per vecka, drabbade tillverkare på karta, vanligaste sårbarhetstyperna och fördelning av risknivåer. Klicka dig vidare till enskilda sårbarheter.",
+          kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning,
+          drill_niva=drill_niva, drill_lev=drill_lev)
     skriv("kunskap/index.html", "kunskap.html", "../", s=None, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
           sida_titel="Kunskap om sårbarheter", sida_beskrivning="Korta förklaringar på svenska av CVSS, EPSS, CISA:s lista över utnyttjade sårbarheter, ransomware och patchning.",
           kanonisk="/kunskap/")

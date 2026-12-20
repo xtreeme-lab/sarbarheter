@@ -121,5 +121,21 @@ class Cwe(unittest.TestCase):
         self.assertIsNone(S.cwe_topp([], IDAG))
 
 
+
+class Detaljlistor(unittest.TestCase):
+    def test_landpaneler_storst_forst_och_veckor_har_poster(self):
+        kev = [dict(post(IDAG - timedelta(days=i), "Microsoft"), cveID=f"CVE-2026-{i}", product="X") for i in range(3)]
+        kev.append(dict(post(IDAG - timedelta(days=1), "SAP"), cveID="CVE-2026-9", product="Y"))
+        k = S.landkarta(kev, IDAG, lokala={"CVE-2026-0"})
+        self.assertEqual(list(k["paneler"])[0], "US")
+        us = k["paneler"]["US"]
+        self.assertEqual(us["n"], 3)
+        self.assertFalse(us["poster"][0]["extern"] if us["poster"][0]["cve"] == "CVE-2026-0" else False)
+        self.assertTrue(any(p["extern"] for p in us["poster"]))
+        v = S.veckoserie(kev, IDAG, lokala={"CVE-2026-0"})
+        self.assertEqual(sum(len(w["poster"]) for w in v), sum(w["n"] for w in v))
+        self.assertEqual(v[-1]["key"], v[-1]["start"].isoformat())
+
+
 if __name__ == "__main__":
     unittest.main()

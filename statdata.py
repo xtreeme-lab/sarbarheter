@@ -27,6 +27,15 @@ def _spann(a, b):
     return f"{a.day}–{b.day} {MAN[b.month - 1]}" if a.month == b.month else f"{_kort(a)}–{_kort(b)}"
 
 
+def post(v, d, lokala=None):
+    """En rad i en detaljlista: CVE med länk (egen sida om den finns, annars NVD), tillverkare och produkt, datum."""
+    cve = v.get("cveID") or ""
+    lokal = bool(lokala) and cve in lokala
+    return {"cve": cve, "lank": f"cve/{cve}/" if lokal else f"https://nvd.nist.gov/vuln/detail/{cve}", "extern": not lokal,
+            "vad": " ".join(x for x in (v.get("vendorProject"), v.get("product")) if x), "datum": f"{d.day} {MAN[d.month - 1]} {d.year}",
+            "ransom": v.get("knownRansomwareCampaignUse") == "Known"}
+
+
 def _stapel(x, y, w, h, r=4):
     """Stapel med rundade toppar och rak botten (mot basen)."""
     if h <= 0:
@@ -36,12 +45,13 @@ def _stapel(x, y, w, h, r=4):
             f"Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + r:.1f}V{y + h:.1f}Z")
 
 
-def veckoserie(kev, idag, antal=26):
+def veckoserie(kev, idag, antal=26, lokala=None):
     """Nya utnyttjade per vecka (måndag till söndag) och glidande medelvärde över fyra veckor."""
     mandag = idag - timedelta(days=idag.weekday())
     forsta = mandag - timedelta(weeks=antal + 2)          # tre veckor extra för medelvärdet
     n = [0] * (antal + 3)
     ransom = [0] * (antal + 3)
+    lista = [[] for _ in range(antal + 3)]
     for v in kev:
         try:
             d = _dag(v.get("dateAdded"))
@@ -50,6 +60,7 @@ def veckoserie(kev, idag, antal=26):
         i = (d - forsta).days // 7
         if 0 <= i < len(n) and d <= idag:
             n[i] += 1
+            lista[i].append((d, v))
             if v.get("knownRansomwareCampaignUse") == "Known":
                 ransom[i] += 1
     ut = []
@@ -58,7 +69,8 @@ def veckoserie(kev, idag, antal=26):
         slut = start + timedelta(days=6)
         pagar = idag < slut
         ut.append({"start": start, "slut": slut, "n": n[i], "ransom": ransom[i], "pagar": pagar,
-                   "snitt": sum(n[i - 3:i + 1]) / 4, "vecka": start.isocalendar()[1]})
+                   "snitt": sum(n[i - 3:i + 1]) / 4, "vecka": start.isocalendar()[1], "key": start.isoformat(),
+                   "poster": [post(v, d, lokala) for d, v in sorted(lista[i], key=lambda x: x[0], reverse=True)]})
     return ut
 
 
@@ -95,7 +107,7 @@ def diagram(veckor, bredd=640, hojd=230):
         if w["pagar"]:
             info += " (veckan pågår)"
         staplar.append({"path": _stapel(x, topp + ph - h, bw, h), "x": vanster + i * slot, "w": slot,
-                        "info": info, "pagar": w["pagar"], "n": w["n"]})
+                        "info": info, "pagar": w["pagar"], "n": w["n"], "key": w["key"]})
         punkter.append(f"{vanster + i * slot + slot / 2:.1f},{y(w['snitt']):.1f}")
         if w["start"].day <= 7 and (senaste_man != w["start"].month):
             mandader.append({"x": vanster + i * slot + slot / 2, "t": MAN[w["start"].month - 1]})
@@ -121,9 +133,9 @@ def _former():
     return _FORMER
 
 
-def landkarta(kev, idag, dagar=365):
+def landkarta(kev, idag, dagar=365, lokala=None):
     """Antal utnyttjade per tillverkarens land de senaste 12 månaderna, färdigt för en världskarta."""
-    per = defaultdict(lambda: {"n": 0, "ransom": 0, "lev": Counter()})
+    per = defaultdict(lambda: {"n": 0, "ransom": 0, "lev": Counter(), "rader": []})
     oppen = oklart = totalt = 0
     for v in kev:
         try:
@@ -143,6 +155,7 @@ def landkarta(kev, idag, dagar=365):
             p["n"] += 1
             p["ransom"] += 1 if v.get("knownRansomwareCampaignUse") == "Known" else 0
             p["lev"][v.get("vendorProject")] += 1
+            p["rader"].append((d, v))
     stor = max([p["n"] for p in per.values()] + [1])
     form = _former()
 
@@ -163,7 +176,10 @@ def landkarta(kev, idag, dagar=365):
     tabell = [{"namn": L.LANDNAMN[k], "n": p["n"], "ransom": p["ransom"],
                "lev": ", ".join(f"{a} ({b})" for a, b in p["lev"].most_common(3))}
               for k, p in sorted(per.items(), key=lambda kv: -kv[1]["n"])]
-    return {"vb": form["vb"], "bas": form["bas"], "lander": lander, "chips": chips, "tabell": tabell,
+    paneler = {k: {"namn": L.LANDNAMN[k], "n": p["n"], "ransom": p["ransom"], "lev": p["lev"].most_common(10),
+                   "poster": [post(v, d, lokala) for d, v in sorted(p["rader"], key=lambda x: x[0], reverse=True)[:10]]}
+               for k, p in sorted(per.items(), key=lambda kv: -kv[1]["n"])}
+    return {"vb": form["vb"], "bas": form["bas"], "lander": lander, "chips": chips, "tabell": tabell, "paneler": paneler,
             "totalt": totalt, "oppen": oppen, "oklart": oklart, "karta_n": totalt - oppen - oklart,
             "start_info": chips[0]["info"] if chips else ""}
 
@@ -197,14 +213,7 @@ def cwe_topp(kev, idag, dagar=365, antal=8, lokala=None):
     lokala = lokala or set()
 
     def exempel(n):
-        ut = []
-        for d, v in sorted(ex[n], key=lambda x: x[0], reverse=True)[:5]:
-            cve = v.get("cveID") or ""
-            lank = f"cve/{cve}/" if cve in lokala else f"https://nvd.nist.gov/vuln/detail/{cve}"
-            ut.append({"cve": cve, "lank": lank, "extern": cve not in lokala,
-                       "vad": " ".join(x for x in (v.get("vendorProject"), v.get("product")) if x),
-                       "datum": f"{d.day} {MAN[d.month - 1]} {d.year}"})
-        return ut
+        return [post(v, d, lokala) for d, v in sorted(ex[n], key=lambda x: x[0], reverse=True)[:5]]
 
     rader = [{"num": n, "id": f"CWE-{n}", "namn": cwenamn.namn(n), "forklaring": cwenamn.forklaring(n), "n": c,
               "pct": round(100 * c / med), "bredd": round(100 * c / stor), "exempel": exempel(n),
@@ -213,6 +222,6 @@ def cwe_topp(kev, idag, dagar=365, antal=8, lokala=None):
 
 
 def bygg(kev, idag, lokala=None):
-    v = veckoserie(kev, idag)
-    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag),
+    v = veckoserie(kev, idag, lokala=lokala)
+    return {"diagram": diagram(v), "trend": trend(v), "veckor": v, "karta": landkarta(kev, idag, lokala=lokala),
             "cwe": cwe_topp(kev, idag, lokala=lokala)}

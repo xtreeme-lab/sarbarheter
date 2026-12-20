@@ -1,33 +1,70 @@
 {% extends "base.html" %}
+{% macro poster(lista, r) %}<ul class="drill-lista">{% for p in lista %}<li><a href="{{ p.lank if p.extern else r ~ p.lank }}"{% if p.extern %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ p.cve }}</a> <span class="drill-vad">{{ p.vad }}</span>{% if p.ransom %} <span class="badge b-ransom">RANSOMWARE</span>{% endif %} <span class="cwe-dat">{{ p.datum }}</span></li>{% endfor %}</ul>{% endmacro %}
 {% block innehall %}
 <article class="text stat-sida">
   <p class="brod"><a href="{{ r }}">Start</a> › Statistik</p>
-  <h1>Statistik: utnyttjade sårbarheter</h1>
-  <p class="ingress">Sammanställning av de sårbarheter som bekräftats utnyttjade och lagts till i CISA:s lista de senaste 30 dagarna, i den här sajtens urval. Siffrorna uppdateras ungefär varje halvtimme.</p>
+  <h1>Hotbild och statistik</h1>
+  <p class="ingress">Så ser hotbilden ut just nu: var tillverkarna finns, vilka fel som utnyttjas, hur många nya sårbarheter som tillkommer och hur allvarliga de är. Klicka på ett land, en stapel, en nivå eller en tillverkare för att se vilka sårbarheter det gäller.</p>
   <ul class="stat-lista">
     <li><b>{{ stats.totalt }}</b> utnyttjade sårbarheter</li>
     <li><b>{{ stats.kritisk_hog }}</b> av dem är Kritiska eller Höga</li>
     <li><b>{{ stats.ransom }}</b> används av ransomware</li>
   </ul>
+  {% if sd %}
+{% if sd %}{% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}{% set d = sd.diagram %}{% set k = sd.karta %}{% set t = sd.trend %}{% endif %}
+  <section class="box stat-bred" aria-labelledby="kt-rubrik">
+    <h2 class="box-rubrik" id="kt-rubrik">Drabbade tillverkare</h2>
+    <p class="stat-not">Tillverkare med utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter var tillverkaren har sitt huvudkontor. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan. Kartdata: Natural Earth.</p>
+    <div class="karta-ram">
+    <svg class="karta-svg" viewBox="0 0 {{ k.vb[0] }} {{ k.vb[1] }}" role="group" aria-label="Världskarta över tillverkarnas länder. Tabell finns under kartan.">
+      <path class="land-bas" d="{{ k.bas }}"/>
+      {% for l in k.lander %}<path class="land{{ ' har' if l.n }}" d="{{ l.d }}"{% if l.n %} tabindex="0" role="button" data-land="{{ l.kod }}" data-yta="drill-land" data-key="{{ l.kod }}" data-info="{{ l.info }}" aria-label="{{ l.info }}" style="fill-opacity:{{ l.o }}"{% endif %}/>
+      {% endfor %}
+    </svg>
+    <div class="karta-skala"><span>Färre tillverkare</span><i class="skala"></i><span>Fler</span></div>
+    </div>
+    {% if k.chips %}<div class="land-chips">{% for c in k.chips %}<button type="button" class="land-chip" data-land="{{ c.kod }}" data-yta="drill-land" data-key="{{ c.kod }}" data-info="{{ c.info }}">{{ c.namn }} <b>{{ c.n }}</b></button>{% endfor %}</div>{% endif %}
+    <p class="diagram-info" id="kt-info" aria-live="polite">{{ k.start_info }}</p>
+    <div class="drill-yta" id="drill-land" aria-live="polite">
+      {% for kod, pn in k.paneler.items() %}<div class="drill" data-key="{{ kod }}"{% if not loop.first %} hidden{% endif %}>
+        <h3>{{ pn.namn }}: {{ pn.n }} utnyttjade senaste 12 månaderna{% if pn.ransom %}, varav {{ pn.ransom }} med ransomware{% endif %}</h3>
+        <p class="drill-lev">Tillverkare: {% for a, b in pn.lev %}<span>{{ a }} <b>{{ b }}</b></span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+        <p class="drill-rub">Senast tillagda</p>{{ poster(pn.poster, r) }}
+      </div>{% endfor %}
+    </div>
+    {% if k.tabell %}<details class="tabellvy"><summary>Visa som tabell</summary>
+      <div class="rullning"><table><thead><tr><th>Land</th><th>Antal</th><th title="Varav kopplade till ransomware">Ransomware</th><th>Vanligaste tillverkare</th></tr></thead><tbody>
+      {% for r in k.tabell %}<tr><td>{{ r.namn }}</td><td>{{ r.n }}</td><td>{{ r.ransom }}</td><td>{{ r.lev }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    </details>{% endif %}
+  </section>
+  {% endif %}
   <section class="charts">
     <div class="box">
       <h2 class="box-rubrik">Risknivå · utnyttjade sårbarheter</h2>
       <div class="stack">
-        {% for namn, antal, klass in fordelning %}{% if antal %}<div class="{{ klass }}" style="flex:{{ antal }}" title="{{ namn }}: {{ antal }}"></div>{% endif %}{% endfor %}
+        {% for namn, antal, klass in fordelning %}{% if antal %}<button type="button" class="seg {{ klass }}" style="flex:{{ antal }}" data-yta="drill-niva" data-key="{{ loop.index }}" title="{{ namn }}: {{ antal }}. Klicka för att se dem." aria-label="{{ namn }}: {{ antal }}. Visa dem."></button>{% endif %}{% endfor %}
       </div>
       <div class="legend">
-        {% for namn, antal, klass in fordelning %}<span><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</span>{% endfor %}
+        {% for namn, antal, klass in fordelning %}<button type="button" class="lg-knapp" data-yta="drill-niva" data-key="{{ loop.index }}"><i class="{{ klass }}"></i>{{ namn }} ({{ antal }})</button>{% endfor %}
+      </div>
+      <div class="drill-yta" id="drill-niva" aria-live="polite">
+        <p class="drill-tips">Klicka på en nivå för att se vilka sårbarheter det gäller.</p>
+        {% for n in [1, 2, 3, 4] %}<div class="drill" data-key="{{ n }}" hidden><h3>{{ fordelning[n - 1][0] }}: {{ drill_niva[n]|length }} utnyttjade, senaste 30 dagarna</h3>{% if drill_niva[n] %}{{ poster(drill_niva[n], r) }}{% else %}<p class="liten">Inga just nu.</p>{% endif %}</div>{% endfor %}
       </div>
     </div>
     <div class="box">
       <h2 class="box-rubrik">Vanligaste tillverkare</h2>
       {% for namn, antal in topp %}
-      <div class="bar-row"><span title="{{ namn }}">{{ namn }}</span>
-        <div class="bar"><div style="width:{{ (antal / max_topp * 100)|round|int }}%"></div></div><b>{{ antal }}</b></div>
+      <button type="button" class="bar-row bar-klick" data-yta="drill-lev" data-key="{{ namn }}"><span title="{{ namn }}">{{ namn }}</span><span class="bar"><span style="width:{{ (antal / max_topp * 100)|round|int }}%"></span></span><b>{{ antal }}</b></button>
       {% endfor %}
+      <div class="drill-yta" id="drill-lev" aria-live="polite">
+        <p class="drill-tips">Klicka på en tillverkare för att se vilka sårbarheter det gäller.</p>
+        {% for namn, antal in topp %}<div class="drill" data-key="{{ namn }}" hidden><h3>{{ namn }}: {{ antal }} utnyttjade, senaste 30 dagarna</h3>{{ poster(drill_lev[namn], r) }}</div>{% endfor %}
+      </div>
     </div>
   </section>
-  {% if sd %}{% set manad = ['', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] %}{% set d = sd.diagram %}{% set k = sd.karta %}{% set t = sd.trend %}
+  {% if sd %}
   <div class="stat-grid">
   {% if sd.cwe %}
   <section class="box stat-bred" aria-labelledby="cwe-rubrik">
@@ -60,7 +97,7 @@
     <svg class="vk-svg" viewBox="0 0 {{ d.w }} {{ d.h }}" role="img" aria-label="Stapeldiagram: nya utnyttjade sårbarheter per vecka, senaste 26 veckorna. Tabell finns under diagrammet.">
       {% for g in d.rutor %}<line class="rutlinje" x1="{{ d.vanster }}" x2="{{ d.hoger }}" y1="{{ g.y|round(1) }}" y2="{{ g.y|round(1) }}"/><text class="axel" x="{{ d.vanster - 6 }}" y="{{ (g.y + 4)|round(1) }}" text-anchor="end">{{ g.t }}</text>
       {% endfor %}
-      {% for s in d.staplar %}<g class="vk-stapel{{ ' pagar' if s.pagar }}" tabindex="0" data-info="{{ s.info }}" aria-label="{{ s.info }}"><rect class="traff" x="{{ s.x|round(1) }}" y="0" width="{{ s.w|round(1) }}" height="{{ d.botten_y - 16 }}"/>{% if s.path %}<path d="{{ s.path }}"/>{% endif %}</g>
+      {% for s in d.staplar %}<g class="vk-stapel{{ ' pagar' if s.pagar }}" tabindex="0" role="button" data-yta="drill-vk" data-key="{{ s.key }}" data-info="{{ s.info }}" aria-label="{{ s.info }}"><rect class="traff" x="{{ s.x|round(1) }}" y="0" width="{{ s.w|round(1) }}" height="{{ d.botten_y - 16 }}"/>{% if s.path %}<path d="{{ s.path }}"/>{% endif %}</g>
       {% endfor %}
       <polyline class="vk-linje" points="{{ d.linje }}"/>
       {% if d.slut %}<circle class="vk-prick" cx="{{ d.slut[0] }}" cy="{{ d.slut[1] }}" r="4"/>{% endif %}
@@ -68,30 +105,17 @@
       {% endfor %}
     </svg>
     <p class="diagram-info" id="vk-info" aria-live="polite">{{ d.staplar[-1].info }}</p>
+    <div class="drill-yta" id="drill-vk" aria-live="polite">
+      {% for w in sd.veckor %}<div class="drill" data-key="{{ w.key }}"{% if not loop.last %} hidden{% endif %}>
+        <h3>Vecka {{ w.vecka }} ({{ w.start.day }} {{ manad[w.start.month] }} – {{ w.slut.day }} {{ manad[w.slut.month] }}): {{ w.n }} nya</h3>
+        {% if w.poster %}{{ poster(w.poster, r) }}{% else %}<p class="liten">Inga nya den här veckan.</p>{% endif %}
+      </div>{% endfor %}
+    </div>
     <details class="tabellvy"><summary>Visa som tabell</summary>
       <div class="rullning"><table><thead><tr><th>Vecka</th><th>Period</th><th>Nya</th><th title="Varav kopplade till ransomware">Ransomware</th><th>Snitt, fyra veckor</th></tr></thead><tbody>
       {% for w in sd.veckor|reverse %}<tr><td>{{ w.vecka }}</td><td>{{ w.start.day }} {{ manad[w.start.month] }} – {{ w.slut.day }} {{ manad[w.slut.month] }}{{ ' (pågår)' if w.pagar }}</td><td>{{ w.n }}</td><td>{{ w.ransom }}</td><td>{{ ('%.1f'|format(w.snitt))|replace('.', ',') }}</td></tr>
       {% endfor %}</tbody></table></div>
     </details>
-  </section>
-  <section class="box stat-bred stat-hel" aria-labelledby="kt-rubrik">
-    <h2 class="box-rubrik" id="kt-rubrik">Drabbade tillverkare</h2>
-    <p class="stat-not">Tillverkare med utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter var tillverkaren har sitt huvudkontor. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan. Kartdata: Natural Earth.</p>
-    <div class="karta-ram">
-    <svg class="karta-svg" viewBox="0 0 {{ k.vb[0] }} {{ k.vb[1] }}" role="group" aria-label="Världskarta över tillverkarnas länder. Tabell finns under kartan.">
-      <path class="land-bas" d="{{ k.bas }}"/>
-      {% for l in k.lander %}<path class="land{{ ' har' if l.n }}" d="{{ l.d }}"{% if l.n %} tabindex="0" role="button" data-land="{{ l.kod }}" data-info="{{ l.info }}" aria-label="{{ l.info }}" style="fill-opacity:{{ l.o }}"{% endif %}/>
-      {% endfor %}
-    </svg>
-    <div class="karta-skala"><span>Färre tillverkare</span><i class="skala"></i><span>Fler</span></div>
-    </div>
-    {% if k.chips %}<div class="land-chips">{% for c in k.chips %}<button type="button" class="land-chip" data-land="{{ c.kod }}" data-info="{{ c.info }}">{{ c.namn }} <b>{{ c.n }}</b></button>{% endfor %}</div>{% endif %}
-    <p class="diagram-info" id="kt-info" aria-live="polite">{{ k.start_info }}</p>
-    {% if k.tabell %}<details class="tabellvy"><summary>Visa som tabell</summary>
-      <div class="rullning"><table><thead><tr><th>Land</th><th>Antal</th><th title="Varav kopplade till ransomware">Ransomware</th><th>Vanligaste tillverkare</th></tr></thead><tbody>
-      {% for r in k.tabell %}<tr><td>{{ r.namn }}</td><td>{{ r.n }}</td><td>{{ r.ransom }}</td><td>{{ r.lev }}</td></tr>
-      {% endfor %}</tbody></table></div>
-    </details>{% endif %}
   </section>
   </div>
   {% endif %}
