@@ -53,11 +53,14 @@
 
   <section class="box stat-bred" aria-labelledby="kt-rubrik">
     <h2 class="box-rubrik" id="kt-rubrik">Var tillverkarna har sitt huvudkontor</h2>
-    <p class="stat-not">Utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter tillverkarens huvudkontorsland. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan.</p>
-    <svg class="karta-svg" viewBox="-3 -3 {{ k.w + 6 }} {{ k.h + 6 }}" role="group" aria-label="Rutnätskarta över tillverkarnas länder. Tabell finns under kartan.">
-      {% for r in k.rutor %}<g class="ruta{{ ' har' if r.n }}" tabindex="0" role="button" transform="translate({{ r.x }} {{ r.y }})" data-info="{{ r.info }}" aria-label="{{ r.info }}"><rect width="{{ r.t }}" height="{{ r.t }}" rx="6"{% if r.n %} style="fill-opacity:{{ r.o }}"{% endif %}/><text x="{{ r.t // 2 }}" y="{{ r.t // 2 + 5 }}" text-anchor="middle"{% if r.mork %} class="mork"{% endif %}>{{ r.kod }}</text></g>
+    <p class="stat-not">Utnyttjade sårbarheter som lagts till i CISA:s lista de senaste 12 månaderna, efter tillverkarens huvudkontorsland. Det visar var tillverkaren finns, inte var angripare eller drabbade finns. {{ k.karta_n }} av {{ k.totalt }} går att placera. {{ k.oppen }} gäller öppen källkod och {{ k.oklart }} tillverkare där landet är oklart, de visas inte på kartan. Kartdata: Natural Earth.</p>
+    <svg class="karta-svg" viewBox="0 0 {{ k.vb[0] }} {{ k.vb[1] }}" role="group" aria-label="Världskarta över tillverkarnas länder. Tabell finns under kartan.">
+      <path class="land-bas" d="{{ k.bas }}"/>
+      {% for l in k.lander %}<path class="land{{ ' har' if l.n }}" d="{{ l.d }}"{% if l.n %} tabindex="0" role="button" data-land="{{ l.kod }}" data-info="{{ l.info }}" aria-label="{{ l.info }}" style="fill-opacity:{{ l.o }}"{% endif %}/>
       {% endfor %}
     </svg>
+    <div class="karta-skala"><span>Färre tillverkare</span><i class="skala"></i><span>Fler</span></div>
+    {% if k.chips %}<div class="land-chips">{% for c in k.chips %}<button type="button" class="land-chip" data-land="{{ c.kod }}" data-info="{{ c.info }}">{{ c.namn }} <b>{{ c.n }}</b></button>{% endfor %}</div>{% endif %}
     <p class="diagram-info" id="kt-info" aria-live="polite">{{ k.start_info }}</p>
     {% if k.tabell %}<details class="tabellvy"><summary>Visa som tabell</summary>
       <div class="rullning"><table><thead><tr><th>Land</th><th>Antal</th><th title="Varav kopplade till ransomware">Ransomware</th><th>Vanligaste tillverkare</th></tr></thead><tbody>

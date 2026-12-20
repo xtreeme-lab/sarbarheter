@@ -561,14 +561,16 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .vk-linje{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 .vk-prick{fill:var(--text);stroke:var(--panel);stroke-width:2;pointer-events:none}
 .diagram-info{margin:8px 0 0;min-height:2.6em;font-size:14px;color:var(--text)}
-.ruta{cursor:pointer;outline:none}
-.ruta rect{fill:none;stroke:var(--line);stroke-width:1.5}
-.ruta.har rect{fill:var(--accent);stroke:var(--accent)}
-.ruta text{fill:var(--muted);font-size:14px;font-weight:600;pointer-events:none}
-.ruta.har text{fill:var(--text)}
-.ruta.har text.mork{fill:var(--bg)}
-.ruta:hover rect,.ruta.vald rect{stroke:var(--text)}
-.ruta:focus-visible rect{stroke:var(--text);stroke-width:3}
+.land-bas,.land{fill:var(--line);stroke:var(--panel);stroke-width:.6;stroke-linejoin:round}
+.land.har{fill:var(--accent);cursor:pointer;outline:none}
+.land.har:hover,.land.har.vald{stroke:var(--text);stroke-width:1.4;filter:brightness(1.2)}
+.land.har:focus-visible{stroke:var(--text);stroke-width:2.2}
+.karta-skala{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--muted);font-size:12.5px}
+.skala{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(56,189,248,.45),rgb(56,189,248))}
+.land-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.land-chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.land-chip b{color:var(--accent);margin-left:4px}
+.land-chip:hover,.land-chip.vald{border-color:var(--accent)}
 .tabellvy{margin-top:10px;font-size:13.5px}
 .tabellvy summary{cursor:pointer;color:var(--accent)}
 .tabellvy table{width:100%;border-collapse:collapse;margin-top:8px}
@@ -579,5 +581,4 @@ details.kat>summary{cursor:pointer;font-size:14px;color:var(--text)}
 .tabellvy .rullning{overflow-x:auto}
 @media(max-width:600px){
   .vk-svg .axel{font-size:17px}
-  .ruta text{font-size:19px}
 }

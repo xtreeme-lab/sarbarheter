@@ -49,17 +49,6 @@ LANDNAMN = {
     "AU": "Australien", "RU": "Ryssland",
 }
 
-# Rutnätskarta: (kolumn, rad), grovt efter geografi. Varje land är en ruta av samma storlek.
-RUTNAT = {
-    "SE": (5, 0), "FI": (6, 0), "RU": (8, 0),
-    "CA": (0, 1), "GB": (3, 1), "DK": (5, 1), "LV": (6, 1),
-    "US": (0, 2), "NL": (4, 2), "DE": (5, 2), "CZ": (6, 2), "CN": (9, 2), "JP": (11, 2),
-    "FR": (4, 3), "CH": (5, 3), "IL": (7, 3), "KR": (10, 3),
-    "IN": (8, 4), "TW": (10, 4),
-    "AU": (10, 5),
-}
-
-
 def land_for(vendor):
     """ISO-landskod, 'oppen' för öppen källkod, annars None (oklart)."""
     n = (vendor or "").strip().lower()

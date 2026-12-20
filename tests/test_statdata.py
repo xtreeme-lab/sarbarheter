@@ -17,13 +17,11 @@ def post(dag, lev="Microsoft", ransom=False):
 
 
 class Leverantorer(unittest.TestCase):
-    def test_varje_land_har_namn_och_ruta(self):
+    def test_varje_land_har_namn_och_form_pa_kartan(self):
+        former = S._former()["land"]
         for kod in set(L.LAND.values()):
             self.assertIn(kod, L.LANDNAMN, kod)
-            self.assertIn(kod, L.RUTNAT, kod)
-
-    def test_rutor_ligger_inte_ovanpa_varandra(self):
-        self.assertEqual(len(set(L.RUTNAT.values())), len(L.RUTNAT))
+            self.assertIn(kod, former, f"{kod} saknar form i data/varldskarta.json")
 
     def test_nycklar_ar_smabokstaver_och_utan_dubbletter(self):
         self.assertTrue(all(n == n.lower() for n in L.LAND))
@@ -86,11 +84,12 @@ class Karta(unittest.TestCase):
                post(IDAG, "Apache"), post(IDAG, "Okänd AB"), post(IDAG - timedelta(days=400), "Cisco")]
         k = S.landkarta(kev, IDAG)
         self.assertEqual((k["totalt"], k["oppen"], k["oklart"], k["karta_n"]), (5, 1, 1, 3))
-        us = next(r for r in k["rutor"] if r["kod"] == "US")
+        us = next(r for r in k["lander"] if r["kod"] == "US")
         self.assertEqual(us["n"], 2)
         self.assertIn("1 med ransomware", us["info"])
         self.assertEqual(k["tabell"][0]["namn"], "USA")
-        self.assertEqual(next(r for r in k["rutor"] if r["kod"] == "SE")["n"], 0)
+        self.assertEqual(next(r for r in k["lander"] if r["kod"] == "SE")["n"], 0)
+        self.assertEqual([c["kod"] for c in k["chips"]], ["US", "CA"])           # bara länder med data får chip
 
     def test_tom_lista_kraschar_inte(self):
         k = S.landkarta([], IDAG)

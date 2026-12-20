@@ -3,9 +3,11 @@
 Allt räknas på CISA:s hela lista (inte bara de poster som visas på startsidan). Ritningen (SVG-koordinater)
 görs här så att mallen blir enkel. Inget i den här filen hämtar något från nätet.
 """
+import json
 import math
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from pathlib import Path
 
 import leverantorer as L
 
@@ -104,8 +106,22 @@ def diagram(veckor, bredd=640, hojd=230):
             "slutvarde": f"{veckor[-1]['snitt']:.1f}".replace(".", ",") if veckor else ""}
 
 
+_FORMER = None
+
+
+def _former():
+    """Länderformer (SVG-banor) från data/varldskarta.json. Saknas filen visas kartan utan former."""
+    global _FORMER
+    if _FORMER is None:
+        try:
+            _FORMER = json.loads((Path(__file__).resolve().parent / "data" / "varldskarta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _FORMER = {"vb": [1000, 500], "bas": "", "land": {}}
+    return _FORMER
+
+
 def landkarta(kev, idag, dagar=365):
-    """Antal utnyttjade per tillverkarens land de senaste 12 månaderna, som rutor i ett rutnät."""
+    """Antal utnyttjade per tillverkarens land de senaste 12 månaderna, färdigt för en världskarta."""
     per = defaultdict(lambda: {"n": 0, "ransom": 0, "lev": Counter()})
     oppen = oklart = totalt = 0
     for v in kev:
@@ -127,30 +143,28 @@ def landkarta(kev, idag, dagar=365):
             p["ransom"] += 1 if v.get("knownRansomwareCampaignUse") == "Known" else 0
             p["lev"][v.get("vendorProject")] += 1
     stor = max([p["n"] for p in per.values()] + [1])
-    T, S = 46, 50
-    kol = max(c for c, _r in L.RUTNAT.values()) + 1
-    rad = max(r for _c, r in L.RUTNAT.values()) + 1
-    rutor = []
-    for kod, (c, r) in L.RUTNAT.items():
+    form = _former()
+
+    def info(kod, p):
+        namn = L.LANDNAMN[kod]
+        s = f"{namn}: {p['n']} utnyttjade senaste 12 månaderna"
+        s += f", varav {p['ransom']} med ransomware. " if p["ransom"] else ". "
+        return s + "Vanligast: " + ", ".join(f"{a} ({b})" for a, b in p["lev"].most_common(3)) + "."
+
+    lander = []
+    for kod, d in form["land"].items():
         p = per.get(kod)
         n = p["n"] if p else 0
-        namn = L.LANDNAMN[kod]
-        if p:
-            lev = ", ".join(f"{a} ({b})" for a, b in p["lev"].most_common(3))
-            info = f"{namn}: {n} utnyttjade senaste 12 månaderna"
-            info += f", varav {p['ransom']} med ransomware. " if p["ransom"] else ". "
-            info += f"Vanligast: {lev}."
-        else:
-            info = f"{namn}: inga tillverkare med utnyttjade sårbarheter senaste 12 månaderna i vår lista."
-        o = round(0.2 + 0.8 * math.sqrt(n / stor), 2) if n else 0
-        rutor.append({"kod": kod, "x": c * S, "y": r * S, "t": T, "n": n, "o": o, "info": info, "mork": o > 0.6})
+        lander.append({"kod": kod, "d": d, "n": n, "o": round(0.45 + 0.55 * math.sqrt(n / stor), 2) if n else 0,
+                       "info": info(kod, p) if p else ""})
+    chips = [{"kod": k, "namn": L.LANDNAMN[k], "n": p["n"], "info": info(k, p)}
+             for k, p in sorted(per.items(), key=lambda kv: -kv[1]["n"])]
     tabell = [{"namn": L.LANDNAMN[k], "n": p["n"], "ransom": p["ransom"],
                "lev": ", ".join(f"{a} ({b})" for a, b in p["lev"].most_common(3))}
               for k, p in sorted(per.items(), key=lambda kv: -kv[1]["n"])]
-    forst = max(rutor, key=lambda r: r["n"]) if rutor and stor > 0 and per else None
-    return {"w": kol * S - (S - T), "h": rad * S - (S - T), "rutor": rutor, "tabell": tabell, "totalt": totalt,
-            "oppen": oppen, "oklart": oklart, "karta_n": totalt - oppen - oklart,
-            "start_info": forst["info"] if forst else ""}
+    return {"vb": form["vb"], "bas": form["bas"], "lander": lander, "chips": chips, "tabell": tabell,
+            "totalt": totalt, "oppen": oppen, "oklart": oklart, "karta_n": totalt - oppen - oklart,
+            "start_info": chips[0]["info"] if chips else ""}
 
 
 def bygg(kev, idag):
