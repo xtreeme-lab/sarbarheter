@@ -28,6 +28,19 @@ class Teman(unittest.TestCase):
             saknas = namn - set(re.findall(r"(--[a-z0-9-]+):", blk))
             self.assertEqual(saknas, set(), f"{t} saknar {sorted(saknas)}")
 
+    def test_textstilar_finns_i_meny_css_och_skript(self):
+        css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+        html = (HERE / "templates" / "base.html").read_text(encoding="utf-8")
+        js = (HERE / "static" / "tema.js").read_text(encoding="utf-8")
+        for y in ["standard", "serif", "skrivmaskin", "militar", "tydlig"]:
+            self.assertIn(f'name="typ" value="{y}"', html, y)
+            self.assertIn(f'"{y}"', js, y)
+            if y != "standard":
+                self.assertIn(f'html[data-typ="{y}"]', css, y)
+        # Menyn är Utseende med undermenyerna Färg och Text
+        self.assertRegex(html, r"<summary>Utseende</summary>[\s\S]*Färg[\s\S]*Text")
+        self.assertIn("(serif|skrivmaskin|militar|tydlig)", html)
+
 
 if __name__ == "__main__":
     unittest.main()

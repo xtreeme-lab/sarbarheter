@@ -806,8 +806,11 @@ html[data-tema="retro"] body,html[data-tema="svartvit"] body,html[data-tema="tex
 .instal-panel{position:absolute;right:0;top:38px;z-index:60;width:260px;max-width:calc(100vw - 32px);background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:14px;color:var(--text)}
 .instal-rubrik{display:block;font-size:15px;margin-bottom:8px}
-.tema-val{display:none;border:0;margin:0 0 10px;padding:0}
-html.js .tema-val{display:block}
+.utseende,.tema-val{display:none}
+html.js .utseende{display:block}
+html.js .tema-val{display:block;border:0;margin:0 0 6px;padding:0 0 0 10px}
+.sr{position:absolute;left:-9999px}
+.tema-val{border:0;margin:0;padding:0}
 .tema-val legend{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;padding:0;margin-bottom:6px}
 .tema-val label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--text)}
 .tema-val label:hover{background:var(--tint)}
@@ -825,3 +828,33 @@ html.js .tema-val{display:block}
 html[data-tema="svartvit"]{filter:grayscale(1)}
 html[data-tema="texttv"] .blixt-etikett{background:#ff0000;color:#fff}
 html[data-tema="texttv"] .badge,html[data-tema="texttv"] .b-ransom{border:1px solid currentColor}
+
+/* Undermenyer i inställningar */
+.instal-sub{margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.instal-sub>summary,.instal-sub2>summary{cursor:pointer;list-style:none;font-weight:700;padding:7px 8px;border-radius:8px;display:flex;align-items:center;gap:8px}
+.instal-sub>summary::-webkit-details-marker,.instal-sub2>summary::-webkit-details-marker{display:none}
+.instal-sub>summary::after,.instal-sub2>summary::after{content:"▸";margin-left:auto;color:var(--muted)}
+.instal-sub[open]>summary::after,.instal-sub2[open]>summary::after{content:"▾"}
+.instal-sub>summary:hover,.instal-sub2>summary:hover{background:var(--tint)}
+.instal-sub2{margin-left:10px}
+.instal-sub2>summary{font-weight:600}
+.val-nu{font-weight:400;font-size:12.5px;color:var(--muted)}
+.ty{width:26px;text-align:center;font-weight:700;flex:none}
+.ty-serif{font-family:Georgia,"Times New Roman",serif}
+.ty-skrivmaskin{font-family:"Courier New",Courier,monospace}
+.ty-militar{font-family:"Courier New",Courier,monospace;letter-spacing:.06em}
+.ty-tydlig{font-family:Verdana,Tahoma,sans-serif}
+
+/* ===== Textstilar (Utseende > Text) ===== */
+h1,h2,h3,h4,.logo,.eyebrow{font-family:var(--font-rub,var(--font))}
+button,input,select,summary{font-family:inherit}
+html[data-typ="serif"]{--font:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif}
+html[data-typ="skrivmaskin"]{--font:"Courier New",Courier,"Liberation Mono",ui-monospace,monospace}
+html[data-typ="tydlig"]{--font:Verdana,Tahoma,"Trebuchet MS","Segoe UI",sans-serif}
+html[data-typ="tydlig"] body{font-size:17.5px;line-height:1.65;letter-spacing:.01em}
+html[data-typ="militar"]{--font:"Courier New",Courier,"Liberation Mono",ui-monospace,monospace;
+  --font-rub:"Stencil Std","Stencil","Allerta Stencil","Stardos Stencil",Impact,"Haettenschweiler","Arial Narrow Bold","Arial Narrow",sans-serif}
+html[data-typ="militar"] :is(h1,h2,h3,h4,header nav a,.chip,.badge,summary,.eyebrow,.lbl,.logo,.laget h2,.kort-rub){text-transform:uppercase;letter-spacing:.09em}
+html[data-typ="militar"] :is(h1,h2,h3,.logo){font-weight:700}
+html[data-typ="militar"] h1{font-size:clamp(22px,4.2vw,30px)}
+html[data-typ="militar"] :is(.card,.stat,.mini,.cert,.mitt-ruta,.instal-panel){border-style:solid;border-width:2px}
