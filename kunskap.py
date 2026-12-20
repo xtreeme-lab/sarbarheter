@@ -58,7 +58,7 @@ SIDOR = [
             ]),
             ("Vad den inte täcker", [
                 "Listan är <b>inte komplett</b>. En sårbarhet som utnyttjas men inte finns på listan kan fortfarande vara farlig, och nya sårbarheter hamnar där först när CISA fått belägg. Därför visar Sårbarheter.se också nya kritiska sårbarheter som <i>ännu inte</i> bekräftats utnyttjade, tydligt märkta.",
-                "Listan säger inte heller om det berör just era system. Använd <a href=\"../../#mitt\">Ert företag</a> för att se vad som kan gälla er.",
+                "Listan säger inte heller om det berör just era system. Använd <a href=\"../../#mitt\">Era system</a> för att se vad som kan gälla er.",
             ]),
             ("Datumen", [
                 "På Sårbarheter.se visas datumet då posten lades till på CISA:s lista för sådant som utnyttjas. Sårbarheten kan vara äldre än så. Då märks den \"gammal CVE\".",
@@ -98,7 +98,7 @@ SIDOR = [
         "ingress": "Du behöver inte åtgärda allt på en gång. Det viktiga är att göra det rätta först.",
         "sektioner": [
             ("1. Ta reda på vad ni har", [
-                "Skriv en enkel lista: brandvägg och VPN, e-postserver, webbplats, fjärråtkomst, servrar, datorer och backup. Du kan inte rätta det du inte vet att du har. Använd <a href=\"../../#mitt\">Ert företag</a> för att se vad som berör er.",
+                "Skriv en enkel lista: brandvägg och VPN, e-postserver, webbplats, fjärråtkomst, servrar, datorer och backup. Du kan inte rätta det du inte vet att du har. Använd <a href=\"../../#mitt\">Era system</a> för att se vad som berör er.",
             ]),
             ("2. Ta det som utnyttjas och är nåbart från internet först", [
                 "Börja med sårbarheter som <a href=\"../cisa-kev/\">bekräftats utnyttjade</a> i system som kan nås utifrån, som brandväggar, VPN, e-post och fjärråtkomst. Därefter nya kritiska sårbarheter i samma typ av system. Sist sådant som bara finns på interna datorer.",
