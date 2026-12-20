@@ -799,9 +799,9 @@ html[data-tema="retro"] body,html[data-tema="svartvit"] body,html[data-tema="tex
 /* ===== Kugghjul och inställningsmeny ===== */
 .instal-meny{position:relative;display:inline-block}
 .instal-meny>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
-  border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}
+  border:0;background:none;color:var(--muted);border-radius:6px}
 .instal-meny>summary::-webkit-details-marker{display:none}
-.instal-meny>summary:hover,.instal-meny[open]>summary{color:var(--text);border-color:var(--accent)}
+.instal-meny>summary:hover,.instal-meny[open]>summary{color:var(--text);border:0}
 .instal-meny>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .instal-panel{position:absolute;right:0;top:38px;z-index:60;width:260px;max-width:calc(100vw - 32px);background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:14px;color:var(--text)}
@@ -822,7 +822,7 @@ html.js .tema-val{display:block;border:0;margin:0 0 6px;padding:0 0 0 10px}
 .sw-retro{background:linear-gradient(90deg,#efe3c2 60%,#b23a0e 60%)}
 .sw-svartvit{background:linear-gradient(90deg,#000 50%,#fff 50%)}
 .sw-texttv{background:linear-gradient(90deg,#000 34%,#ffff00 34% 67%,#00ffff 67%)}
-.instal-lankar{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
+.instal-lankar{padding-top:4px;display:grid;gap:6px}
 .instal-lankar a{display:block;padding:3px 8px}
 @media(max-width:600px){header.topp nav .instal-meny{margin-left:auto}}
 html[data-tema="svartvit"]{filter:grayscale(1)}
