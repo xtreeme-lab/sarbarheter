@@ -12,7 +12,7 @@
   </ul>
   {% if sd and sd.slutsatser %}
   <section class="box slutsats" aria-labelledby="sl-rubrik">
-    <h2 class="box-rubrik" id="sl-rubrik">Det här sticker ut just nu</h2>
+    <h2 class="box-rubrik" id="sl-rubrik">Sammanfattning av läget</h2>
     <ul>{% for rad in sd.slutsatser %}<li>{{ rad }}</li>{% endfor %}</ul>
     <p class="stat-not">Sammanställt automatiskt ur CISA:s lista med fasta regler. CISA lägger ofta till flera sårbarheter på en gång, så en topp i antal betyder inte alltid att något nytt hänt.</p>
   </section>
