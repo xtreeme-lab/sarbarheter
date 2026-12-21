@@ -2,6 +2,12 @@
   "poster": [
     {
       "datum": "2026-12-21",
+      "rubrik": "Kunskap har byggts ut",
+      "text": "Guiderna är nu indelade i grupper med sökruta och en Börja här-rad. Varje guide har källor, datum för senaste kontroll och en hopfälld fördjupning. Tre nya guider: ANTS (CERT-SE:s kostnadsfria varningar), tvåfaktorsinloggning och nätfiske.",
+      "lank": "kunskap/"
+    },
+    {
+      "datum": "2026-12-21",
       "rubrik": "Skapa rapport för era system",
       "text": "Välj era system och tryck på Skapa rapport under Era system. Ni får en sida med det som berör er och vad ni ska göra, som ni kan skriva ut eller spara som PDF och skicka till IT-leverantören eller ledningen.",
       "lank": "#mitt"

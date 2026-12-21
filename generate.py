@@ -846,13 +846,14 @@ def bygg_sajt(items, ctx, ut, demo):
           kanonisk="/statistik/", stats=stats, topp=topp, max_topp=topp[0][1] if topp else 1, fordelning=fordelning,
           drill_niva=drill_niva, drill_lev=drill_lev)
     skriv("kunskap/index.html", "kunskap.html", "../", s=None, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
+          kungrupper=kunskap.GRUPPER, borja=kunskap.BORJA_HAR,
           sida_titel="Kunskap om sårbarheter", sida_beskrivning="Korta förklaringar på svenska av CVSS, EPSS, CISA:s lista över utnyttjade sårbarheter, ransomware och patchning.",
           kanonisk="/kunskap/")
     for ks in kunskap.SIDOR:
         skriv(f"kunskap/{ks['slug']}/index.html", "kunskap.html", "../../", s=ks, kunlista=kunskap.SIDOR, kun=kunskap.PER_SLUG,
               sida_titel=ks["titel"], sida_beskrivning=ks["beskrivning"], kanonisk=f"/kunskap/{ks['slug']}/",
               schema=_ld({"@type": "Article", "headline": ks["titel"], "description": ks["beskrivning"],
-                          "mainEntityOfPage": f"{SITE_URL}/kunskap/{ks['slug']}/",
+                          "mainEntityOfPage": f"{SITE_URL}/kunskap/{ks['slug']}/", "dateModified": ks["kontrollerad"],
                           "publisher": {"@type": "Organization", "name": "Sårbarheter.se", "url": SITE_URL}}))
     skriv("tillverkare/index.html", "tillverkare.html", "../", t=None, tlista=tlista, sida_titel="Tillverkare och deras sårbarheter",
           sida_beskrivning="Tillverkare med flera allvarliga sårbarheter, till exempel utnyttjade eller kritiska, samlade på ett ställe.",

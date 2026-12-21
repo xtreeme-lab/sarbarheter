@@ -284,7 +284,7 @@ SIDOR = [
             ("Om hot", [
                 "<b>Ransomware:</b> skadlig kod som låser företagets filer och kräver pengar. Se <a href=\"../ransomware/\">ransomware</a>.",
                 "<b>DDoS (överbelastningsattack):</b> en enorm mängd trafik som gör en tjänst eller webbplats otillgänglig en stund. Det handlar oftast om att tjänsten stängs ner, inte att data stjäls.",
-                "<b>Nätfiske (phishing):</b> bluffmejl eller sms som lurar någon att lämna lösenord eller öppna en skadlig fil.",
+                "<b>Nätfiske (phishing):</b> bluffmejl eller sms som lurar någon att lämna lösenord eller öppna en skadlig fil. Se <a href=\"../natfiske/\">nätfiske</a>.",
                 "<b>Intrång:</b> när någon obehörig tar sig in i ett system. Se <a href=\"../intrang/\">om ni blivit drabbade</a>.",
             ]),
             ("Siffror och listor på sajten", [
@@ -295,7 +295,8 @@ SIDOR = [
                 "<b>NVD:</b> USA:s nationella sårbarhetsdatabas. <b>CISA:</b> USA:s myndighet för cybersäkerhet. <b>CERT-SE:</b> Sveriges nationella centrum för it-incidenter, som ger råd och varningar.",
             ]),
             ("Skydd", [
-                "<b>Tvåfaktorsinloggning:</b> ett extra steg utöver lösenordet, till exempel en kod i en app. Då räcker det inte att någon stjäl lösenordet.",
+                "<b>Tvåfaktorsinloggning:</b> ett extra steg utöver lösenordet, till exempel en kod i en app. Då räcker det inte att någon stjäl lösenordet. Se <a href=\"../tvafaktor/\">tvåfaktorsinloggning</a>.",
+                "<b>ANTS:</b> CERT-SE:s kostnadsfria tjänst som varnar svenska verksamheter om sårbarheter i deras egna system på internet. Se <a href=\"../ants/\">ANTS</a>.",
                 "<b>Backup:</b> en kopia av data som ligger skyddad, helst utanför ert vanliga nätverk, och som ni har prövat att återställa från.",
                 "<b>Brandvägg:</b> släpper in och ut rätt trafik mellan ert nätverk och internet. <b>VPN:</b> en krypterad anslutning in till företagets nätverk, till exempel för hemarbete. Båda är ofta nåbara från internet, och därför vanliga mål.",
             ]),
@@ -331,6 +332,269 @@ SIDOR = [
         ],
         "rel": ["ransomware", "patcha", "ordlista"],
     },
+    {
+        "slug": "ants",
+        "titel": "ANTS: kostnadsfria varningar från CERT-SE om era egna system",
+        "kort": "CERT-SE:s tjänst som varnar svenska verksamheter när något på deras system på internet behöver åtgärdas.",
+        "beskrivning": "Vad ANTS från CERT-SE är, vem som kan ansluta, vad ni får, hur ni anmäler er och hur tjänsten skiljer sig från Sårbarheter.se.",
+        "ingress": "ANTS står för automatiska notifieringar om tekniska sårbarheter. Det är en kostnadsfri tjänst från CERT-SE som varnar när något i er verksamhets system på internet kan behöva åtgärdas.",
+        "sektioner": [
+            ("Vad tjänsten gör", [
+                "CERT-SE följer Sveriges allmänna angreppsyta på internet. När de hittar något hos en ansluten verksamhet som kan behöva åtgärdas, till exempel en server med en känd sårbarhet, en osäker inställning eller en enhet som är ansluten till ett övertaget botnät, skickas en notifiering till den e-postadress som verksamheten har uppgett.",
+                "Notifieringar skickas en gång per dag, normalt på morgonen. Den sista dagen i varje månad skickas en testnotifiering till alla anslutna. Sedan maj 2025 varnar ANTS också när en enhet misstänks vara komprometterad, alltså att någon obehörig kan ha tagit över den.",
+            ]),
+            ("Vem kan ansluta sig", [
+                "ANTS är kostnadsfri och tillgänglig för alla svenska verksamheter, både offentliga och privata. Det gäller alltså även små företag.",
+                "CERT-SE beskriver tjänsten som ett komplement till det systematiska säkerhetsarbetet. Den ersätter inte egna uppdateringar eller en egen översikt över vilka system ni har.",
+            ]),
+            ("Så kommer ni igång", [
+                "Anmäl ert intresse via e-post till <a href=\"mailto:cert@cert.se\">cert@cert.se</a>. Uppge vilka tillgångar ni har på internet, i form av IP-adresser och domännamn, samt AS-nummer om ni har ett. Ni behöver också ange en e-postadress till en funktionsbrevlåda som notifieringarna kan skickas till.",
+                "Rutinen kan ändras, så läs alltid de aktuella instruktionerna på <a href=\"https://www.cert.se/tjanster/ants/\" target=\"_blank\" rel=\"noopener noreferrer\">CERT-SE:s sida om ANTS</a> innan ni skickar in.",
+                "Vet ni inte vilka IP-adresser och domäner ni har, fråga er it-leverantör eller ert webbhotell. Det är en nyttig översikt att ha oavsett.",
+            ]),
+            ("Så skiljer det sig från Sårbarheter.se", [
+                "Sårbarheter.se visar vilka sårbarheter som utnyttjas i världen och låter er välja era system för att se vad som berör er. Vi vet inte vad ni faktiskt har kopplat mot internet, och vi skannar aldrig någons system. ANTS gör tvärtom: CERT-SE tittar på just era adresser och varnar om något där behöver åtgärdas.",
+                "Använd gärna båda. Sårbarheter.se hjälper er att förstå och prioritera, och ANTS kan upptäcka det ni själva har missat.",
+            ]),
+            ("När en notifiering kommer", [
+                "CERT-SE:s riktlinjer säger att sårbara tjänster skyndsamt behöver åtgärdas, oftast genom att installera en säkerhetsuppdatering eller följa tillverkarens råd. Se <a href=\"../patcha/\">så patchar ett litet företag</a>.",
+                "Tänk också på att tjänsten har varit sårbar och nåbar. CERT-SE påpekar att angripare ofta har hunnit etablera sig innan sårbarheten åtgärdas, och att fotfästet kan finnas kvar efter uppdateringen. Undersök därför om något har hänt. Se <a href=\"../intrang/\">vad ni gör om ni har blivit drabbade</a>, eller kontakta CERT-SE på cert@cert.se.",
+            ]),
+        ],
+        "rel": ["patcha", "intrang", "ransomware"],
+    },
+    {
+        "slug": "tvafaktor",
+        "titel": "Tvåfaktorsinloggning och lösenord: det viktigaste först",
+        "kort": "Så att ett stulet lösenord inte räcker för att ta över ett konto.",
+        "beskrivning": "Vad tvåfaktorsinloggning (MFA) är, vilka metoder som är bäst, vilka konton ni ska börja med och hur ni hanterar lösenord.",
+        "ingress": "Lösenord stjäls, gissas och läcker. Tvåfaktorsinloggning (även kallad MFA, flerfaktorsautentisering) gör att ett stulet lösenord inte räcker för att ta över ett konto. Det är en av de enklaste och mest verkningsfulla åtgärderna ni kan göra.",
+        "sektioner": [
+            ("Vad det är", [
+                "Inloggning med två olika sorters bevis: något ni <b>vet</b> (lösenordet) och något ni <b>har</b> (telefonen eller en säkerhetsnyckel) eller <b>är</b> (fingeravtryck eller ansikte). En angripare måste då få tag i båda.",
+            ]),
+            ("Varför det spelar roll", [
+                "Nätfiske är en av de vanligaste vägarna in. CERT-SE pekar ut tvåfaktorsinloggning och en genomtänkt lösenordspolicy som viktiga åtgärder mot det. Se <a href=\"../natfiske/\">nätfiske</a>.",
+                "Angripare provar dessutom lösenord som läckt från andra tjänster på nya ställen. Använder ni samma lösenord på flera ställen räcker ett enda läckage för att komma åt flera konton.",
+            ]),
+            ("Vilken metod är bäst?", [
+                "Ungefär i fallande ordning: <b>säkerhetsnyckel eller passkey</b> (kan inte luras ut på en falsk inloggningssida), därefter <b>kod eller godkännande i en autentiseringsapp</b>, och sist <b>sms-kod</b>. Sms är sämre eftersom meddelanden kan fångas upp eller telefonnumret flyttas till en annan telefon, men det är mycket bättre än ingenting.",
+                "CERT-SE lyfter fram så kallad phishing-resistent MFA, till exempel fysiska säkerhetsnycklar eller smarta kort, för det som är mest skyddsvärt.",
+            ]),
+            ("Börja med de här kontona", [
+                "<b>1. E-post</b>, särskilt för ekonomi, ledning och it-ansvariga. Den som tar över e-posten kan återställa lösenord till nästan allt annat.",
+                "<b>2. Administratörskonton</b> i molntjänster (till exempel Microsoft 365 eller Google Workspace), hos domän- och webbhotell, och i kod- och driftverktyg.",
+                "<b>3. Fjärråtkomst</b>: VPN, fjärrskrivbord och allt annat som går att nå från internet.",
+                "<b>4. Allt övrigt</b> som stöder det: bank, bokföring, sociala medier och företagets övriga tjänster.",
+            ]),
+            ("Lösenord som fungerar", [
+                "Ett eget, långt lösenord för varje tjänst. Det går bara att hålla ordning på med en <b>lösenordshanterare</b>, som skapar och minns dem åt er. Skydda själva hanteraren med tvåfaktorsinloggning.",
+                "Byt direkt om det finns misstanke om att ett lösenord har läckt, och byt också på andra ställen där det användes.",
+                "Där tvåfaktorsinloggning inte stöds: använd ett unikt och långt lösenord.",
+            ]),
+            ("Det här går ofta fel", [
+                "<b>Godkänn aldrig en inloggning ni inte själva har startat.</b> Får ni upprepade förfrågningar på telefonen utan att ha försökt logga in, neka dem och byt lösenord. Angripare skickar ibland förfrågan efter förfrågan i hopp om att någon till slut trycker ja.",
+                "<b>Spara återställningskoderna</b> på en säker plats, och ha helst en reservmetod. Annars låser ni ut er själva när telefonen försvinner.",
+                "<b>Det räcker inte att bara slå på det för några.</b> Ett enda konto utan skydd är ofta det angriparna hittar.",
+            ]),
+        ],
+        "rel": ["natfiske", "intrang", "patcha"],
+    },
+    {
+        "slug": "natfiske",
+        "titel": "Nätfiske: så känner ni igen det och vad ni gör",
+        "kort": "Bluffmeddelanden som lurar någon att lämna lösenord eller öppna en skadlig fil.",
+        "beskrivning": "Så känner ni igen nätfiske i e-post, sms och QR-koder, vad ni gör med ett misstänkt meddelande och vad ni gör om någon redan har klickat.",
+        "ingress": "Nätfiske (phishing) är meddelanden som ser ut att komma från någon ni litar på, men som är till för att lura er att lämna ifrån er lösenord, betala eller öppna en skadlig fil. CERT-SE beskriver nätfiske som en av de mest effektiva metoderna för angripare att få obehörig åtkomst till system och känslig information.",
+        "sektioner": [
+            ("Så känner ni igen det", [
+                "<b>Titta på avsändarens adress</b>, inte bara namnet. Det som står efter @ avslöjar den verkliga avsändaren. Namnet går att ställa in till vad som helst.",
+                "<b>Brådska och hot.</b> ”Ert konto stängs i dag”, ”betala nu”, ”er faktura är försenad”. Bedragare vill att ni ska agera innan ni hinner tänka.",
+                "<b>Oväntade bilagor och länkar.</b> En skyddad PDF där ni ska klicka på ”Open”, eller en HTML-fil som öppnar en inloggningssida, är återkommande knep som CERT-SE har varnat för. En inloggningssida som öppnas från en fil på datorn, där adressen är en sökväg i stället för en webbadress, är falsk.",
+                "<b>Uppmaning att logga in för att ”uppdatera” eller ”verifiera”</b> kontot. Gå i stället själv till tjänstens webbplats.",
+                "<b>Inte bara e-post.</b> Sms (smishing), telefonsamtal och QR-koder (quishing) används på samma sätt. Skanna bara QR-koder från avsändare ni känner till.",
+                "Meddelandena kan se mycket trovärdiga ut och komma från någon ni har haft kontakt med tidigare. Magkänslan är en bra varningssignal.",
+            ]),
+            ("Det här gör ni med ett misstänkt meddelande", [
+                "Klicka inte på länkar och öppna inga bilagor.",
+                "Kontrollera avsändaren på ett annat sätt, till exempel genom att ringa ett nummer ni redan har, inte numret i meddelandet.",
+                "Vill ni logga in i en tjänst, skriv adressen själva eller använd ert bokmärke.",
+                "Säg till it-ansvarig eller er it-leverantör så att andra kan varnas. Det är bra om ni inte raderar mejlet förrän de har tittat på det.",
+            ]),
+            ("Har någon redan klickat eller lämnat uppgifter?", [
+                "<b>Säg till direkt.</b> Ju tidigare it-ansvarig får veta, desto mindre skada hinner ske. Ingen ska behöva skämmas, det händer även erfarna.",
+                "<b>Byt lösenord</b> för kontot, och för andra konton där samma lösenord används, och logga ut alla aktiva inloggningar.",
+                "<b>Gå igenom kontot.</b> CERT-SE rekommenderar att ni går igenom konfigurationen av ett drabbat konto. Kontrollera till exempel regler som vidarebefordrar eller döljer e-post, och vilka appar och enheter som har fått åtkomst.",
+                "<b>Har pengar eller kortuppgifter påverkats</b>, kontakta banken omedelbart.",
+                "<b>Polisanmäl.</b> CERT-SE rekommenderar att även försök till nätfiske polisanmäls.",
+                "Läs mer i <a href=\"../intrang/\">vad ni gör om ni har blivit drabbade</a>. Behöver ni stöd direkt kan ni kontakta CERT-SE på cert@cert.se eller 010-382 80 00.",
+            ]),
+            ("Så minskar ni risken i organisationen", [
+                "<b>Tvåfaktorsinloggning</b> på alla konton som går, så att ett stulet lösenord inte räcker. Se <a href=\"../tvafaktor/\">tvåfaktorsinloggning och lösenord</a>.",
+                "<b>Berätta för medarbetarna</b> hur nätfiske ser ut, och återkom med jämna mellanrum. CERT-SE rekommenderar regelbunden utbildning och övningar, särskilt i säker e-posthantering.",
+                "<b>Gör det lätt att säga till.</b> Den som klickat fel och vågar berätta direkt är en tillgång, inte ett problem.",
+            ]),
+        ],
+        "rel": ["tvafaktor", "intrang", "ransomware"],
+    },
 ]
+
+
+# Indelning på Kunskapssidan. Varje guide ska finnas i exakt en grupp (kontrolleras av test).
+GRUPPER = [
+    {"namn": "Kom igång", "text": "Så använder ni sajten och förstår orden.", "guider": ["kom-igang", "ordlista"]},
+    {"namn": "Begrepp", "text": "Siffrorna och listorna på Sårbarheter.se.", "guider": ["cvss", "epss", "cisa-kev", "risknivaer", "zero-day"]},
+    {"namn": "Hot och felmönster", "text": "Vad angripare gör och vilka fel de utnyttjar.", "guider": ["ransomware", "natfiske", "rce", "xss", "sql-injektion"]},
+    {"namn": "Åtgärder", "text": "Det ni kan göra, i praktiken.", "guider": ["patcha", "tvafaktor", "ants", "intrang"]},
+]
+
+# "Börja här" högst upp på Kunskapssidan.
+BORJA_HAR = [
+    {"rubrik": "Jag har ett litet företag", "text": "Ingen egen it-avdelning. Fyra guider som ger mest skydd per timme.",
+     "guider": ["tvafaktor", "patcha", "natfiske", "intrang"]},
+    {"rubrik": "Jag sköter it", "text": "Så prioriterar ni, och vad som finns att få hjälp av.",
+     "guider": ["risknivaer", "cisa-kev", "ants", "patcha"]},
+]
+
+# Extra länkar under Läs mer, så att de nya guiderna hittas från de gamla.
+EXTRA_REL = {
+    "patcha": ["ants", "tvafaktor"],
+    "ransomware": ["natfiske", "tvafaktor"],
+    "intrang": ["natfiske", "ants"],
+    "ordlista": ["natfiske", "tvafaktor", "ants"],
+    "kom-igang": ["natfiske", "tvafaktor"],
+}
+
+# Datum då texten senast gicks igenom mot källorna. Uppdatera när en guide ändras i sak.
+KONTROLLERAD = {s["slug"]: "2026-12-21" for s in SIDOR}
+
+_LANK = 'target="_blank" rel="noopener noreferrer"'
+
+# Primärkällor, visas som lista längst ned i guiden: (text, adress).
+KALLOR = {
+    "cvss": [("FIRST: Common Vulnerability Scoring System", "https://www.first.org/cvss/"),
+             ("NVD: CVSS-betyg", "https://nvd.nist.gov/vuln-metrics/cvss")],
+    "epss": [("FIRST: Exploit Prediction Scoring System", "https://www.first.org/epss/")],
+    "cisa-kev": [("CISA: Known Exploited Vulnerabilities Catalog", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
+                 ("CISA: BOD 22-01", "https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities")],
+    "risknivaer": [("CISA KEV", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
+                   ("FIRST EPSS", "https://www.first.org/epss/"),
+                   ("NVD", "https://nvd.nist.gov/")],
+    "ransomware": [("CERT-SE: Hantera utpressningsangrepp", "https://www.cert.se/tema/ransomware/")],
+    "patcha": [("CERT-SE: Riktlinjer kopplade till CERT-SE:s tjänster", "https://www.cert.se/tjanster/riktlinjer/")],
+    "rce": [("MITRE CWE-94: Code Injection", "https://cwe.mitre.org/data/definitions/94.html"),
+            ("MITRE CWE-78: OS Command Injection", "https://cwe.mitre.org/data/definitions/78.html")],
+    "xss": [("MITRE CWE-79: Cross-site Scripting", "https://cwe.mitre.org/data/definitions/79.html"),
+            ("OWASP: Cross Site Scripting (XSS)", "https://owasp.org/www-community/attacks/xss/")],
+    "sql-injektion": [("MITRE CWE-89: SQL Injection", "https://cwe.mitre.org/data/definitions/89.html"),
+                      ("OWASP: SQL Injection", "https://owasp.org/www-community/attacks/SQL_Injection")],
+    "intrang": [("CERT-SE: Hantera utpressningsangrepp", "https://www.cert.se/tema/ransomware/"),
+                ("CERT-SE: Hantera nätfiske", "https://www.cert.se/tema/natfiske/")],
+    "ants": [("CERT-SE: Automatiska notifieringar om tekniska sårbarheter (ANTS)", "https://www.cert.se/tjanster/ants/"),
+             ("CERT-SE: Vanliga frågor och svar om utskick", "https://www.cert.se/utskick-faq/"),
+             ("CERT-SE: Riktlinjer kopplade till CERT-SE:s tjänster", "https://www.cert.se/tjanster/riktlinjer/"),
+             ("CERT-SE: Proaktiv skanning", "https://www.cert.se/tjanster/skanning/"),
+             ("CERT-SE: Ny funktion i ANTS, komprometterade enheter", "https://www.cert.se/2025/05/ny-funktion-i-ants-notifiering-om-komprometterade-enheter.html")],
+    "tvafaktor": [("CERT-SE: Hantera nätfiske", "https://www.cert.se/tema/natfiske/"),
+                  ("CERT-SE: Råd kring säkerhet i e-post", "https://www.cert.se/2026/03/sakerhet-i-epost.html")],
+    "natfiske": [("CERT-SE: Hantera nätfiske", "https://www.cert.se/tema/natfiske/"),
+                 ("CERT-SE: Råd kring säkerhet i e-post", "https://www.cert.se/2026/03/sakerhet-i-epost.html"),
+                 ("CERT-SE: Svårupptäckt nätfiske med HTML-filer", "https://www.cert.se/2022/10/flera-fall-av-svarupptackt-natfiske-oka-vaksamheten.html"),
+                 ("CERT-SE: Nätfiske med falska avsändare och PDF-bilagor", "https://cert.se/2023/06/natfiske-spoofade-avsandare-och-pdf-bilagor"),
+                 ("Polisen: Nätfiske, phishing", "https://polisen.se/utsatt-for-brott/polisanmalan/bedragerier/bedragerier/natfiske-phishing/")],
+}
+
+# Fördjupning som är hopfälld i guiden: (rubrik, [stycken]).
+DJUPARE = {
+    "cvss": [
+        ("Så byggs betyget", [
+            "I CVSS 3.1 beräknas betyget från en vektor med åtta mått: hur sårbarheten nås (AV), hur komplex den är att utnyttja (AC), vilka rättigheter som krävs (PR), om en användare måste göra något (UI), om skadan når utanför det sårbara systemet (S), och påverkan på sekretess, riktighet och tillgänglighet (C, I, A). Vektorn <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code> ger till exempel 9,8.",
+        ]),
+        ("Flera sorters betyg", [
+            "Det betyg som oftast visas är basbetyget. I CVSS 3.1 finns också temporala och miljöbaserade mått som justerar för hur läget ser ut just nu och i just er miljö. CVSS 4.0, som kom 2023, använder i stället grupperna Base, Threat, Environmental och Supplemental.",
+        ]),
+    ],
+    "epss": [
+        ("Procent och percentil", [
+            "EPSS ger en sannolikhet mellan 0 och 1, som vi visar i procent, för att sårbarheten utnyttjas i verkligheten inom de närmaste 30 dagarna. Modellen publicerar också en percentil, som visar hur sårbarheten rankas jämfört med alla andra. Värdena uppdateras dagligen, så ett tal kan stiga fort när exploit-kod dyker upp.",
+        ]),
+    ],
+    "cisa-kev": [
+        ("Vad som krävs för att hamna på listan", [
+            "CISA tar upp en sårbarhet i katalogen när den har ett CVE-nummer, det finns belägg för att den utnyttjas aktivt och det finns tydliga råd om hur den åtgärdas. Listan styr de amerikanska federala civila myndigheternas åtgärdsfrister genom direktivet BOD 22-01 från 2021, men används i praktiken av organisationer över hela världen.",
+            "Katalogen har ett fält som anger om sårbarheten är känd för att användas i ransomware-kampanjer. Det är därifrån vi hämtar den markeringen.",
+        ]),
+    ],
+    "risknivaer": [
+        ("Det här är en förenkling", [
+            "Risknivån är sajtens egen sammanfattning av tre öppna källor och tar inte hänsyn till vilka system ni har, hur de är nåbara eller vilka skydd ni redan har. Den är ett sätt att sortera, inte en riskbedömning av er verksamhet. Är ni osäkra, fråga er it-leverantör eller kontakta CERT-SE.",
+        ]),
+    ],
+    "ransomware": [
+        ("CERT-SE:s råd vid pågående angrepp", [
+            "CERT-SE rekommenderar att ni tar hjälp av experter om kompetensen saknas internt, isolerar påverkade enheter och konton och återkallar aktiva sessioner. De avråder från att betala lösensumman, eftersom det inte finns några garantier för att system återställs, att filer avkrypteras eller att angriparna inte kommer tillbaka.",
+        ]),
+    ],
+    "patcha": [
+        ("Att patcha räcker inte alltid", [
+            "CERT-SE påpekar att tjänster som har varit sårbara och nåbara från internet kan ha blivit komprometterade innan uppdateringen installerades, och att angripare kan lämna kvar ett fotfäste som överlever patchen. Efter en brådskande patch av en nåbar tjänst bör ni därför också undersöka om något har hänt. Se <a href=\"../intrang/\">vad ni gör om ni har blivit drabbade</a>.",
+        ]),
+    ],
+    "rce": [
+        ("Vanliga orsaker", [
+            "Fjärrkodkörning uppstår ofta genom kodinjektion (CWE-94), där indata tolkas som kod, kommandoinjektion i operativsystemet (CWE-78), eller osäker avserialisering av data från en opålitlig källa (CWE-502). Gemensamt är att programmet litar på något som en angripare kan påverka.",
+        ]),
+    ],
+    "xss": [
+        ("Tre varianter och hur man skyddar sig", [
+            "<b>Lagrad</b> XSS sparas på servern och drabbar alla som öppnar sidan. <b>Reflekterad</b> XSS ligger i en länk och slår mot den som klickar. <b>DOM-baserad</b> XSS uppstår i webbläsarens egen kod.",
+            "Det viktigaste skyddet är att behandla all indata som text och koda om den för rätt sammanhang när den visas, samt att låta ramverket göra det automatiskt. En innehållspolicy (CSP) är ett extra lager.",
+        ]),
+    ],
+    "sql-injektion": [
+        ("Det som skyddar", [
+            "Det pålitliga skyddet är parametriserade frågor (prepared statements), där indata aldrig blandas in i själva frågetexten. Att försöka rensa bort farliga tecken är sårbart och bör inte vara det enda skyddet. Ge dessutom databasanvändaren bara de rättigheter som behövs.",
+        ]),
+    ],
+    "ants": [
+        ("Proaktiv skanning", [
+            "När ni har anslutit er, åtgärdat era notifieringar och varit utan nya i minst en vecka kan ni mejla CERT-SE och be om en sammanställning av känd angreppsyta. Se CERT-SE:s sida om proaktiv skanning.",
+        ]),
+        ("Vad övervakningen syftar till", [
+            "CERT-SE:s övervakning av Sveriges angreppsyta syftar till att minska onödiga angreppspunkter, och till att de som behövs ska vara tillförlitliga: utan kända brister och utan bekräftat osäkra inställningar.",
+        ]),
+    ],
+    "tvafaktor": [
+        ("Skyddet kan kringgås", [
+            "Tvåfaktorsinloggning är inget magiskt skydd. Angripare kan sätta upp en falsk inloggningssida som vidarebefordrar både lösenord och kod i realtid, och äldre inloggningssätt som inte stöder tvåfaktor kan lämna en bakdörr öppen om de inte stängts av. Säkerhetsnycklar och passkeys är byggda för att motstå just den första varianten.",
+        ]),
+    ],
+    "natfiske": [
+        ("För dig som administrerar e-post", [
+            "CERT-SE rekommenderar administratörer att blockera inkommande e-post utifrån som utger sig för att komma från den egna organisationen, och att se till att alla domäner med e-postadresser har SPF påslaget. Se CERT-SE:s råd kring säkerhet i e-post för hela listan.",
+            "Skicka gärna misstänkta meddelanden med alla så kallade mail headers till CERT-SE på cert@cert.se.",
+        ]),
+    ],
+}
+
+_MAN = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
+
+
+def datum_sv(iso):
+    ar, man, dag = iso.split("-")
+    return f"{int(dag)} {_MAN[int(man) - 1]} {ar}"
+
+
+_GRUPP_AV = {slug: g["namn"] for g in GRUPPER for slug in g["guider"]}
+for _s in SIDOR:
+    _s["grupp"] = _GRUPP_AV.get(_s["slug"], "")
+    _s["kontrollerad"] = KONTROLLERAD[_s["slug"]]
+    _s["kontrollerad_text"] = datum_sv(_s["kontrollerad"])
+    _s["kallor"] = KALLOR.get(_s["slug"], [])
+    _s["djupare"] = DJUPARE.get(_s["slug"], [])
+    for _k in EXTRA_REL.get(_s["slug"], []):
+        if _k not in _s["rel"] and _k != _s["slug"]:
+            _s["rel"].append(_k)
+
 
 PER_SLUG = {s["slug"]: s for s in SIDOR}

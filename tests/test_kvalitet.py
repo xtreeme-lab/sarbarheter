@@ -99,6 +99,40 @@ class Kunskapsbank(unittest.TestCase):
                 self.assertIn(m, kunskap.PER_SLUG, (s["slug"], m))
 
 
+class Kunskapsstruktur(unittest.TestCase):
+    def test_varje_guide_ligger_i_exakt_en_grupp(self):
+        import kunskap
+        alla = [s for g in kunskap.GRUPPER for s in g["guider"]]
+        self.assertEqual(sorted(alla), sorted(kunskap.PER_SLUG), "guide saknas i en grupp eller finns i flera")
+
+    def test_borja_har_pekar_pa_riktiga_guider(self):
+        import kunskap
+        for b in kunskap.BORJA_HAR:
+            self.assertTrue(b["guider"])
+            for slug in b["guider"]:
+                self.assertIn(slug, kunskap.PER_SLUG)
+
+    def test_kontrollerad_kallor_och_djupare_har_ratt_form(self):
+        import re
+        import kunskap
+        for s in kunskap.SIDOR:
+            self.assertRegex(s["kontrollerad"], r"^\d{4}-\d{2}-\d{2}$", s["slug"])
+            self.assertTrue(s["kontrollerad_text"], s["slug"])
+            for text, adress in s["kallor"]:
+                self.assertTrue(text and adress.startswith("https://"), (s["slug"], adress))
+            for rubrik, stycken in s["djupare"]:
+                self.assertTrue(rubrik and stycken, s["slug"])
+
+    def test_nya_guider_har_kallor(self):
+        import kunskap
+        for slug in ("ants", "tvafaktor", "natfiske"):
+            self.assertTrue(kunskap.PER_SLUG[slug]["kallor"], slug)
+
+    def test_datum_pa_svenska(self):
+        import kunskap
+        self.assertEqual(kunskap.datum_sv("2026-12-21"), "21 december 2026")
+
+
 class Katalogmatchning(unittest.TestCase):
     """Felmatchningar som hittades när katalogen granskades mot hela CISA-listan."""
 

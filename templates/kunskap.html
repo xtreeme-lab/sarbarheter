@@ -9,16 +9,58 @@
   <h2>{{ rubrik }}</h2>
   {% for p in stycken %}<p>{{ p|safe }}</p>{% endfor %}
   {% endfor %}
+  {% if s.djupare %}
+  <details class="djupare">
+    <summary>För dig som vill gå djupare</summary>
+    {% for rubrik, stycken in s.djupare %}
+    <h3>{{ rubrik }}</h3>
+    {% for p in stycken %}<p>{{ p|safe }}</p>{% endfor %}
+    {% endfor %}
+  </details>
+  {% endif %}
   <h2>Läs mer</h2>
   <ul>
   {% for k in s.rel %}<li><a href="{{ r }}kunskap/{{ k }}/">{{ kun[k].titel }}</a>: {{ kun[k].kort }}</li>{% endfor %}
   </ul>
+  {% if s.kallor %}
+  <h2>Källor</h2>
+  <ul class="kallor">
+  {% for text, adress in s.kallor %}<li><a href="{{ adress }}" target="_blank" rel="noopener noreferrer">{{ text }} ↗</a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="kontrollerad">Senast kontrollerad: <time datetime="{{ s.kontrollerad }}">{{ s.kontrollerad_text }}</time>. Texten är allmän information och inte juridisk eller individuell rådgivning.</p>
   {% else %}
   <h1>Kunskap</h1>
-  <p class="ingress">Korta förklaringar av begreppen på sidan, på svenska.</p>
-  <ul>
-  {% for k in kunlista %}<li><a href="{{ r }}kunskap/{{ k.slug }}/">{{ k.titel }}</a>: {{ k.kort }}</li>{% endfor %}
-  </ul>
+  <p class="ingress">Korta förklaringar och praktiska guider på svenska, för er som inte är säkerhetsexperter.</p>
+  <div class="kun-sok">
+    <label class="sr" for="kun-sok">Sök i Kunskap</label>
+    <input type="search" id="kun-sok" placeholder="Sök, till exempel nätfiske" autocomplete="off">
+  </div>
+  <section class="borja-har" id="borja-har" aria-label="Börja här">
+    <h2>Börja här</h2>
+    <div class="borja-rutor">
+    {% for b in borja %}
+      <div class="borja-ruta">
+        <h3>{{ b.rubrik }}</h3>
+        <p>{{ b.text }}</p>
+        <ol>{% for slug in b.guider %}<li><a href="{{ r }}kunskap/{{ slug }}/">{{ kun[slug].titel }}</a></li>{% endfor %}</ol>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+  <p id="kun-tomt" class="kun-tomt" hidden>Ingen guide matchade. Prova ett annat ord, till exempel ett enklare.</p>
+  {% for g in kungrupper %}
+  <section class="kun-grupp">
+    <h2>{{ g.namn }}</h2>
+    <p class="kun-gtext">{{ g.text }}</p>
+    <ul class="kun-ul">
+    {% for slug in g.guider %}{% set k = kun[slug] %}
+      <li data-sok="{{ (k.titel ~ ' ' ~ k.kort ~ ' ' ~ k.beskrivning)|lower }}"><a href="{{ r }}kunskap/{{ k.slug }}/">{{ k.titel }}</a>: {{ k.kort }}</li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
   {% endif %}
 </article>
 {% endblock %}
+{% block skript %}{% if not s %}<script src="{{ r }}static/kunskap.js?v={{ bygg_id }}" defer></script>{% endif %}{% endblock %}
