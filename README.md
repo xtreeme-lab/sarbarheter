@@ -3,6 +3,8 @@
 Statisk sajt som visar bekräftat utnyttjade sårbarheter (CISA KEV) och nya kritiska sårbarheter (NVD) med CVSS (NVD) och EPSS (FIRST).
 `generate.py` bygger mappen `site/`, GitHub Actions kör det var 30:e minut och publicerar på GitHub Pages.
 
+Dokumentation finns i mappen [`docs/`](docs/Home.md). Se även [CONTRIBUTING.md](CONTRIBUTING.md) och [SECURITY.md](SECURITY.md).
+
 ## Testa på din egen dator
 1. Installera Python 3.10+ och kör `pip install -r requirements.txt`
 2. `python generate.py --demo` (påhittad data, inget nätverk)

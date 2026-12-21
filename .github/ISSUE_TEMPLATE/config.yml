@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Rapportera ett säkerhetsfel privat
+    url: https://github.com/xtreeme-lab/sarbarheter/security/advisories/new
+    about: Skriv inte säkerhetsfel i öppna ärenden.
