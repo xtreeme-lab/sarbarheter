@@ -56,8 +56,39 @@
     if (e.target.name === "tema") { sattTema(e.target.value); spara("sb_tema", e.target.value); }
     if (e.target.name === "typ") { sattTyp(e.target.value); spara("sb_typ", e.target.value); }
   });
-  document.addEventListener("click", function (e) { if (meny.open && !meny.contains(e.target)) meny.open = false; });
+  /* Mobil: hamburgaren öppnar en panel med menyn och inställningarna. På dator gäller kugghjulet. */
+  var topp = document.querySelector("header.topp");
+  var ham = document.getElementById("ham");
+  var mq = window.matchMedia("(max-width:600px)");
+  function stang() {
+    if (topp) topp.classList.remove("meny-open");
+    if (ham) ham.setAttribute("aria-expanded", "false");
+    meny.open = false;
+  }
+  if (ham && topp) {
+    ham.addEventListener("click", function () {
+      var oppen = !topp.classList.contains("meny-open");
+      topp.classList.toggle("meny-open", oppen);
+      ham.setAttribute("aria-expanded", oppen ? "true" : "false");
+      meny.open = oppen;
+    });
+    topp.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("a") : null;
+      if (a && mq.matches) stang();
+    });
+    var byt = function () { if (!mq.matches) stang(); };
+    if (mq.addEventListener) mq.addEventListener("change", byt); else if (mq.addListener) mq.addListener(byt);
+  }
+  document.addEventListener("click", function (e) {
+    if (mq.matches && topp) {
+      if (topp.classList.contains("meny-open") && !topp.contains(e.target)) stang();
+      return;
+    }
+    if (meny.open && !meny.contains(e.target)) meny.open = false;
+  });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && meny.open) { meny.open = false; var s = meny.querySelector("summary"); if (s) s.focus(); }
+    if (e.key !== "Escape") return;
+    if (mq.matches && topp && topp.classList.contains("meny-open")) { stang(); if (ham) ham.focus(); return; }
+    if (meny.open) { meny.open = false; var s = meny.querySelector("summary"); if (s) s.focus(); }
   });
 })();

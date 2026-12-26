@@ -1,6 +1,12 @@
 {
   "poster": [
     {
+      "datum": "2026-12-26",
+      "rubrik": "Ny meny på mobilen",
+      "text": "På mobilen finns nu en hamburgarmeny som samlar menyn och inställningarna, och Era system ligger kvar som egen knapp i huvudet. På datorn är allt som förut.",
+      "lank": "kunskap/kom-igang/"
+    },
+    {
       "datum": "2026-12-21",
       "rubrik": "Kunskap har byggts ut",
       "text": "Guiderna är nu indelade i grupper med sökruta och en Börja här-rad. Varje guide har källor, datum för senaste kontroll och en hopfälld fördjupning. Tre nya guider: ANTS (CERT-SE:s kostnadsfria varningar), tvåfaktorsinloggning och nätfiske.",

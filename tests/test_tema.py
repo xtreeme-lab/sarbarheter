@@ -42,5 +42,19 @@ class Teman(unittest.TestCase):
         self.assertIn("(serif|skrivmaskin|militar|tydlig)", html)
 
 
+
+
+class HamburgarMeny(unittest.TestCase):
+    def test_hamburgaren_finns_i_mallen_och_hanteras_i_js(self):
+        import pathlib
+        rot = pathlib.Path(__file__).resolve().parent.parent
+        base = (rot / "templates" / "base.html").read_text(encoding="utf-8")
+        js = (rot / "static" / "tema.js").read_text(encoding="utf-8")
+        self.assertIn('id="ham"', base)
+        self.assertIn('aria-controls="huvudmeny"', base)
+        self.assertIn('id="huvudmeny"', base)
+        self.assertIn('getElementById("ham")', js)
+
+
 if __name__ == "__main__":
     unittest.main()
