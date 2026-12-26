@@ -132,6 +132,6 @@
 <script src="{{ r }}static/app.js?v={{ bygg_id }}" defer></script>
 {% block skript %}{% endblock %}
 {% if cf_token %}<!-- Cloudflare Web Analytics -->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ cf_token }}"}'></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ cf_token }}"}'></script>
 {% endif %}</body>
 </html>
