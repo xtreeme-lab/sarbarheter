@@ -994,8 +994,6 @@ details.djupare code{font-size:13px;word-break:break-all}
 .ham-grupp{display:none}
 @media(max-width:600px){
   html.js .ham-grupp{display:flex;align-items:center;gap:8px;margin-left:auto}
-  .ham-era{font-size:14px;font-weight:600;padding:5px 12px;border:1px solid var(--accent);border-radius:999px;line-height:1.2;white-space:nowrap}
-  .ham-era:hover{text-decoration:none;background:var(--tint)}
   .ham{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;padding:0;background:transparent;border:0;color:var(--muted);cursor:pointer;border-radius:8px}
   .ham:hover,.ham[aria-expanded="true"]{color:var(--text)}
   .ham:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1004,6 +1002,7 @@ details.djupare code{font-size:13px;word-break:break-all}
     background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;max-height:calc(100vh - 90px);overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
   html.js header.topp nav>a{display:block;padding:11px 12px;font-size:16px;border-radius:8px}
   html.js header.topp nav>a:hover{background:var(--tint);text-decoration:none}
+  html.js header.topp nav>a:nth-child(2){order:-1}
   html.js header.topp nav .instal-meny{position:static;display:block;margin:6px 0 0;border-top:1px solid var(--line);padding-top:6px}
   html.js .instal-meny>summary{display:none}
   html.js .instal-panel{position:static;width:auto;max-width:none;background:transparent;border:0;box-shadow:none;padding:4px 2px 2px}
@@ -1016,6 +1015,5 @@ details.djupare code{font-size:13px;word-break:break-all}
   html.js header.topp .logo{flex:0 1 auto;min-width:0;font-size:clamp(16px,5vw,20px)}
   html.js header.topp .logo-ikon{width:clamp(24px,7.4vw,30px);height:auto}
   html.js .ham-grupp{flex:none;gap:4px}
-  html.js .ham-era{font-size:clamp(12px,3.5vw,14px);padding:5px clamp(8px,2.6vw,12px)}
   html.js .ham{width:34px}
 }
